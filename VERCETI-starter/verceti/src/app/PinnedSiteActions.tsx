@@ -7,7 +7,7 @@ export default async function PinnedSiteActions() {
   let isAdmin = false;
   if (user) {
     const { data: role } = await supabase.rpc("current_verceti_role");
-    isAdmin = role === "admin";
+    isAdmin = role === "founder";
   }
   return <PinnedSiteActionsMenu isAdmin={isAdmin} />;
 }
