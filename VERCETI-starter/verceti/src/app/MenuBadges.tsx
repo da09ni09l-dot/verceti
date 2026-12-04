@@ -47,7 +47,7 @@ const menuGroups = [
   {
     title: "ДЕРЖАВНІ СЕРВІСИ",
     items: [
-      ["Установи та кадровий склад", "members", "members", "/preview/members"],
+      ["Кадровий склад", "members", "members", "/preview/members"],
       ["Заяви на доступ до порталу", "forms", "forms", "/preview/forms"],
       ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
       ["Державний календар", "events", "events", "/preview/events"],
