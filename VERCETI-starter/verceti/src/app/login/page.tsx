@@ -20,7 +20,7 @@ export default function LoginPage() {
 
         <LoginForm />
         <p className="muted" style={{ fontSize: 11, lineHeight: 1.6, marginTop: 16 }}>
-          Реєстрація не надає автоматичного доступу. Після заповнення анкети заяву перевіряє відповідальна особа. Забув пароль? <Link href="/support" style={{ textDecoration: "underline" }}>Звернися до адміністрації</Link>.
+          Реєстрація не надає автоматичного доступу. Після заповнення анкети заяву перевіряє відповідальна особа. Забув пароль? <Link href="/forgot-password" style={{ textDecoration: "underline" }}>Відновити пароль</Link> або <Link href="/support" style={{ textDecoration: "underline" }}>звернися до адміністрації</Link>.
         </p>
       </section>
     </main>
