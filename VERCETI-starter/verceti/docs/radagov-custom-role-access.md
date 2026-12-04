@@ -29,3 +29,21 @@ Build a server-enforced role and permission editor for the RADAGOV administratio
 - Role deletion must be blocked while assigned, or require explicit reassignment in the same transaction.
 - Developer authority is immutable to the main administrator and all custom roles.
 - No production migration or deployment is part of this preparation branch.
+
+
+## Initial repository and database audit
+
+The current implementation is not ready for a UI-only extension:
+
+- `src/app/admin/page.tsx` gates the whole panel with `current_verceti_role() = founder`.
+- `src/app/admin/actions.ts` has a founder-only `requireAdmin()`; sensitive actions use the service-role client for account and profile mutations.
+- `requireNewsManager()` separately permits founder, leader, and moderator, so section-level access must preserve this existing workflow rather than flatten all staff checks into one generic admin flag.
+- `src/middleware.ts` currently treats founder/admin as maintenance bypass roles; this is a separate capability from access to the admin panel.
+- The current database has a `profiles.role` enum and existing RPCs/RLS policies. In particular, `change_member_role` and multiple policies explicitly enforce founder-only behavior. Custom-role support must update these enforcement points transactionally; otherwise the UI and database will disagree.
+- Existing role values include legacy `admin`, but a migration explicitly retired that role from staff authorization. It must not be reactivated as the new main-administrator identity.
+
+## Implementation gate
+
+The repository and live schema do not establish a verified main-administrator account separate from the protected founder/developer. A display name or nickname is not sufficient proof of identity. The next implementation step must therefore introduce a secure, founder-controlled designation flow (or receive a verified account UUID through an approved identity-verification process) before enabling main-administrator role-management authority.
+
+No live database schema or user data was changed during this audit. The draft branch remains isolated from production.
