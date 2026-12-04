@@ -8,7 +8,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-async function checkStaff() {
+async function checkStaff(sectionKey: "news" | "stats") {
   const supabase = await createClient();
 
   const {
@@ -25,8 +25,14 @@ async function checkStaff() {
     supabase.rpc("current_verceti_role"),
   ]);
 
-  if (error || roleError || isStaff !== true || role === "leader") {
-    redirect("/preview/news?status=forbidden");
+  const { data: customManage, error: customManageError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: sectionKey, p_required_level: "manage" }
+  );
+  const hasCustomManage = !customManageError && customManage === true;
+
+  if (roleError || (!hasCustomManage && (error || isStaff !== true || role === "leader"))) {
+    redirect(`/preview/${sectionKey}?status=forbidden`);
   }
 
   return { supabase, user };
@@ -50,7 +56,7 @@ export async function createNews(formData: FormData) {
     redirect("/preview/news?status=invalid");
   }
 
-  const { supabase, user } = await checkStaff();
+  const { supabase, user } = await checkStaff("news");
 
   const { error } = await supabase.from("news").insert({
     title,
@@ -78,7 +84,7 @@ export async function deleteNews(formData: FormData) {
     redirect("/preview/news?status=invalid");
   }
 
-  const { supabase } = await checkStaff();
+  const { supabase } = await checkStaff("stats");
 
   const { error } = await supabase
     .from("news")
