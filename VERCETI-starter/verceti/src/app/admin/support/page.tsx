@@ -10,11 +10,11 @@ export default async function AdminSupportPage() {
   const [{ data: role }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "support", p_required_level: "manage"
+      p_section_key: "support", p_required_level: "view"
     })
   ]);
-  const canManageSupport = role === "founder" || (!customManageError && customManage === true);
-  if (!canManageSupport) redirect("/");
+  const canViewSupport = role === "founder" || (!customManageError && customManage === true);
+  if (!canViewSupport) redirect("/");
   const admin = createAdminClient();
   const { data: requests, error } = await admin.from("support_requests").select("id, sender_name, subject, message, created_at, status").order("created_at", { ascending: false }).limit(200);
   return <main className="login-wrap"><section className="login-card" style={{ width: "100%", maxWidth: 760 }}>
