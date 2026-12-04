@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import MenuBadges from "./MenuBadges";
 import PinnedNewsCarousel from "./PinnedNewsCarousel";
 import MembersOnlinePanel from "./MembersOnlinePanel";
-import TopMembersPanel from "./TopMembersPanel";
 import { logout } from "./logout/actions";
 import NewsBell from "./NewsBell";
 import MobileMenuToggle from "./MobileMenuToggle";
@@ -319,8 +318,45 @@ export default async function Home() {
           </div>
         </section>
 
+        <section className="ukraine-gta-governance" aria-labelledby="governance-title">
+          <div className="ukraine-gta-section-heading">
+            <div>
+              <div className="eyebrow">ОРГАНІЗАЦІЙНА СТРУКТУРА</div>
+              <h2 id="governance-title">ДЕРЖАВНЕ УПРАВЛІННЯ</h2>
+              <p>Основні напрями та установи єдиної системи UKRAINE GTA.</p>
+            </div>
+            <span className="ukraine-gta-section-mark">ІНФОРМАЦІЙНИЙ РОЗДІЛ</span>
+          </div>
+          <div className="ukraine-gta-governance-grid">
+            <article className="ukraine-gta-governance-card">
+              <span>01</span><h3>Верховна Рада</h3>
+              <p>Законодавча діяльність, засідання та парламентські рішення</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>02</span><h3>Кабінет Міністрів</h3>
+              <p>Координація урядової роботи та виконання державних програм</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>03</span><h3>Міністерства</h3>
+              <p>Галузеве управління, відомства та відповідальні посадові особи</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>04</span><h3>Державні служби</h3>
+              <p>Спеціалізовані установи та адміністративні процеси</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>05</span><h3>Регіональні адміністрації</h3>
+              <p>Територіальна координація та взаємодія з установами</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>06</span><h3>Судова система</h3>
+              <p>Правосуддя, судові установи та процедурні документи</p>
+            </article>
+          </div>
+          <p className="ukraine-gta-planned-note">Структурні картки є інформаційною основою. Реєстри установ, призначення та розмежування доступів потребують окремої реалізації.</p>
+        </section>
+
         <section className="grid content-grid">
-          <TopMembersPanel />
           <MembersOnlinePanel members={profiles ?? []} />
         </section>
 
