@@ -245,14 +245,14 @@ export default async function Home() {
             </Link>
             <Link href="/preview/members" className="ukraine-gta-service-card">
               <span className="ukraine-gta-service-icon">♙</span>
-              <span className="ukraine-gta-service-title">Учасники та кадри</span>
-              <span className="ukraine-gta-service-copy">Профілі, посади й організації</span>
+              <span className="ukraine-gta-service-title">Кадровий склад</span>
+              <span className="ukraine-gta-service-copy">Профілі користувачів та їхні системні ролі</span>
               <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
             </Link>
             <Link href="/preview/forms" className="ukraine-gta-service-card">
               <span className="ukraine-gta-service-icon">▤</span>
-              <span className="ukraine-gta-service-title">Заяви та звернення</span>
-              <span className="ukraine-gta-service-copy">Подання заяв і перегляд їхнього статусу</span>
+              <span className="ukraine-gta-service-title">Заяви на доступ</span>
+              <span className="ukraine-gta-service-copy">Реєстраційні анкети та перевірка доступу до порталу</span>
               <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
             </Link>
             <Link href="/preview/vacation" className="ukraine-gta-service-card">
