@@ -5,9 +5,11 @@ import { saveCustomRole, deleteCustomRole, assignCustomRole, unassignCustomRole,
 
 const sections = [
   ["overview", "Огляд"], ["accounts", "Акаунти"], ["members", "Учасники"], ["news", "Новини"],
-  ["applications", "Заявки"], ["support", "Підтримка"], ["chat", "Чати"], ["voice", "Голосові кімнати"],
-  ["workshops", "Майстерні"], ["vacation", "Відпустки"], ["rules", "Правила"], ["tests", "Тести"],
-  ["rewards", "Нагороди"], ["settings", "Налаштування"],
+  ["support", "Підтримка"], ["chat", "Чати"], ["voice", "Голосові кімнати"], ["streams", "Трансляції"],
+  ["music", "Музика"], ["media", "Фото та відео"], ["products", "Продукція"], ["workshop", "Бронювання цеху"],
+  ["forms", "Анкети"], ["activity", "Онлайн-активність"], ["stats", "Статистика"], ["notifications", "Сповіщення"],
+  ["vacation", "Відпустки"], ["rules", "Правила"], ["tests", "Тести"], ["rewards", "Нагороди"],
+  ["settings", "Налаштування"],
 ] as const;
 const levels = [["none", "Немає доступу"], ["view", "Перегляд"], ["edit", "Редагування"], ["manage", "Повне керування"]] as const;
 
