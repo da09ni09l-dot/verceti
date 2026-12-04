@@ -47,7 +47,7 @@ export async function deleteCustomRole(formData: FormData) {
   const { error } = await supabase.rpc("radagov_delete_custom_role", { p_role_id: roleId });
   if (error) {
     console.error("Delete RADAGOV custom role:", error.message);
-    redirect("/admin/roles?error=delete");
+    redirect(error.message.includes("role_has_assignments") ? "/admin/roles?error=role_in_use" : "/admin/roles?error=delete");
   }
   revalidatePath("/admin/roles");
   redirect("/admin/roles?deleted=1");
