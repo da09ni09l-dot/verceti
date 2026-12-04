@@ -28,13 +28,14 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
   const hasCustomView = !customViewError && customView === true;
   const hasCustomManage = !customManageError && customManage === true;
   if ((membershipError || membershipStatus !== true) && !hasCustomView) redirect("/preview/forms");
+  const canViewAll = role === "founder" || role === "leader" || hasCustomView || hasCustomManage;
   const canReview = role === "founder" || role === "leader" || hasCustomManage;
   const canDelete = role === "founder" || role === "leader" || hasCustomManage;
 
   let query = supabase.from("vacation_requests")
     .select("id, user_id, start_date, end_date, reason, status, created_at")
     .order("created_at", { ascending: false }).limit(200);
-  if (!canReview) query = query.eq("user_id", user.id);
+  if (!canViewAll) query = query.eq("user_id", user.id);
   const { data, error } = await query;
   const requests = (data ?? []) as VacationRequest[];
   const profileIds = [...new Set(requests.map((request) => request.user_id))];
