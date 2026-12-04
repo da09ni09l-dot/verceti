@@ -25,11 +25,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const [{ data: hasCommunityAccess, error: membershipError }, { data: hasStaffAccess, error: staffError }] = await Promise.all([
+    const [{ data: hasCommunityAccess, error: membershipError }, { data: hasStaffAccess, error: staffError }, { data: hasVoiceView, error: voiceViewError }] = await Promise.all([
       supabase.rpc("is_verceti_member"),
       supabase.rpc("is_verceti_staff"),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "voice", p_required_level: "view"
+      }),
     ]);
-    if ((membershipError || hasCommunityAccess !== true) && (staffError || hasStaffAccess !== true)) {
+    if ((membershipError || hasCommunityAccess !== true) && (staffError || hasStaffAccess !== true) && (voiceViewError || hasVoiceView !== true)) {
       return NextResponse.json(
         { error: "Голосові кімнати доступні після схвалення анкети." },
         { status: 403 }
@@ -71,9 +74,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (room.is_hidden) {
-      const { data: role, error: roleError } = await supabase.rpc("current_verceti_role");
-      const { data: roomCreatorIsStaff } = await supabase.rpc("is_verceti_staff");
-      if (roleError || (role !== "founder" && !(roomCreatorIsStaff === true && room.created_by === user.id))) {
+      const [{ data: role, error: roleError }, { data: roomCreatorIsStaff }, { data: customVoiceManager, error: customVoiceManagerError }] = await Promise.all([
+        supabase.rpc("current_verceti_role"),
+        supabase.rpc("is_verceti_staff"),
+        supabase.rpc("radagov_has_section_access", {
+          p_section_key: "voice", p_required_level: "manage"
+        })
+      ]);
+      if ((roleError || role !== "founder") && !(roomCreatorIsStaff === true && room.created_by === user.id) && (customVoiceManagerError || customVoiceManager !== true)) {
         const { data: assignment, error: assignmentError } = await supabase
           .from("voice_room_assignments").select("room_id").eq("user_id", user.id).maybeSingle();
         if (assignmentError) {
