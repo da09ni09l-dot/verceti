@@ -23,8 +23,10 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const { data: rawRoles } = await supabase.rpc("radagov_list_custom_roles");
   const roles = (Array.isArray(rawRoles) ? rawRoles : []) as Role[];
-  const { data: members } = await supabase.from("profiles").select("id,nickname,role").order("nickname");
-  const { data: assignments } = await supabase.from("radagov_user_roles").select("user_id,role_id");
+  const { data: rawMembers } = await supabase.rpc("radagov_list_role_members");
+  const { data: rawAssignments } = await supabase.rpc("radagov_list_role_assignments");
+  const members = (Array.isArray(rawMembers) ? rawMembers : []) as { id: string; nickname: string; role: string; is_banned: boolean }[];
+  const assignments = (Array.isArray(rawAssignments) ? rawAssignments : []) as { user_id: string; role_id: string }[];
   const { data: adminSettings } = await supabase.from("radagov_role_admin_settings").select("main_admin_id").eq("id", true).maybeSingle();
   const memberNames = new Map((members ?? []).map((m) => [m.id, m.nickname]));
   const roleNames = new Map(roles.map((r) => [r.id, r.name]));
@@ -45,7 +47,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
       <form action={setMainAdministrator} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <select name="user_id" required defaultValue={adminSettings?.main_admin_id ?? ""} style={{ flex: "1 1 240px" }}>
           <option value="" disabled>Обери обліковий запис</option>
-          {(members ?? []).filter((m) => m.role !== "founder").map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}
+          {members.filter((m) => m.role !== "founder" && !m.is_banned).map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}
         </select>
         <button className="btn" type="submit">Зберегти призначення</button>
       </form>
@@ -77,8 +79,9 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
         </div>
         <button className="btn" type="submit" style={{ marginTop: 18 }}>Зберегти зміни</button>
       </form>
-      <form action={deleteCustomRole} style={{ marginTop: 10 }}>
+      <form action={deleteCustomRole} style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input type="hidden" name="role_id" value={role.id} />
+        <input name="confirmation" required pattern="DELETE" placeholder="Введи DELETE для підтвердження" aria-label="Підтвердження видалення ролі" />
         <button className="btn secondary" type="submit">Видалити роль</button>
       </form>
     </section>)}
@@ -86,13 +89,13 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
     <section className="panel" style={{ marginTop: 24 }}>
       <h2>Призначення ролей учасникам</h2>
       <form action={assignCustomRole} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <select name="user_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Учасник</option>{(members ?? []).map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}</select>
+        <select name="user_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Учасник</option>{members.map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}</select>
         <select name="role_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Користувацька роль</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
         <button className="btn" type="submit">Призначити</button>
       </form>
       <h3 style={{ marginTop: 20 }}>Поточні призначення</h3>
-      {(assignments ?? []).length === 0 && <p className="muted">Поки немає призначених користувацьких ролей.</p>}
-      {(assignments ?? []).map((a, index) => <div className="member-row" key={`${a.user_id}-${a.role_id}-${index}`} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+      {assignments.length === 0 && <p className="muted">Поки немає призначених користувацьких ролей.</p>}
+      {assignments.map((a, index) => <div className="member-row" key={`${a.user_id}-${a.role_id}-${index}`} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <span style={{ flex: "1 1 220px" }}><strong>{memberNames.get(a.user_id) ?? "Учасник"}</strong><span className="muted"> · {roleNames.get(a.role_id) ?? "Роль"}</span></span>
         <form action={unassignCustomRole}><input type="hidden" name="user_id" value={a.user_id} /><input type="hidden" name="role_id" value={a.role_id} /><button className="btn secondary" type="submit">Зняти роль</button></form>
       </div>)}
