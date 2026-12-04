@@ -8,7 +8,7 @@ function escapeLikePattern(value: string) {
 }
 
 export async function requestPasswordRecovery(formData: FormData) {
-  const nickname = String(formData.get("nickname") ?? "").trim().replace(/\\s+/g, " ");
+  const nickname = String(formData.get("nickname") ?? "").trim().replace(/\s+/g, " ");
 
   if (!nickname || nickname.length > 50) {
     return { success: true, message: "Якщо для цього нікнейму є підтверджена email-адреса, на неї надійде лист із посиланням для відновлення." };
