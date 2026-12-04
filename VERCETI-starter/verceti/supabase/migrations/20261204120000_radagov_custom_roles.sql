@@ -572,9 +572,9 @@ create policy radagov_custom_vacation_read on public.vacation_requests
   using (public.radagov_has_section_access('vacation', 'view'));
 create policy radagov_custom_vacation_update on public.vacation_requests
   for update to authenticated
-  using (public.radagov_has_section_access('vacation', 'manage'))
+  using (public.radagov_has_section_access('vacation', 'edit'))
   with check (
-    public.radagov_has_section_access('vacation', 'manage')
+    public.radagov_has_section_access('vacation', 'edit')
     and reviewed_by = auth.uid()
     and reviewed_at is not null
     and status in ('approved', 'rejected')
