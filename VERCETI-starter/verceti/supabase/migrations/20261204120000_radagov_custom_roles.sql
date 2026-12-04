@@ -351,7 +351,7 @@ create policy approved_member_or_staff_guard on public.news
   with check (
     public.is_verceti_member()
     or public.is_verceti_staff()
-    or public.radagov_has_section_access('news', 'manage')
+    or public.radagov_has_section_access('news', 'edit')
   );
 create policy radagov_custom_news_insert on public.news
   for insert to authenticated
@@ -361,8 +361,8 @@ create policy radagov_custom_news_insert on public.news
   );
 create policy radagov_custom_news_update on public.news
   for update to authenticated
-  using (public.radagov_has_section_access('news', 'manage'))
-  with check (public.radagov_has_section_access('news', 'manage'));
+  using (public.radagov_has_section_access('news', 'edit'))
+  with check (public.radagov_has_section_access('news', 'edit'));
 create policy radagov_custom_news_delete on public.news
   for delete to authenticated
   using (public.radagov_has_section_access('news', 'manage'));
@@ -381,10 +381,16 @@ create policy approved_member_guard on public.community_rules
     or public.is_verceti_staff()
     or public.radagov_has_section_access('rules', 'manage')
   );
-create policy radagov_custom_rules_manage on public.community_rules
-  for all to authenticated
-  using (public.radagov_has_section_access('rules', 'manage'))
+create policy radagov_custom_rules_insert on public.community_rules
+  for insert to authenticated
   with check (public.radagov_has_section_access('rules', 'manage'));
+create policy radagov_custom_rules_update on public.community_rules
+  for update to authenticated
+  using (public.radagov_has_section_access('rules', 'edit'))
+  with check (public.radagov_has_section_access('rules', 'edit'));
+create policy radagov_custom_rules_delete on public.community_rules
+  for delete to authenticated
+  using (public.radagov_has_section_access('rules', 'manage'));
 
 -- Tests and test administration data.
 drop policy if exists approved_member_guard on public.tests;
