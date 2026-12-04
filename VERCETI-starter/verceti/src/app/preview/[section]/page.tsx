@@ -1501,7 +1501,7 @@ export default async function PreviewSection({
               ))
             )}
 
-            {isFounder && (
+            {canManageRules && (
               <div className="panel" style={{ marginTop: 24 }}>
                 <h2>Додати нове правило</h2>
 
