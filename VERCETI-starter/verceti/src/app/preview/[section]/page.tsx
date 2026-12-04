@@ -178,10 +178,10 @@ export default async function PreviewSection({
   const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   const isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
-  const canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageChat = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
+  let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageChat = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
   const { data: membershipStatus, error: membershipError } =
     await supabase.rpc("is_verceti_member");
@@ -191,6 +191,16 @@ export default async function PreviewSection({
     { p_section_key: section, p_required_level: "view" }
   );
   const hasCustomSectionView = !customSectionViewError && customSectionView === true;
+  const { data: customSectionManage, error: customSectionManageError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "manage" }
+  );
+  const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
+  canManageNews = canManageNews || (section === "news" && hasCustomSectionManage);
+  canManageTests = canManageTests || (section === "tests" && hasCustomSectionManage);
+  canManageChat = canManageChat || (section === "chat" && hasCustomSectionManage);
+  canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
+  canManageRewards = canManageRewards || (section === "rewards" && hasCustomSectionManage);
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
