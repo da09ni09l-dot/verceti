@@ -19,17 +19,19 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: membershipStatus, error: membershipError }, { data: role }, { data: customView, error: customViewError }, { data: customManage, error: customManageError }] = await Promise.all([
+  const [{ data: membershipStatus, error: membershipError }, { data: role }, { data: customView, error: customViewError }, { data: customEdit, error: customEditError }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("is_verceti_member"),
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "view" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "edit" }),
     supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "manage" })
   ]);
   const hasCustomView = !customViewError && customView === true;
+  const hasCustomEdit = !customEditError && customEdit === true;
   const hasCustomManage = !customManageError && customManage === true;
   if ((membershipError || membershipStatus !== true) && !hasCustomView) redirect("/preview/forms");
   const canViewAll = role === "founder" || role === "leader" || hasCustomView || hasCustomManage;
-  const canReview = role === "founder" || role === "leader" || hasCustomManage;
+  const canReview = role === "founder" || role === "leader" || hasCustomEdit || hasCustomManage;
   const canDelete = role === "founder" || role === "leader" || hasCustomManage;
 
   let query = supabase.from("vacation_requests")
