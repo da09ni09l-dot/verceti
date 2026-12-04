@@ -704,11 +704,11 @@ create policy approved_member_guard on public.voice_rooms
   as restrictive for all to authenticated
   using (
     public.is_verceti_member() or public.is_verceti_staff()
-    or public.radagov_has_section_access('voice', 'view')
+    or (public.radagov_has_section_access('voice', 'view') or public.radagov_has_section_access('streams', 'view'))
   )
   with check (
     public.is_verceti_member() or public.is_verceti_staff()
-    or public.radagov_has_section_access('voice', 'edit')
+    or (public.radagov_has_section_access('voice', 'edit') or public.radagov_has_section_access('streams', 'edit'))
   );
 drop policy if exists voice_rooms_active_member_guard on public.voice_rooms;
 create policy voice_rooms_active_member_guard on public.voice_rooms
@@ -717,14 +717,14 @@ create policy voice_rooms_active_member_guard on public.voice_rooms
     public.is_verceti_account_active()
     and (
       public.is_verceti_member() or public.is_verceti_staff()
-      or public.radagov_has_section_access('voice', 'view')
+      or (public.radagov_has_section_access('voice', 'view') or public.radagov_has_section_access('streams', 'view'))
     )
   )
   with check (
     public.is_verceti_account_active()
     and (
       public.is_verceti_member() or public.is_verceti_staff()
-      or public.radagov_has_section_access('voice', 'edit')
+      or (public.radagov_has_section_access('voice', 'edit') or public.radagov_has_section_access('streams', 'edit'))
     )
   );
 drop policy if exists "Members can view visible or permitted hidden voice rooms" on public.voice_rooms;
@@ -738,22 +738,22 @@ create policy "Members can view visible or permitted hidden voice rooms" on publ
       and created_by = (select auth.uid())
     )
     or private.is_voice_room_assigned(id, (select auth.uid()))
-    or public.radagov_has_section_access('voice', 'manage')
+    or (public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage'))
   );
 create policy radagov_custom_voice_insert on public.voice_rooms
   for insert to authenticated
   with check (
-    public.radagov_has_section_access('voice', 'manage')
+    (public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage'))
     and created_by = auth.uid()
   );
 create policy radagov_custom_voice_update on public.voice_rooms
   for update to authenticated
-  using (public.radagov_has_section_access('voice', 'edit'))
-  with check (public.radagov_has_section_access('voice', 'edit'));
+  using ((public.radagov_has_section_access('voice', 'edit') or public.radagov_has_section_access('streams', 'edit')))
+  with check ((public.radagov_has_section_access('voice', 'edit') or public.radagov_has_section_access('streams', 'edit')));
 create policy radagov_custom_voice_delete on public.voice_rooms
   for delete to authenticated
-  using (public.radagov_has_section_access('voice', 'manage'));
+  using ((public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage')));
 create policy radagov_custom_voice_assignments on public.voice_room_assignments
   for all to authenticated
-  using (public.radagov_has_section_access('voice', 'manage'))
-  with check (public.radagov_has_section_access('voice', 'manage'));
+  using ((public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage')))
+  with check ((public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage')));
