@@ -579,3 +579,61 @@ create policy radagov_custom_vacation_delete on public.vacation_requests
     public.radagov_has_section_access('vacation', 'manage')
     and status = 'approved'
   );
+
+
+-- Statistics and moderation records.
+drop policy if exists approved_member_guard on public.disciplinary_actions;
+create policy approved_member_guard on public.disciplinary_actions
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('stats', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('stats', 'manage')
+  );
+create policy radagov_custom_disciplinary_read on public.disciplinary_actions
+  for select to authenticated
+  using (public.radagov_has_section_access('stats', 'view'));
+create policy radagov_custom_disciplinary_create on public.disciplinary_actions
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('stats', 'manage')
+    and issued_by = auth.uid()
+  );
+
+drop policy if exists approved_member_guard on public.member_activity;
+create policy approved_member_guard on public.member_activity
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('activity', 'view')
+    or public.radagov_has_section_access('stats', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('activity', 'manage')
+    or public.radagov_has_section_access('stats', 'manage')
+  );
+create policy radagov_custom_activity_read on public.member_activity
+  for select to authenticated
+  using (
+    public.radagov_has_section_access('activity', 'view')
+    or public.radagov_has_section_access('stats', 'view')
+  );
+
+drop policy if exists approved_member_guard on public.role_history;
+create policy approved_member_guard on public.role_history
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('stats', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('stats', 'manage')
+  );
+create policy radagov_custom_role_history_read on public.role_history
+  for select to authenticated
+  using (public.radagov_has_section_access('stats', 'view'));
