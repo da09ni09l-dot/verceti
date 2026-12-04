@@ -757,3 +757,106 @@ create policy radagov_custom_voice_assignments on public.voice_room_assignments
   for all to authenticated
   using ((public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage')))
   with check ((public.radagov_has_section_access('voice', 'manage') or public.radagov_has_section_access('streams', 'manage')));
+
+
+-- Chat: view exposes public groups/messages; edit can post; manage controls groups.
+create policy radagov_custom_chat_groups_read on public.chat_groups
+  for select to authenticated
+  using (
+    public.radagov_has_section_access('chat', 'view')
+    and (
+      is_private = false
+      or public.radagov_has_section_access('chat', 'manage')
+      or exists (
+        select 1 from public.chat_group_members m
+        where m.group_id = chat_groups.id and m.user_id = auth.uid()
+      )
+    )
+  );
+create policy radagov_custom_chat_groups_insert on public.chat_groups
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('chat', 'manage')
+    and created_by = auth.uid()
+  );
+create policy radagov_custom_chat_groups_update on public.chat_groups
+  for update to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'))
+  with check (public.radagov_has_section_access('chat', 'manage'));
+create policy radagov_custom_chat_groups_delete on public.chat_groups
+  for delete to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'));
+
+drop policy if exists approved_member_or_staff_guard on public.chat_messages;
+create policy approved_member_or_staff_guard on public.chat_messages
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('chat', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('chat', 'edit')
+  );
+create policy radagov_custom_chat_messages_read on public.chat_messages
+  for select to authenticated
+  using (
+    public.radagov_has_section_access('chat', 'view')
+    and (
+      group_id is null
+      or exists (
+        select 1 from public.chat_groups g
+        where g.id = chat_messages.group_id
+          and (
+            g.is_private = false
+            or public.radagov_has_section_access('chat', 'manage')
+            or exists (
+              select 1 from public.chat_group_members m
+              where m.group_id = g.id and m.user_id = auth.uid()
+            )
+          )
+      )
+    )
+  );
+create policy radagov_custom_chat_messages_insert on public.chat_messages
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('chat', 'edit')
+    and user_id = auth.uid()
+    and length(trim(content)) between 1 and 2000
+    and (
+      group_id is null
+      or exists (
+        select 1 from public.chat_groups g
+        where g.id = chat_messages.group_id
+          and (
+            g.is_private = false
+            or public.radagov_has_section_access('chat', 'manage')
+            or exists (
+              select 1 from public.chat_group_members m
+              where m.group_id = g.id and m.user_id = auth.uid()
+            )
+          )
+      )
+    )
+  );
+create policy radagov_custom_chat_messages_update on public.chat_messages
+  for update to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'))
+  with check (public.radagov_has_section_access('chat', 'manage'));
+create policy radagov_custom_chat_messages_delete on public.chat_messages
+  for delete to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'));
+
+create policy radagov_custom_chat_group_members_read on public.chat_group_members
+  for select to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'));
+create policy radagov_custom_chat_group_members_insert on public.chat_group_members
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('chat', 'manage')
+    and added_by = auth.uid()
+  );
+create policy radagov_custom_chat_group_members_delete on public.chat_group_members
+  for delete to authenticated
+  using (public.radagov_has_section_access('chat', 'manage'));
