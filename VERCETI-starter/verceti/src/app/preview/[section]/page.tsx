@@ -177,6 +177,7 @@ export default async function PreviewSection({
 
   const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
+  let canManageRules = isFounder;
   const isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
   let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
@@ -200,7 +201,7 @@ export default async function PreviewSection({
   canManageTests = canManageTests || (section === "tests" && hasCustomSectionManage);
   canManageChat = canManageChat || (section === "chat" && hasCustomSectionManage);
   canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
-  canManageRewards = canManageRewards || (section === "rewards" && hasCustomSectionManage);
+  canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
@@ -687,7 +688,7 @@ export default async function PreviewSection({
   if (section === "rewards") {
     const { data: role } = await supabase.rpc("current_verceti_role");
     rewardsRole = typeof role === "string" ? role : null;
-    canManageRewards = ["founder", "leader", "moderator"].includes(String(rewardsRole ?? ""));
+    canManageRewards = ["founder", "leader", "moderator"].includes(String(rewardsRole ?? "")) || hasCustomSectionManage;
 
     const now = new Date();
     const kyivParts = new Intl.DateTimeFormat("en-CA", {
@@ -1474,7 +1475,7 @@ export default async function PreviewSection({
                             </form>
                           )}
 
-                          {isFounder && (
+                          {canManageRules && (
                             <form action={deleteRule}>
                               <input
                                 type="hidden"
