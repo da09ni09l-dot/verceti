@@ -330,3 +330,229 @@ $$;
 
 revoke all on function public.radagov_has_section_access(text, text) from public, anon;
 grant execute on function public.radagov_has_section_access(text, text) to authenticated;
+
+
+-- ------------------------------------------------------------
+-- Custom-role integration with existing community RLS boundaries
+-- These policies extend only the named section; developer-only
+-- operations (system roles, main-admin designation, maintenance)
+-- remain protected by their existing founder checks.
+-- ------------------------------------------------------------
+
+-- News: a custom news viewer can read; only a manager can write.
+drop policy if exists approved_member_or_staff_guard on public.news;
+create policy approved_member_or_staff_guard on public.news
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member()
+    or public.is_verceti_staff()
+    or public.radagov_has_section_access('news', 'view')
+  )
+  with check (
+    public.is_verceti_member()
+    or public.is_verceti_staff()
+    or public.radagov_has_section_access('news', 'manage')
+  );
+create policy radagov_custom_news_manage on public.news
+  for all to authenticated
+  using (public.radagov_has_section_access('news', 'manage'))
+  with check (
+    public.radagov_has_section_access('news', 'manage')
+    and created_by = auth.uid()
+  );
+
+-- Community rules.
+drop policy if exists approved_member_guard on public.community_rules;
+create policy approved_member_guard on public.community_rules
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member()
+    or public.is_verceti_staff()
+    or public.radagov_has_section_access('rules', 'view')
+  )
+  with check (
+    public.is_verceti_member()
+    or public.is_verceti_staff()
+    or public.radagov_has_section_access('rules', 'manage')
+  );
+create policy radagov_custom_rules_manage on public.community_rules
+  for all to authenticated
+  using (public.radagov_has_section_access('rules', 'manage'))
+  with check (public.radagov_has_section_access('rules', 'manage'));
+
+-- Tests and test administration data.
+drop policy if exists approved_member_guard on public.tests;
+create policy approved_member_guard on public.tests
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'manage')
+  );
+drop policy if exists approved_member_guard on public.test_questions;
+create policy approved_member_guard on public.test_questions
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'manage')
+  );
+drop policy if exists approved_member_guard on public.test_answers;
+create policy approved_member_guard on public.test_answers
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'manage')
+  );
+drop policy if exists approved_member_guard on public.test_permissions;
+create policy approved_member_guard on public.test_permissions
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'manage')
+  );
+drop policy if exists approved_member_guard on public.test_results;
+create policy approved_member_guard on public.test_results
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('tests', 'manage')
+  );
+create policy radagov_custom_tests_manage on public.tests
+  for all to authenticated
+  using (public.radagov_has_section_access('tests', 'manage'))
+  with check (public.radagov_has_section_access('tests', 'manage'));
+create policy radagov_custom_test_questions_manage on public.test_questions
+  for all to authenticated
+  using (public.radagov_has_section_access('tests', 'manage'))
+  with check (public.radagov_has_section_access('tests', 'manage'));
+create policy radagov_custom_test_answers_manage on public.test_answers
+  for all to authenticated
+  using (public.radagov_has_section_access('tests', 'manage'))
+  with check (public.radagov_has_section_access('tests', 'manage'));
+create policy radagov_custom_test_permissions_manage on public.test_permissions
+  for all to authenticated
+  using (public.radagov_has_section_access('tests', 'manage'))
+  with check (public.radagov_has_section_access('tests', 'manage'));
+create policy radagov_custom_test_results_read on public.test_results
+  for select to authenticated
+  using (public.radagov_has_section_access('tests', 'view'));
+
+-- Forms: allow a section viewer to read submissions/questions, but
+-- review/assignment rules remain enforced by the SECURITY DEFINER RPC below.
+create policy radagov_custom_forms_read on public.applications
+  for select to authenticated
+  using (public.radagov_has_section_access('forms', 'view'));
+create policy radagov_custom_forms_questions_read on public.application_questions
+  for select to authenticated
+  using (public.radagov_has_section_access('forms', 'manage'));
+
+create or replace function public.review_application(
+  p_application_id uuid,
+  p_status public.application_status,
+  p_note text default null,
+  p_assigned_role public.verceti_role default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_reviewer_role public.verceti_role;
+  v_user_id uuid;
+  v_old_role public.verceti_role;
+  v_custom_manager boolean;
+begin
+  v_reviewer_role := public.current_verceti_role();
+  v_custom_manager := public.radagov_has_section_access('forms', 'manage');
+
+  if auth.uid() is null or (
+    v_reviewer_role not in (
+      'founder'::public.verceti_role,
+      'leader'::public.verceti_role,
+      'moderator'::public.verceti_role
+    ) and not v_custom_manager
+  ) then
+    raise exception 'Insufficient permissions';
+  end if;
+
+  -- Custom form managers may review only; assigning system roles
+  -- remains restricted to the existing founder/leader workflow.
+  if p_assigned_role is not null and v_reviewer_role not in (
+    'founder'::public.verceti_role, 'leader'::public.verceti_role
+  ) then
+    raise exception 'Role assignment requires founder or leader';
+  end if;
+
+  if p_status not in ('approved', 'rejected', 'needs_changes') then
+    raise exception 'Invalid review status';
+  end if;
+
+  select a.user_id into v_user_id
+  from public.applications a
+  where a.id = p_application_id and a.status = 'pending'
+  for update;
+
+  if not found then raise exception 'Pending application not found'; end if;
+  if v_user_id = auth.uid() then raise exception 'You cannot review your own application'; end if;
+
+  if p_assigned_role is not null and p_status <> 'approved' then
+    raise exception 'A role can only be assigned when approved';
+  end if;
+
+  if p_assigned_role in ('founder'::public.verceti_role, 'admin'::public.verceti_role) then
+    raise exception 'Protected roles can only be assigned by the founder';
+  end if;
+
+  if p_assigned_role is not null and v_reviewer_role = 'moderator'::public.verceti_role then
+    raise exception 'Moderator cannot assign roles';
+  end if;
+
+  update public.applications
+  set status = p_status,
+      reviewed_by = auth.uid(),
+      reviewed_at = now(),
+      assigned_role = p_assigned_role,
+      reviewer_note = p_note
+  where id = p_application_id;
+
+  if p_assigned_role is not null then
+    select p.role into v_old_role
+    from public.profiles p
+    where p.id = v_user_id
+    for update;
+
+    if v_old_role in ('founder'::public.verceti_role, 'admin'::public.verceti_role) then
+      raise exception 'founder_role_protected';
+    end if;
+
+    if v_old_role is distinct from p_assigned_role then
+      update public.profiles set role = p_assigned_role where id = v_user_id;
+      insert into public.role_history(member_id, changed_by, old_role, new_role, reason)
+      values (v_user_id, auth.uid(), v_old_role, p_assigned_role, p_note);
+    end if;
+  end if;
+end;
+$$;
+
+revoke all on function public.review_application(uuid, public.application_status, text, public.verceti_role) from public, anon;
+grant execute on function public.review_application(uuid, public.application_status, text, public.verceti_role) to authenticated;
