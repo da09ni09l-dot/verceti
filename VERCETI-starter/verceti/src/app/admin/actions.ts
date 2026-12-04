@@ -18,8 +18,14 @@ async function requireNewsManager() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
-  const { data: role, error } = await supabase.rpc("current_verceti_role");
-  if (error || !["founder", "leader", "moderator"].includes(String(role))) redirect("/");
+  const [{ data: role, error }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "news", p_required_level: "manage"
+    })
+  ]);
+  const legacyManager = !error && ["founder", "leader", "moderator"].includes(String(role));
+  if (!legacyManager && (customManageError || customManage !== true)) redirect("/");
   return { supabase, user };
 }
 
