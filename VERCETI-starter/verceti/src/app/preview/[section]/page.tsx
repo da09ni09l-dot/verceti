@@ -186,8 +186,13 @@ export default async function PreviewSection({
   const { data: membershipStatus, error: membershipError } =
     await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
+  const { data: customSectionView, error: customSectionViewError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "view" }
+  );
+  const hasCustomSectionView = !customSectionViewError && customSectionView === true;
 
-  if (!hasCommunityAccess && !isStaff
+  if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
     && !(section === "news" && canManageNews)
     && !(section === "tests" && canManageTests)
