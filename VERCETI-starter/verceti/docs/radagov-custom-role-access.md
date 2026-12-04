@@ -76,3 +76,30 @@ The editor's section matrix is aligned to the actual application route inventory
 - Community preview routes: `chat`, `voice`, `streams`, `music`, `media`, `products`, `workshop`, `forms`, `activity`, `stats`, `notifications`, `vacation`, `rules`, `tests`, `rewards`, `settings`.
 
 The previous labels `applications` and `workshops` did not match the actual route keys (`forms` and `workshop`) and were replaced in both the editor and server-action allowlist. The legacy news workflow and founder-only rule/question administration remain separate authorization paths until their full integration is reviewed.
+
+
+## Section enforcement added in this branch
+
+The following sections now consult `radagov_has_section_access` in server-side route/action guards, with matching RLS additions where those actions use the authenticated Supabase client:
+
+- **News**: custom `view` access to the section; custom `manage` required for creation, updates/pinning and deletion. The existing founder/leader/moderator news workflow remains supported.
+- **Rules**: custom `view` access; custom `manage` for rule mutations. Founder retains existing access.
+- **Forms**: custom `view` access to submissions; custom `manage` to review submissions. The review RPC explicitly prevents custom form managers from assigning system roles; assignment remains founder/leader-controlled. Question schema administration remains founder-only.
+- **Tests**: custom `view` access to section data and custom `manage` for management actions.
+- **Rewards**: custom `view` access and custom `manage` for shared prize administration.
+- **Vacation**: custom `view` sees the request list read-only; custom `manage` can review/delete approved requests.
+- **Stats/activity**: custom stats/activity view grants read access to corresponding moderation/activity/history datasets; custom stats manage is required for disciplinary mutations.
+- **Support**: custom `view` can read the inbox/conversation; custom `manage` is required for status changes and replies. These paths use service-role reads only after explicit server-side permission checks.
+
+For every new server-side check, a missing permission RPC fails closed for custom roles while the pre-existing legacy role workflow remains intact. The SQL migration is additive and has not been applied to Production.
+
+## Remaining rollout gates
+
+The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, accounts/members system administration, chat/voice, music/media, products/workshop, forms question management, notifications, and site settings require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
+
+Do not promote this draft or apply its migration until:
+1. Every remaining section is mapped to actual data operations and server entry points.
+2. Existing RLS policies are verified for restrictive/permissive behavior and custom-role access.
+3. SQL migration is executed in a disposable/staging Supabase environment and tested with member, custom view/edit/manage, main-admin, founder, and banned-user identities.
+4. End-to-end tests prove that direct Server Action/RPC/API requests cannot exceed the assigned permission level.
+5. CI and preview deployment for the final head commit are green.
