@@ -486,19 +486,21 @@ begin
   v_custom_manager := public.radagov_has_section_access('forms', 'manage');
 
   if auth.uid() is null or (
-    v_reviewer_role not in (
+    not coalesce(v_reviewer_role = any(array[
       'founder'::public.verceti_role,
       'leader'::public.verceti_role,
       'moderator'::public.verceti_role
-    ) and not v_custom_manager
+    ]), false) and not v_custom_manager
   ) then
     raise exception 'Insufficient permissions';
   end if;
 
   -- Custom form managers may review only; assigning system roles
   -- remains restricted to the existing founder/leader workflow.
-  if p_assigned_role is not null and v_reviewer_role not in (
-    'founder'::public.verceti_role, 'leader'::public.verceti_role
+  if p_assigned_role is not null and (
+    v_reviewer_role is null or v_reviewer_role not in (
+      'founder'::public.verceti_role, 'leader'::public.verceti_role
+    )
   ) then
     raise exception 'Role assignment requires founder or leader';
   end if;
