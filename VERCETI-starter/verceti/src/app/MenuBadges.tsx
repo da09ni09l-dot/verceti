@@ -36,20 +36,20 @@ type MenuBadgesProps = {
 
 const menuGroups = [
   {
-    title: "ДЕРЖАВНИЙ ПОРТАЛ",
+    title: "ОСНОВНИЙ ПОРТАЛ",
     items: [
       ["Головна", "home", "home", "/"],
       ["Спілкування", "chat", "chat", "/preview/chat"],
     ],
   },
   {
-    title: "ДЕРЖАВНЕ УПРАВЛІННЯ",
+    title: "ДЕРЖАВНІ СЕРВІСИ",
     items: [
-      ["Державні установи та кадри", "members", "members", "/preview/members"],
-      ["Заяви та офіційні звернення", "forms", "forms", "/preview/forms"],
+      ["Установи та кадровий склад", "members", "members", "/preview/members"],
+      ["Заяви й офіційні звернення", "forms", "forms", "/preview/forms"],
       ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
-      ["Календар державних подій", "events", "events", "/preview/events"],
-      ["Звіти та статистика", "stats", "stats", "/preview/stats"],
+      ["Державний календар", "events", "events", "/preview/events"],
+      ["Звіти та аналітика", "stats", "stats", "/preview/stats"],
     ],
   },
 ] as const;
@@ -238,7 +238,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
           <div className="menu-group-title">ПРОФІЛЬ</div>
 
           {renderItem([
-            "Налаштування",
+            "Мій профіль і налаштування",
             "settings",
             "settings",
             "/preview/settings",
