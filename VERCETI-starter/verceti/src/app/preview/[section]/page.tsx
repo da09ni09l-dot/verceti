@@ -882,7 +882,7 @@ export default async function PreviewSection({
           <>
             <h1>Облік продукції</h1>
             <p className="muted">Спільний реєстр продукції користувачів. Додавайте зображення та кількість — записи оновлюються в системі.</p>
-            <ProductsBoard userId={user.id} />
+            <ProductsBoard userId={user.id} canEdit={hasCustomSectionEdit} canManage={hasCustomSectionManage} />
           </>
         ) : section === "chat" ? (
           <>
