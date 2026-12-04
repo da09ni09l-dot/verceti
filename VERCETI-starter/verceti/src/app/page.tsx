@@ -113,22 +113,22 @@ export default async function Home() {
   return (
     <div className="app-shell">
       <MobileMenuToggle />
-      <aside id="verceti-sidebar" className="sidebar">
+      <aside id="ukraine-gta-sidebar" className="sidebar">
         <Link href="/" className="brand">
-          VERCETTI
-          <small>PRIVATE COMMUNITY</small>
+          ВЕРХОВНА РАДА УКРАЇНИ
+          <small>UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</small>
         </Link>
 
         <MenuBadges userId={user.id} />
 
         <div className="sidebar-foot">
           <strong style={{ color: "#d8baff" }}>
-            ЗАКРИТА СПІЛЬНОТА
+            ДЕРЖАВНИЙ ПОРТАЛ
           </strong>
           <br />
-          Доступ лише за запрошенням.
+          Єдина цифрова система державного управління.
           <br />
-          VERCETTI · PRIVATE COMMUNITY
+          ВЕРХОВНА РАДА УКРАЇНИ · UKRAINE GTA
         </div>
       </aside>
 
@@ -136,7 +136,7 @@ export default async function Home() {
         <header className="topbar">
           <div className="topbar-heading">
             <div className="eyebrow">
-              Панель спільноти
+              Державний портал
             </div>
             <h1>Головна</h1>
           </div>
@@ -194,18 +194,18 @@ export default async function Home() {
 
         <section className="panel welcome">
           <div className="eyebrow">
-            Ласкаво просимо до VERCETTI
+            Вітаємо в системі Верховної Ради України
           </div>
 
           {pinnedNews && pinnedNews.length > 0 ? (
             <PinnedNewsCarousel news={pinnedNewsWithAuthors} />
           ) : (
             <>
-              <h1>ТВОЯ СПІЛЬНОТА. ТВОЇ ПРАВИЛА.</h1>
+              <h1>ЄДИНА СИСТЕМА ДЕРЖАВНОГО УПРАВЛІННЯ</h1>
               <p>
-                Розвивайся. Спілкуйся. Будь частиною VERCETTI.
-                Тут з&apos;являтимуться важливі новини,
-                оголошення та події спільноти.
+                Документообіг. Комунікація. Навчання.
+                Тут розміщуватимуться офіційні новини, оголошення,
+                державні документи та інформація про засідання.
               </p>
             </>
           )}
@@ -231,7 +231,7 @@ export default async function Home() {
           <div className="stat-card vercetti-stat-card stat-members">
             <div className="stat-card-top">
               <div className="stat-label">
-                УЧАСНИКИ СПІЛЬНОТИ
+                КОРИСТУВАЧІ СИСТЕМИ
               </div>
               <div className="stat-icon">♟</div>
             </div>
@@ -242,7 +242,7 @@ export default async function Home() {
 
             <div className="stat-note">
               <span className="stat-indicator" />
-              Зареєстровані учасники VERCETTI
+              Зареєстровані користувачі порталу
             </div>
 
             <div className="stat-decoration">01</div>
@@ -278,13 +278,13 @@ export default async function Home() {
           <div className="panel-head">
             <div>
               <div className="eyebrow">
-                COMMUNITY ACTIVITY
+                STATE PORTAL
               </div>
 
               <h2>ОСТАННІ СПОВІЩЕННЯ</h2>
 
               <div className="panel-sub">
-                Важливі події та оновлення VERCETTI
+                Офіційні повідомлення та оновлення системи
               </div>
             </div>
 
@@ -339,7 +339,7 @@ export default async function Home() {
           )}
 
           <div className="premium-notices-footer">
-            <span>VERCETTI PRIVATE COMMUNITY</span>
+            <span>ВЕРХОВНА РАДА УКРАЇНИ · UKRAINE GTA</span>
             <span>БУДЬ У КУРСІ ПОДІЙ</span>
           </div>
         </section>
