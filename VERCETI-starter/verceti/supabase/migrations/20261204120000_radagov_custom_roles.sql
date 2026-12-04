@@ -353,13 +353,19 @@ create policy approved_member_or_staff_guard on public.news
     or public.is_verceti_staff()
     or public.radagov_has_section_access('news', 'manage')
   );
-create policy radagov_custom_news_manage on public.news
-  for all to authenticated
-  using (public.radagov_has_section_access('news', 'manage'))
+create policy radagov_custom_news_insert on public.news
+  for insert to authenticated
   with check (
     public.radagov_has_section_access('news', 'manage')
     and created_by = auth.uid()
   );
+create policy radagov_custom_news_update on public.news
+  for update to authenticated
+  using (public.radagov_has_section_access('news', 'manage'))
+  with check (public.radagov_has_section_access('news', 'manage'));
+create policy radagov_custom_news_delete on public.news
+  for delete to authenticated
+  using (public.radagov_has_section_access('news', 'manage'));
 
 -- Community rules.
 drop policy if exists approved_member_guard on public.community_rules;
@@ -651,10 +657,16 @@ create policy approved_member_or_staff_guard on public.rewards_prizes
     public.is_verceti_member() or public.is_verceti_staff()
     or public.radagov_has_section_access('rewards', 'manage')
   );
-create policy radagov_custom_rewards_manage on public.rewards_prizes
-  for all to authenticated
-  using (public.radagov_has_section_access('rewards', 'manage'))
+create policy radagov_custom_rewards_insert on public.rewards_prizes
+  for insert to authenticated
   with check (
     public.radagov_has_section_access('rewards', 'manage')
     and created_by = auth.uid()
   );
+create policy radagov_custom_rewards_update on public.rewards_prizes
+  for update to authenticated
+  using (public.radagov_has_section_access('rewards', 'manage'))
+  with check (public.radagov_has_section_access('rewards', 'manage'));
+create policy radagov_custom_rewards_delete on public.rewards_prizes
+  for delete to authenticated
+  using (public.radagov_has_section_access('rewards', 'manage'));
