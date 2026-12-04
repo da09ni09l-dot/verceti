@@ -27,7 +27,7 @@ async function checkStaff() {
   const [{ data, error }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("is_verceti_staff"),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "forms", p_required_level: "manage"
+      p_section_key: "forms", p_required_level: "edit"
     })
   ]);
   if ((error || data !== true) && (customManageError || customManage !== true)) {
