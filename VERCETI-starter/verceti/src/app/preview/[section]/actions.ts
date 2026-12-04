@@ -84,7 +84,7 @@ export async function deleteNews(formData: FormData) {
     redirect("/preview/news?status=invalid");
   }
 
-  const { supabase } = await checkStaff("stats");
+  const { supabase } = await checkStaff("news");
 
   const { error } = await supabase
     .from("news")
