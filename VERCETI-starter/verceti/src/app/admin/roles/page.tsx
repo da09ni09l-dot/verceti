@@ -34,7 +34,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   return <main className="login-wrap workspace-wrap"><section className="login-card workspace-card" style={{ width: "100%", maxWidth: 1180 }}>
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div className="brand" style={{ padding: 0 }}>RADAGOV<small>РОЛІ ТА ДОЗВОЛИ</small></div>
-      <Link className="btn secondary" href="/admin">← До панелі адміністратора</Link>
+      <Link className="btn secondary" href={currentRole === "founder" ? "/admin" : "/"}>{currentRole === "founder" ? "← До панелі адміністратора" : "← На сайт"}</Link>
     </div>
     <h1 style={{ marginTop: 24 }}>Керування ролями</h1>
     <p className="muted">Налаштовуй матрицю доступу до розділів і призначай ролі. Підключення цієї матриці до всіх наявних сторінок і дій потребує окремого етапу перевірки доступу.</p>
