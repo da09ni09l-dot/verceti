@@ -558,3 +558,24 @@ $$;
 
 revoke all on function public.review_application(uuid, public.application_status, text, public.verceti_role) from public, anon;
 grant execute on function public.review_application(uuid, public.application_status, text, public.verceti_role) to authenticated;
+
+
+-- Vacation management section.
+create policy radagov_custom_vacation_read on public.vacation_requests
+  for select to authenticated
+  using (public.radagov_has_section_access('vacation', 'view'));
+create policy radagov_custom_vacation_update on public.vacation_requests
+  for update to authenticated
+  using (public.radagov_has_section_access('vacation', 'manage'))
+  with check (
+    public.radagov_has_section_access('vacation', 'manage')
+    and reviewed_by = auth.uid()
+    and reviewed_at is not null
+    and status in ('approved', 'rejected')
+  );
+create policy radagov_custom_vacation_delete on public.vacation_requests
+  for delete to authenticated
+  using (
+    public.radagov_has_section_access('vacation', 'manage')
+    and status = 'approved'
+  );
