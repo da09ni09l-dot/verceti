@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   Home, MessageCircle, Users, ClipboardList, CalendarDays, Trophy, Package, Factory,
-  Mic2, Music2, Images, Gift, Activity, Scale, ClipboardCheck, Settings,
+  Mic2, Music2, Images, Gift, Activity, Scale, ClipboardCheck, Settings, Newspaper, Bell,
 } from "lucide-react";
 
 const menuIcons = {
@@ -46,10 +46,13 @@ const menuGroups = [
     title: "ДЕРЖАВНІ СЕРВІСИ",
     items: [
       ["Установи та кадровий склад", "members", "members", "/preview/members"],
-      ["Заяви й офіційні звернення", "forms", "forms", "/preview/forms"],
+      ["Заяви та кадрові анкети", "forms", "forms", "/preview/forms"],
       ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
       ["Державний календар", "events", "events", "/preview/events"],
+      ["Офіційні повідомлення", "news", "news", "/preview/news"],
+      ["Центр сповіщень", "notifications", "notifications", "/preview/notifications"],
       ["Звіти та аналітика", "stats", "stats", "/preview/stats"],
+      ["Облік службової активності", "activity", "activity", "/preview/activity"],
     ],
   },
 ] as const;
