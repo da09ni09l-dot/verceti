@@ -9,8 +9,15 @@ async function checkStaff() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data, error } = await supabase.rpc("current_verceti_role");
-  if (error || data !== "founder") throw new Error("Цю дію може виконати лише Засновник.");
+  const [{ data, error }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "rules", p_required_level: "manage"
+    })
+  ]);
+  if ((error || data !== "founder") && (customManageError || customManage !== true)) {
+    throw new Error("Недостатньо прав для керування правилами.");
+  }
   return supabase;
 }
 
