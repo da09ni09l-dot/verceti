@@ -914,7 +914,7 @@ create policy approved_member_guard on public.music_recommendations
   );
 create policy radagov_custom_music_recommendations_read on public.music_recommendations
   for select to authenticated
-  using (public.radagov_has_section_access('music', 'manage'));
+  using (public.radagov_has_section_access('music', 'view'));
 create policy radagov_custom_music_recommendations_update on public.music_recommendations
   for update to authenticated
   using (public.radagov_has_section_access('music', 'manage'))
