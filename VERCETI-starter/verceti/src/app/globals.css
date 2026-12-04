@@ -3609,3 +3609,234 @@ td {
 /* Compact, consistently spaced voice-room management actions (web + Electron). */
 .voice-room-actions { display:flex; align-items:center; gap:4px; flex:none; }
 .voice-room-actions .voice-icon-button { width:30px; height:30px; border-radius:9px; }
+
+/* =========================================================
+   UKRAINE GTA — NAVY & GOLD GOVERNMENT PORTAL THEME
+   Scoped to the transformed VERCETI authenticated workspace.
+========================================================= */
+.ukraine-gta-shell {
+  --bg: #081525;
+  --bg-soft: #0d1d31;
+  --panel: #10243b;
+  --panel-light: #17314e;
+  --purple: #c6a45b;
+  --purple-light: #e4c77e;
+  --purple-dark: #8d6b2e;
+  --muted: #9aabc0;
+  --line: rgba(197, 164, 91, .22);
+  --gold: #d8b96e;
+}
+body:has(.ukraine-gta-shell) {
+  background-color: #081525;
+  background-image:
+    radial-gradient(ellipse at 78% 0%, rgba(34, 76, 119, .28), transparent 38%),
+    radial-gradient(ellipse at 5% 85%, rgba(172, 132, 57, .09), transparent 38%);
+}
+.ukraine-gta-shell .sidebar {
+  background: rgba(7, 20, 36, .97);
+  border-right-color: rgba(197, 164, 91, .28);
+}
+.ukraine-gta-shell .brand {
+  max-width: 100%;
+  color: #e2c477;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: .07em;
+  white-space: normal;
+  text-shadow: 0 0 22px rgba(197, 164, 91, .2);
+}
+.ukraine-gta-shell .brand small {
+  color: #a9b8ca;
+  font-size: 9px;
+  letter-spacing: .17em;
+}
+.ukraine-gta-shell .eyebrow,
+.ukraine-gta-shell .menu-icon {
+  color: #e2c477;
+}
+.ukraine-gta-shell .menu a:hover,
+.ukraine-gta-shell .menu a.active,
+.ukraine-gta-shell .menu-link:hover,
+.ukraine-gta-shell .menu-link.active {
+  color: #f4e6c2;
+  background: linear-gradient(100deg, rgba(197,164,91,.16), rgba(40,78,117,.2));
+  border-color: rgba(197,164,91,.38);
+  box-shadow: inset 0 0 20px rgba(197,164,91,.05), 0 0 18px rgba(197,164,91,.07);
+}
+.ukraine-gta-shell .sidebar-foot {
+  background: linear-gradient(145deg, #142d49, #0b1b2e);
+  border-color: rgba(197,164,91,.25);
+}
+.ukraine-gta-shell .topbar {
+  border-bottom-color: rgba(197,164,91,.2);
+}
+.ukraine-gta-shell .panel,
+.ukraine-gta-shell .stat-card {
+  border-color: rgba(197,164,91,.2);
+  background: linear-gradient(145deg, rgba(19,43,68,.97), rgba(10,27,45,.98));
+}
+.ukraine-gta-shell .welcome {
+  border-color: rgba(197,164,91,.42);
+  background: linear-gradient(112deg, #173654 0%, #10263e 58%, #0b1c30 100%);
+}
+.ukraine-gta-shell .welcome::before {
+  background: radial-gradient(circle at 86% 34%, rgba(197,164,91,.18), transparent 34%),
+    linear-gradient(120deg, transparent 45%, rgba(197,164,91,.06));
+}
+.ukraine-gta-shell .welcome::after {
+  content: "UA";
+  color: rgba(226,196,119,.055);
+  font-size: clamp(110px, 18vw, 220px);
+}
+.ukraine-gta-shell .welcome p,
+.ukraine-gta-shell .panel-sub {
+  color: #b7c5d5;
+}
+.ukraine-gta-shell .btn {
+  border-color: #c5a45b;
+  color: #10243b;
+  background: linear-gradient(135deg, #e2c477, #b38c43);
+  box-shadow: 0 5px 20px rgba(197,164,91,.16);
+}
+.ukraine-gta-shell .btn.secondary {
+  border-color: rgba(197,164,91,.35);
+  color: #e7d5a5;
+  background: rgba(255,255,255,.035);
+}
+.ukraine-gta-shell .user-pill,
+.ukraine-gta-shell .stat-icon {
+  border-color: rgba(197,164,91,.25);
+}
+.ukraine-gta-shell .avatar,
+.ukraine-gta-shell .member-avatar,
+.ukraine-gta-shell .online-member-avatar {
+  color: #10243b;
+  background: linear-gradient(135deg, #e2c477, #8e6d34);
+  box-shadow: 0 0 18px rgba(197,164,91,.18);
+}
+.ukraine-gta-shell .tag {
+  border-color: rgba(197,164,91,.38);
+  color: #e7d5a5;
+  background: rgba(197,164,91,.1);
+}
+.ukraine-gta-shell .stat-icon {
+  color: #e2c477;
+  background: rgba(197,164,91,.1);
+}
+.ukraine-gta-shell .premium-notice,
+.ukraine-gta-shell .member-row,
+.ukraine-gta-shell .online-member-row,
+.ukraine-gta-shell .top-ranking-row {
+  border-color: rgba(197,164,91,.14);
+  background: rgba(255,255,255,.025);
+}
+.ukraine-gta-shell .premium-notice-title,
+.ukraine-gta-shell .ranking-member-name,
+.ukraine-gta-shell .online-member-name {
+  color: #f1ead9;
+}
+.ukraine-gta-shell .premium-notice-icon {
+  color: #e2c477;
+  background: rgba(197,164,91,.12);
+}
+.ukraine-gta-shell .ukraine-gta-hero-lead {
+  color: #e2c477;
+  font-size: 14px;
+}
+.ukraine-gta-shell .ukraine-gta-services {
+  margin: 0 0 22px;
+}
+.ukraine-gta-shell .ukraine-gta-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 2px 15px;
+}
+.ukraine-gta-shell .ukraine-gta-section-heading h2 {
+  margin: 7px 0 5px;
+  color: #f0e6ce;
+  font-size: clamp(16px, 1.8vw, 21px);
+  letter-spacing: .015em;
+}
+.ukraine-gta-shell .ukraine-gta-section-heading p {
+  margin: 0;
+  color: #9eafc2;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.ukraine-gta-shell .ukraine-gta-section-mark {
+  flex: none;
+  color: rgba(226,196,119,.65);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.ukraine-gta-shell .ukraine-gta-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.ukraine-gta-shell .ukraine-gta-service-card {
+  display: flex;
+  min-height: 166px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid rgba(197,164,91,.2);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(22,49,76,.94), rgba(11,29,48,.98));
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.ukraine-gta-shell a.ukraine-gta-service-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(226,196,119,.55);
+  background: linear-gradient(145deg, rgba(31,65,96,.98), rgba(13,34,55,.99));
+}
+.ukraine-gta-shell .ukraine-gta-service-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  margin-bottom: 14px;
+  border: 1px solid rgba(226,196,119,.3);
+  border-radius: 12px;
+  color: #e2c477;
+  background: rgba(197,164,91,.1);
+  font-size: 20px;
+}
+.ukraine-gta-shell .ukraine-gta-service-title {
+  color: #f1ead9;
+  font-size: 13px;
+  font-weight: 800;
+}
+.ukraine-gta-shell .ukraine-gta-service-copy {
+  margin-top: 6px;
+  color: #9eafc2;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.ukraine-gta-shell .ukraine-gta-service-action {
+  margin-top: auto;
+  padding-top: 15px;
+  color: #e2c477;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.ukraine-gta-shell .ukraine-gta-service-card.is-planned {
+  border-style: dashed;
+  background: rgba(12,30,49,.62);
+}
+.ukraine-gta-shell .ukraine-gta-service-card.is-planned .ukraine-gta-service-action {
+  color: #a9b8ca;
+}
+@media (max-width: 1000px) {
+  .ukraine-gta-shell .ukraine-gta-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .ukraine-gta-shell .ukraine-gta-section-heading { align-items: flex-start; flex-direction: column; }
+  .ukraine-gta-shell .ukraine-gta-section-mark { display: none; }
+  .ukraine-gta-shell .ukraine-gta-service-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ukraine-gta-shell .ukraine-gta-service-card { min-height: 145px; }
+}
