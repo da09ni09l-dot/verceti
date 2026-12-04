@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Потрібно увійти в акаунт." }, { status: 401 });
     }
 
-    const [{ data: role, error: roleError }, { data: customVoiceEdit, error: customVoiceEditError }, { data: member, error: memberError }, { data: customVoiceView, error: customVoiceViewError }] = await Promise.all([
+    const [{ data: role, error: roleError }, { data: customVoiceEdit, error: customVoiceEditError }, { data: member, error: memberError }, { data: customVoiceView, error: customVoiceViewError }, { data: customStreamsEdit, error: customStreamsEditError }, { data: customStreamsView, error: customStreamsViewError }] = await Promise.all([
       supabase.rpc("current_verceti_role"),
       supabase.rpc("radagov_has_section_access", {
         p_section_key: "voice", p_required_level: "edit"
@@ -20,14 +20,20 @@ export async function POST(request: NextRequest) {
       supabase.rpc("is_verceti_member"),
       supabase.rpc("radagov_has_section_access", {
         p_section_key: "voice", p_required_level: "view"
+      }),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "streams", p_required_level: "edit"
+      }),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "streams", p_required_level: "view"
       })
     ]);
     const legacyModerator = !roleError && ["founder", "admin", "leader", "moderator"].includes(String(role ?? ""));
-    if (!legacyModerator && (customVoiceEditError || customVoiceEdit !== true)) {
+    if (!legacyModerator && (customVoiceEditError || customVoiceEdit !== true) && (customStreamsEditError || customStreamsEdit !== true)) {
       return NextResponse.json({ error: "Недостатньо прав для модерації голосових кімнат." }, { status: 403 });
     }
 
-    if ((memberError || member !== true) && (customVoiceViewError || customVoiceView !== true)) {
+    if ((memberError || member !== true) && (customVoiceViewError || customVoiceView !== true) && (customStreamsViewError || customStreamsView !== true)) {
       return NextResponse.json({ error: "Немає доступу до голосових кімнат." }, { status: 403 });
     }
 
