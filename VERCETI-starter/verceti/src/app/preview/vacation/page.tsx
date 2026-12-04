@@ -38,27 +38,27 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
   const nicknameById = new Map((profiles ?? []).map((profile) => [profile.id, profile.nickname]));
 
   return (
-    <div className="app-shell">
+    <div className="app-shell ukraine-gta-shell">
       <aside id="verceti-sidebar" className="sidebar">
-        <Link href="/" className="brand">VERCETTI<small>PRIVATE COMMUNITY</small></Link>
+        <Link href="/" className="brand">ВЕРХОВНА РАДА УКРАЇНИ<small>UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</small></Link>
         <MenuBadges userId={user.id} />
-        <div className="sidebar-foot"><strong style={{ color: "#d8baff" }}>ЗАКРИТА СПІЛЬНОТА</strong><br />Доступ лише за запрошенням.<br />VERCETTI · PRIVATE COMMUNITY</div>
+        <div className="sidebar-foot"><strong style={{ color: "#e2c477" }}>ДЕРЖАВНИЙ ПОРТАЛ</strong><br />Кадрові сервіси та офіційні звернення.<br />UKRAINE GTA</div>
       </aside>
       <main className="main">
         <header className="topbar">
-          <div className="topbar-heading"><div className="eyebrow">ПАНЕЛЬ СПІЛЬНОТИ</div><h1>Відпустка</h1></div>
+          <div className="topbar-heading"><div className="eyebrow">КАДРОВІ СЕРВІСИ</div><h1>Кадрові відпустки</h1></div>
           <nav aria-label="Швидка навігація" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <Link href="/" className="btn secondary">← На головну</Link><NewsBell userId={user.id} />
+            <Link href="/" className="btn secondary">← До порталу</Link><NewsBell userId={user.id} />
           </nav>
         </header>
         <section className="panel" style={{ marginTop: 18 }}>
-          <div className="eyebrow">ЗАЯВКА НА ВІДПУСТКУ</div><h2 style={{ marginTop: 8 }}>Запланувати відсутність</h2>
-          <p className="muted" style={{ marginTop: 8 }}>Вкажи перший і останній день відпустки та коротко поясни причину. Заявка буде збережена в системі й доступна адміністрації.</p>
+          <div className="eyebrow">ЕЛЕКТРОННА КАДРОВА ЗАЯВА</div><h2 style={{ marginTop: 8 }}>Подати заяву на відпустку</h2>
+          <p className="muted" style={{ marginTop: 8 }}>Зазнач перший та останній день відпустки й додай обґрунтування. Заява надійде на розгляд уповноваженому керівництву.</p>
           {status === "created" && <p className="page-note">Заявку на відпустку надіслано.</p>}
           {status === "invalid" && <p className="page-note">Перевір дати та причину. Дата завершення має бути не раніше дати початку.</p>}
           {status === "overlap" && <p className="page-note">У тебе вже є заявка, яка перетинається з цими датами та очікує розгляду або схвалена.</p>}
           {status === "error" && <p className="page-note">Не вдалося зберегти заявку. Спробуй ще раз трохи пізніше.</p>}
-          {status === "reviewed" && <p className="page-note">Рішення щодо заявки збережено.</p>}{status === "deleted" && <p className="page-note">Заявку видалено.</p>}
+          {status === "reviewed" && <p className="page-note">Рішення щодо заявки збережено.</p>}{status === "deleted" && <p className="page-note">Заявку видалено.</p>}{status === "not-approved" && <p className="page-note">Видалити можна лише вже схвалену відпустку.</p>}
           {status === "forbidden" && <p className="page-note">Недостатньо прав для цієї дії.</p>}
           <form action={createVacationRequest} className="member-list" style={{ marginTop: 18, gap: 10, maxWidth: 620 }}>
             <label htmlFor="vacation-start">З якого числа</label><input id="vacation-start" name="start_date" type="date" required />
@@ -69,8 +69,8 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
           </form>
         </section>
         <section className="panel" style={{ marginTop: 20 }}>
-          <div className="eyebrow">{canReview ? "КЕРУВАННЯ ЗАЯВКАМИ" : "ТВОЇ ЗАЯВКИ"}</div>
-          <h2 style={{ marginTop: 8 }}>{canReview ? "Заявки учасників" : "Історія відпусток"}</h2>
+          <div className="eyebrow">{canReview ? "РОЗГЛЯД КАДРОВИХ ЗАЯВ" : "ОСОБИСТИЙ КАБІНЕТ"}</div>
+          <h2 style={{ marginTop: 8 }}>{canReview ? "Заяви працівників" : "Мої заяви та рішення"}</h2>
           {error ? (
             <p className="muted" style={{ marginTop: 14 }}>
               Не вдалося завантажити заявки. Переконайся, що міграцію бази даних застосовано.
@@ -86,7 +86,7 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
                 return (
                   <article className="member-row" key={request.id} style={{ alignItems: "flex-start", flexWrap: "wrap" }}>
                     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                      <strong>{canReview ? nicknameById.get(request.user_id) ?? "Учасник" : "Твоя відпустка"}</strong>
+                      <strong>{canReview ? nicknameById.get(request.user_id) ?? "Учасник" : "Твоя заява"}</strong>
                       <p className="muted" style={{ marginTop: 6 }}>
                         {formatDate(request.start_date)} — {formatDate(request.end_date)}
                       </p>
