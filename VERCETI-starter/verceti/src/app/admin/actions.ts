@@ -14,14 +14,14 @@ const allowedRoles = [
   "leader",
 ] as const;
 
-async function requireNewsManager() {
+async function requireNewsManager(requiredLevel: "edit" | "manage" = "manage") {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
   const [{ data: role, error }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "news", p_required_level: "manage"
+      p_section_key: "news", p_required_level: requiredLevel
     })
   ]);
   const legacyManager = !error && ["founder", "leader", "moderator"].includes(String(role));
@@ -571,7 +571,7 @@ export async function toggleNewsPin(formData: FormData) {
     redirect(returnToPreview ? "/preview/news?status=invalid" : "/admin?tab=news&error=news");
   }
 
-  const { supabase } = await requireNewsManager();
+  const { supabase } = await requireNewsManager("edit");
 
   const { data: news, error: findError } = await supabase
     .from("news")
