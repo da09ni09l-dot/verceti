@@ -91,13 +91,14 @@ The following sections now consult `radagov_has_section_access` in server-side r
 - **Stats/activity**: custom stats/activity view grants read access to corresponding moderation/activity/history datasets; custom stats manage is required for disciplinary mutations.
 - **Products**: custom `edit` can edit any product entry; `manage` can also delete other users' entries. Personal create/delete permissions remain unchanged.
 - **Workshop**: custom `edit` can cancel other users' bookings; users retain their own booking workflow.
+- **Voice/streams**: custom `view` grants access to visible voice rooms; `edit` permits room detail changes and microphone moderation; `manage` permits room creation/deletion, visibility changes, and assignment management. Hidden rooms remain restricted to assignments, room owners/staff, founder, or a section manager.
 - **Support**: custom `view` can read the inbox/conversation; `edit` is required for status changes and replies. These paths use service-role reads only after explicit server-side permission checks.
 
 For every new server-side check, a missing permission RPC fails closed for custom roles while the pre-existing legacy role workflow remains intact. The SQL migration is additive and has not been applied to Production.
 
 ## Remaining rollout gates
 
-The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, accounts/members system administration, chat/voice, music/media, forms question management, notifications, and site settings require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
+The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, accounts/members system administration, chat, music/media, forms question management, notifications, and site settings require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
 
 Do not promote this draft or apply its migration until:
 1. Every remaining section is mapped to actual data operations and server entry points.
