@@ -39,31 +39,17 @@ const menuGroups = [
     title: "ДЕРЖАВНИЙ ПОРТАЛ",
     items: [
       ["Головна", "home", "home", "/"],
-      ["Комунікація", "chat", "chat", "/preview/chat"],
-      ["Учасники та кадри", "members", "members", "/preview/members"],
-      ["Відпустки", "vacation", "vacation", "/preview/vacation"],
-      ["Продукція", "products", "products", "/preview/products"],
-      ["Бронь цеху", "workshop", "workshop", "/preview/workshop"],
-      ["Заяви та звернення", "forms", "forms", "/preview/forms"],
-      ["Календар", "events", "events", "/preview/events"],
+      ["Спілкування", "chat", "chat", "/preview/chat"],
+    ],
+  },
+  {
+    title: "ДЕРЖАВНЕ УПРАВЛІННЯ",
+    items: [
+      ["Державні установи та кадри", "members", "members", "/preview/members"],
+      ["Заяви та офіційні звернення", "forms", "forms", "/preview/forms"],
+      ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
+      ["Календар державних подій", "events", "events", "/preview/events"],
       ["Звіти та статистика", "stats", "stats", "/preview/stats"],
-    ],
-  },
-  {
-    title: "МЕДІА ТА НАВЧАННЯ",
-    items: [
-      ["Голосова кімната", "voice", "voice", "/preview/voice"],
-      ["Музика", "music", "music", "/preview/music"],
-      ["Фото", "media", "media", "/preview/media"],
-    ],
-  },
-  {
-    title: "ДОДАТКОВІ СЕРВІСИ",
-    items: [
-      ["Рулетка", "rewards", "rewards", "/preview/rewards"],
-      ["Активність", "activity", "activity", "/preview/activity"],
-      ["Правила", "rules", "rules", "/preview/rules"],
-      ["Тестування", "tests", "tests", "/preview/tests"],
     ],
   },
 ] as const;
