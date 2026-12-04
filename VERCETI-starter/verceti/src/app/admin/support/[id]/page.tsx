@@ -54,16 +54,16 @@ export default async function AdminSupportConversation({ params, searchParams }:
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: role }, { data: customView, error: customViewError }, { data: customManage, error: customManageError }] = await Promise.all([
+  const [{ data: role }, { data: customView, error: customViewError }, { data: customEdit, error: customEditError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", {
       p_section_key: "support", p_required_level: "view"
     }),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "support", p_required_level: "manage"
+      p_section_key: "support", p_required_level: "edit"
     })
   ]);
-  const canManageSupport = role === "founder" || (!customManageError && customManage === true);
+  const canEditSupport = role === "founder" || (!customEditError && customEdit === true);
   if (role !== "founder" && (customViewError || customView !== true)) redirect("/");
   const admin = createAdminClient();
   const { data: ticket } = await admin.from("support_requests").select("id, sender_name, subject, message, status, created_at, access_token").eq("id", id).maybeSingle();
@@ -72,7 +72,7 @@ export default async function AdminSupportConversation({ params, searchParams }:
   return <main className="login-wrap"><section className="login-card" style={{ width: "100%", maxWidth: 700 }}>
     <Link href="/admin/support" className="btn secondary">← Усі звернення</Link>
     <h1 style={{ marginTop: 22 }}>{ticket.subject}</h1><p className="muted">{ticket.sender_name} · Статус: {ticket.status}</p>
-    {canManageSupport && <form action={updateSupportStatus} style={{ marginTop: 12 }}>
+    {canEditSupport && <form action={updateSupportStatus} style={{ marginTop: 12 }}>
       <input type="hidden" name="ticket" value={ticket.id} />
       <input type="hidden" name="status" value={ticket.status === "closed" ? "in_progress" : "closed"} />
       <button className="btn secondary" type="submit">{ticket.status === "closed" ? "Відкрити звернення знову" : "Закрити звернення"}</button>
@@ -83,6 +83,6 @@ export default async function AdminSupportConversation({ params, searchParams }:
       {replies?.map((item) => <article key={item.id} style={{ padding: 10, marginTop: 10, borderTop: "1px solid rgba(255,255,255,.1)" }}><strong>{item.sender_type === "admin" ? "Адміністрація" : "Користувач"} · {new Date(item.created_at).toLocaleString("uk-UA")}</strong><p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p></article>)}
     </div>
     {p.error && <p style={{ color: "#ff8f9f" }}>Не вдалося виконати дію. {p.error === "closed" ? "Спочатку відкрий звернення знову." : ""}</p>}
-    {canManageSupport && ticket.status !== "closed" && <form action={sendAdminReply} style={{ marginTop: 16 }}><input type="hidden" name="ticket" value={ticket.id} /><label htmlFor="admin-reply">Відповідь користувачу</label><textarea id="admin-reply" name="message" required minLength={2} maxLength={4000} rows={4} /><button className="btn" style={{ width: "100%", marginTop: 12 }}>Надіслати відповідь</button></form>}
+    {canEditSupport && ticket.status !== "closed" && <form action={sendAdminReply} style={{ marginTop: 16 }}><input type="hidden" name="ticket" value={ticket.id} /><label htmlFor="admin-reply">Відповідь користувачу</label><textarea id="admin-reply" name="message" required minLength={2} maxLength={4000} rows={4} /><button className="btn" style={{ width: "100%", marginTop: 12 }}>Надіслати відповідь</button></form>}
   </section></main>;
 }
