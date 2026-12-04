@@ -23,7 +23,7 @@ const cardStyle: React.CSSProperties = {
   background: "rgba(255,255,255,.035)",
 };
 
-export default function ProductsBoard({ userId }: { userId: string }) {
+export default function ProductsBoard({ userId, canManage = false }: { userId: string; canManage?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const fileRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ProductView[]>([]);
@@ -132,7 +132,7 @@ export default function ProductsBoard({ userId }: { userId: string }) {
       updated_at: new Date().toISOString(),
     };
     const result = editingId
-      ? await supabase.from("community_products").update(payload).eq("id", editingId).eq("user_id", userId)
+      ? await (canManage ? supabase.from("community_products").update(payload).eq("id", editingId) : supabase.from("community_products").update(payload).eq("id", editingId).eq("user_id", userId))
       : await supabase.from("community_products").insert({ ...payload, user_id: userId });
 
     if (result.error) {
@@ -150,14 +150,14 @@ export default function ProductsBoard({ userId }: { userId: string }) {
   async function removeItem(item: ProductView) {
     if (!window.confirm("Видалити цей запис продукції?")) return;
     setError("");
-    const { error: deleteError } = await supabase.from("community_products").delete().eq("id", item.id).eq("user_id", userId);
+    const { error: deleteError } = await (canManage ? supabase.from("community_products").delete().eq("id", item.id) : supabase.from("community_products").delete().eq("id", item.id).eq("user_id", userId));
     if (deleteError) {
       setError("Не вдалося видалити запис.");
       return;
     }
     const marker = "/storage/v1/object/public/community-products/";
     const index = item.image_url.indexOf(marker);
-    if (index >= 0) {
+    if (item.user_id === userId && index >= 0) {
       const path = decodeURIComponent(item.image_url.slice(index + marker.length).split("?")[0]);
       await supabase.storage.from("community-products").remove([path]);
     }
@@ -218,7 +218,7 @@ export default function ProductsBoard({ userId }: { userId: string }) {
                   <div className="page-note">Автор: {item.nickname}</div>
                   {item.notes && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{item.notes}</p>}
                   <div className="page-note">{new Date(item.created_at).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "short" })}</div>
-                  {item.user_id === userId && (
+                  {(item.user_id === userId || canManage) && (
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button className="btn secondary" type="button" onClick={() => startEdit(item)}>Редагувати</button>
                       <button className="btn secondary" type="button" onClick={() => void removeItem(item)}>Видалити</button>
