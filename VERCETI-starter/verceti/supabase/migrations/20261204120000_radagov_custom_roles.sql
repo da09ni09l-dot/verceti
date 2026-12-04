@@ -695,3 +695,65 @@ create policy radagov_custom_workshop_update on public.workshop_bookings
 create policy radagov_custom_workshop_delete on public.workshop_bookings
   for delete to authenticated
   using (public.radagov_has_section_access('workshop', 'edit'));
+
+
+-- Voice rooms and assignments. Section view is limited to visible rooms;
+-- hidden rooms still require assignment, founder authority, or manage.
+drop policy if exists approved_member_guard on public.voice_rooms;
+create policy approved_member_guard on public.voice_rooms
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('voice', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('voice', 'edit')
+  );
+drop policy if exists voice_rooms_active_member_guard on public.voice_rooms;
+create policy voice_rooms_active_member_guard on public.voice_rooms
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_account_active()
+    and (
+      public.is_verceti_member() or public.is_verceti_staff()
+      or public.radagov_has_section_access('voice', 'view')
+    )
+  )
+  with check (
+    public.is_verceti_account_active()
+    and (
+      public.is_verceti_member() or public.is_verceti_staff()
+      or public.radagov_has_section_access('voice', 'edit')
+    )
+  );
+drop policy if exists "Members can view visible or permitted hidden voice rooms" on public.voice_rooms;
+create policy "Members can view visible or permitted hidden voice rooms" on public.voice_rooms
+  for select to authenticated
+  using (
+    is_hidden = false
+    or current_verceti_role() = 'founder'::public.verceti_role
+    or (
+      is_verceti_staff()
+      and created_by = (select auth.uid())
+    )
+    or private.is_voice_room_assigned(id, (select auth.uid()))
+    or public.radagov_has_section_access('voice', 'manage')
+  );
+create policy radagov_custom_voice_insert on public.voice_rooms
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('voice', 'manage')
+    and created_by = auth.uid()
+  );
+create policy radagov_custom_voice_update on public.voice_rooms
+  for update to authenticated
+  using (public.radagov_has_section_access('voice', 'edit'))
+  with check (public.radagov_has_section_access('voice', 'edit'));
+create policy radagov_custom_voice_delete on public.voice_rooms
+  for delete to authenticated
+  using (public.radagov_has_section_access('voice', 'manage'));
+create policy radagov_custom_voice_assignments on public.voice_room_assignments
+  for all to authenticated
+  using (public.radagov_has_section_access('voice', 'manage'))
+  with check (public.radagov_has_section_access('voice', 'manage'));
