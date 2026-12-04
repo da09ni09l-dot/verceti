@@ -287,3 +287,35 @@ revoke all on function public.radagov_list_role_members() from public, anon;
 revoke all on function public.radagov_list_role_assignments() from public, anon;
 grant execute on function public.radagov_list_role_members() to authenticated;
 grant execute on function public.radagov_list_role_assignments() to authenticated;
+
+-- Central authorization primitive for subsequent route/action/RLS adoption.
+-- Multiple assigned custom roles are additive: the strongest level wins.
+create or replace function public.radagov_has_section_access(
+  p_section_key text,
+  p_required_level text default 'view'
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with required as (
+    select case p_required_level
+      when 'none' then 0 when 'view' then 1 when 'edit' then 2 when 'manage' then 3 else 99 end as level
+  ), granted as (
+    select coalesce(max(case p.access_level
+      when 'none' then 0 when 'view' then 1 when 'edit' then 2 when 'manage' then 3 else 0 end), 0) as level
+    from public.radagov_user_roles a
+    join public.radagov_role_permissions p on p.role_id = a.role_id
+    where a.user_id = auth.uid() and p.section_key = p_section_key
+  )
+  select auth.uid() is not null and (
+    public.current_verceti_role() = 'founder'::public.verceti_role
+    or exists (select 1 from public.radagov_role_admin_settings s where s.id = true and s.main_admin_id = auth.uid())
+    or (select level from granted) >= (select level from required)
+  );
+$$;
+
+revoke all on function public.radagov_has_section_access(text, text) from public, anon;
+grant execute on function public.radagov_has_section_access(text, text) to authenticated;
