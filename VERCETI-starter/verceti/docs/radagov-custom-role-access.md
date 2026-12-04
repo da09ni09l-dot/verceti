@@ -47,3 +47,22 @@ The current implementation is not ready for a UI-only extension:
 The repository and live schema do not establish a verified main-administrator account separate from the protected founder/developer. A display name or nickname is not sufficient proof of identity. The next implementation step must therefore introduce a secure, founder-controlled designation flow (or receive a verified account UUID through an approved identity-verification process) before enabling main-administrator role-management authority.
 
 No live database schema or user data was changed during this audit. The draft branch remains isolated from production.
+
+
+## Live RLS audit findings (read-only inspection)
+
+The connected production schema was inspected without applying any changes. Several existing policies still authorize by hard-coded system-role helpers or legacy role values, so the custom-role migration alone cannot enforce the editor's matrix:
+
+- `news` and `community_rules` write policies rely on `is_verceti_staff()`.
+- `applications` reads rely on `is_verceti_staff()`; review/write paths must be audited separately.
+- `tests` management relies on `is_verceti_staff()`.
+- `vacation_requests` review and delete policies are hard-coded to founder/leader.
+- `rewards_prizes` policies include legacy `admin` and founder/leader/moderator branches.
+- `support_requests` and `support_messages` read policies check the retired `admin` role, which does not match the founder-only support page guard.
+- `site_settings` write policies check `profiles.role = admin`, which conflicts with the current founder-only maintenance action guard.
+
+These are existing inconsistencies, not changes introduced by this branch. They must be reconciled intentionally with section-level permissions while preserving the existing leader/moderator news and staff workflows. No production schema or data was changed.
+
+## Preview routing improvement
+
+The founder-only legacy `/admin` dashboard now redirects a designated main administrator to the scoped `/admin/roles` page instead of exposing developer-only dashboard functions or sending the user to the home page. The role editor's return link is also scoped so a main administrator does not navigate into the founder-only dashboard. This requires the migration RPC to exist; if it is absent or errors, the legacy dashboard continues to deny access by default.
