@@ -60,13 +60,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select auth.uid() is not null and (
-    public.current_verceti_role() = 'founder'::public.verceti_role
-    or exists (
-      select 1 from public.radagov_role_admin_settings s
-      where s.id = true and s.main_admin_id = auth.uid()
-    )
-  );
+  select auth.uid() is not null
+    and public.is_verceti_account_active()
+    and (
+      public.current_verceti_role() = 'founder'::public.verceti_role
+      or exists (
+        select 1 from public.radagov_role_admin_settings s
+        where s.id = true and s.main_admin_id = auth.uid()
+      )
+    );
 $$;
 
 revoke all on function public.radagov_can_manage_roles() from public, anon;
@@ -199,7 +201,9 @@ set search_path = ''
 as $$
 begin
   if not public.radagov_can_manage_roles() then raise exception 'role_manager_only'; end if;
-  if not exists (select 1 from public.profiles where id = p_user_id) then raise exception 'profile_not_found'; end if;
+  if not exists (
+    select 1 from public.profiles where id = p_user_id and is_banned = false
+  ) then raise exception 'active_profile_required'; end if;
   if not exists (select 1 from public.radagov_custom_roles where id = p_role_id) then raise exception 'role_not_found'; end if;
   insert into public.radagov_user_roles(user_id, role_id, assigned_by)
   values (p_user_id, p_role_id, auth.uid())
@@ -314,11 +318,13 @@ as $$
     join public.radagov_role_permissions p on p.role_id = a.role_id
     where a.user_id = auth.uid() and p.section_key = p_section_key
   )
-  select auth.uid() is not null and (
-    public.current_verceti_role() = 'founder'::public.verceti_role
-    or exists (select 1 from public.radagov_role_admin_settings s where s.id = true and s.main_admin_id = auth.uid())
-    or (select level from granted) >= (select level from required)
-  );
+  select auth.uid() is not null
+    and public.is_verceti_account_active()
+    and (
+      public.current_verceti_role() = 'founder'::public.verceti_role
+      or exists (select 1 from public.radagov_role_admin_settings s where s.id = true and s.main_admin_id = auth.uid())
+      or (select level from granted) >= (select level from required)
+    );
 $$;
 
 revoke all on function public.radagov_has_section_access(text, text) from public, anon;
