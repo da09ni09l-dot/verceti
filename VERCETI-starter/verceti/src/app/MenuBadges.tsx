@@ -225,7 +225,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
             <div className="menu-group-title">АДМІНІСТРУВАННЯ</div>
             <Link href="/admin" onClick={() => setMobileOpen(false)} className={`menu-link ${pathname.startsWith("/admin") && !pathname.startsWith("/admin/support") ? "active" : ""}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span className="menu-icon"><Settings size={19} strokeWidth={1.9} aria-hidden="true" /></span>
-              <span style={{ flex: 1 }}>Адмін-панель</span>
+              <span style={{ flex: 1 }}>Панель розробника</span>
             </Link>
             <Link href="/admin/support" onClick={() => setMobileOpen(false)} className={`menu-link ${pathname.startsWith("/admin/support") ? "active" : ""}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span className="menu-icon"><MessageCircle size={19} strokeWidth={1.9} aria-hidden="true" /></span>
