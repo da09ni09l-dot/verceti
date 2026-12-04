@@ -637,3 +637,24 @@ create policy approved_member_guard on public.role_history
 create policy radagov_custom_role_history_read on public.role_history
   for select to authenticated
   using (public.radagov_has_section_access('stats', 'view'));
+
+
+-- Rewards section: section managers can manage shared prizes.
+drop policy if exists approved_member_or_staff_guard on public.rewards_prizes;
+create policy approved_member_or_staff_guard on public.rewards_prizes
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('rewards', 'view')
+  )
+  with check (
+    public.is_verceti_member() or public.is_verceti_staff()
+    or public.radagov_has_section_access('rewards', 'manage')
+  );
+create policy radagov_custom_rewards_manage on public.rewards_prizes
+  for all to authenticated
+  using (public.radagov_has_section_access('rewards', 'manage'))
+  with check (
+    public.radagov_has_section_access('rewards', 'manage')
+    and created_by = auth.uid()
+  );
