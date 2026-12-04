@@ -147,6 +147,10 @@ begin
     if v_role_id is null then raise exception 'role_not_found'; end if;
   end if;
 
+  -- Treat the submitted matrix as the complete desired state so revoked permissions are removed.
+  delete from public.radagov_role_permissions
+  where role_id = v_role_id and not (p_permissions ? section_key);
+
   for v_item in select key, value from jsonb_each_text(p_permissions)
   loop
     if v_item.key !~ '^[a-z][a-z0-9_-]{1,63}$'
