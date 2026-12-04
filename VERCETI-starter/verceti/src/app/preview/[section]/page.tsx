@@ -721,11 +721,22 @@ export default async function PreviewSection({
       console.error("VERCETI public rewards history loading error:", historyError.message);
       rewardSpinHistoryError = true;
     } else if (historyData?.length) {
-      const historyUserIds = Array.from(new Set(historyData.map((item) => item.user_id)));
-      const { data: historyProfiles, error: historyProfilesError } = await supabase
-        .from("profiles")
-        .select("id, nickname")
-        .in("id", historyUserIds);
+      const historyUserIds = Array.from(
+        new Set(
+          historyData
+            .map((item) => item.user_id)
+            .filter((id): id is string =>
+              typeof id === "string" &&
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+            )
+        )
+      );
+      const { data: historyProfiles, error: historyProfilesError } = historyUserIds.length
+        ? await supabase
+            .from("profiles")
+            .select("id, nickname")
+            .in("id", historyUserIds)
+        : { data: [], error: null };
 
       if (historyProfilesError) {
         console.error("VERCETI rewards history profiles loading error:", historyProfilesError.message);
