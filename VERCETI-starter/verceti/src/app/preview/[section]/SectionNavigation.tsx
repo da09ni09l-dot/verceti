@@ -39,8 +39,7 @@ export default async function SectionNavigation() {
         .order("created_at", { ascending: false })
         .limit(1);
 
-      canSeeMainMenu =
-        applications?.[0]?.status === "approved";
+      canSeeMainMenu = canSeeMainMenu || applications?.[0]?.status === "approved";
     }
   }
 
