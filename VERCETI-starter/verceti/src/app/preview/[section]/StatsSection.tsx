@@ -80,9 +80,9 @@ export default function StatsSection({
 }: StatsSectionProps) {
   return (
     <>
-      <h1>Статистика VERCETI</h1>
+      <h1>Звіти та аналітика порталу</h1>
       <p className="muted">
-        Зведена статистика спільноти та модерації.
+        Зведені показники користування системою, кадрових змін і службових рішень.
       </p>
 
       {loadError && (
@@ -111,7 +111,7 @@ export default function StatsSection({
         }}
       >
         <div className="panel">
-          <div className="muted">Усього учасників</div>
+          <div className="muted">Усього користувачів</div>
           <h2>{totalMembers}</h2>
         </div>
 
@@ -121,7 +121,7 @@ export default function StatsSection({
         </div>
 
         <div className="panel">
-          <div className="muted">Активні в чаті за 7 днів</div>
+          <div className="muted">Активні в комунікації за 7 днів</div>
           <h2>{activeChatMembers7Days}</h2>
         </div>
 
@@ -168,7 +168,7 @@ export default function StatsSection({
       </div>
 
       <div className="panel" style={{ marginTop: 24 }}>
-        <h2>Історія ролей</h2>
+        <h2>Історія кадрових призначень</h2>
 
         {roleHistoryError ? (
           <p className="muted">
@@ -226,7 +226,7 @@ export default function StatsSection({
       </div>
 
       <div className="panel" style={{ marginTop: 24 }}>
-        <h2>Попередження та рішення</h2>
+        <h2>Службові зауваження та рішення</h2>
 
         {status === "disciplinary-created" && (
           <p style={{ color: "#55d98a", marginTop: 12 }}>
@@ -278,7 +278,7 @@ export default function StatsSection({
 
         {isStaff && (
           <div style={{ marginTop: 20 }}>
-            <h3>Додати попередження або рішення</h3>
+            <h3>Зареєструвати службове зауваження або рішення</h3>
 
             {disciplinaryMembersError ? (
               <p className="muted">
@@ -351,7 +351,7 @@ export default function StatsSection({
         )}
 
         <div style={{ marginTop: 24 }}>
-          <h3>Історія дисциплінарних дій</h3>
+          <h3>Історія службових рішень</h3>
 
           {disciplinaryActionsError ? (
             <p className="muted">

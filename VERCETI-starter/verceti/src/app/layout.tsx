@@ -13,8 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 import DownloadLauncherFooter from "./DownloadLauncherFooter";
 
 export const metadata: Metadata = {
-  title: "VERCETI — закрита спільнота",
-  description: "Приватний простір спільноти VERCETI"
+  title: "Верховна Рада України — UKRAINE GTA",
+  description: "Єдина система державного управління UKRAINE GTA: документообіг, комунікація, навчання та державні сервіси."
 };
 
 export default async function RootLayout({

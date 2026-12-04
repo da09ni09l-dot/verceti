@@ -115,7 +115,7 @@ export default function TestsSection({
 
     try {
       await createTest(formData);
-      setMessage("Тест створено.");
+      setMessage("Атестаційний тест створено.");
       await loadData();
     } catch (err) {
       showError(err);
@@ -194,7 +194,7 @@ export default function TestsSection({
 
     try {
       await grantTestPermission(formData);
-      setMessage("Дозвіл на тестування надано.");
+      setMessage("Доступ до атестації надано.");
     } catch (err) {
       showError(err);
     } finally {
@@ -376,8 +376,8 @@ export default function TestsSection({
 
   return (
     <div className="panel">
-      <div className="eyebrow">VERCETI</div>
-      <h1>Тестування</h1>
+      <div className="eyebrow">UKRAINE GTA · КАДРОВИЙ РОЗВИТОК</div>
+      <h1>Атестація та перевірка знань</h1>
 
       {error && (
         <div className="panel" role="alert" style={{ borderColor: "#d9534f" }}>
@@ -420,7 +420,7 @@ export default function TestsSection({
 
           {!selectedTest && !testResult && (
             <>
-              <h2>Доступні тести</h2>
+              <h2>Доступні атестації</h2>
 
               {tests.length === 0 ? (
                 <p className="muted">
@@ -515,7 +515,7 @@ export default function TestsSection({
           )}
 
           <div className="panel">
-            <h2>Моя історія результатів</h2>
+            <h2>Мої результати атестації</h2>
 
             {myResults.length === 0 ? (
               <p className="muted">Спроб тестування ще немає.</p>

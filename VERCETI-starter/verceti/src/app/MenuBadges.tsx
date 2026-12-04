@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   Home, MessageCircle, Users, ClipboardList, CalendarDays, Trophy, Package, Factory,
-  Mic2, Music2, Images, Gift, Activity, Scale, ClipboardCheck, Settings,
+  Mic2, Music2, Images, Gift, Activity, Scale, ClipboardCheck, Settings, Newspaper, Bell,
 } from "lucide-react";
 
 const menuIcons = {
@@ -28,6 +28,8 @@ const menuIcons = {
   rules: Scale,
   tests: ClipboardCheck,
   settings: Settings,
+  news: Newspaper,
+  notifications: Bell,
 } as const;
 
 type MenuBadgesProps = {
@@ -36,34 +38,23 @@ type MenuBadgesProps = {
 
 const menuGroups = [
   {
-    title: "ГОЛОВНЕ",
+    title: "ОСНОВНИЙ ПОРТАЛ",
     items: [
       ["Головна", "home", "home", "/"],
-      ["Чат", "chat", "chat", "/preview/chat"],
-      ["Учасники", "members", "members", "/preview/members"],
-      ["Відпустка", "vacation", "vacation", "/preview/vacation"],
-      ["Продукція", "products", "products", "/preview/products"],
-      ["Бронь цеху", "workshop", "workshop", "/preview/workshop"],
-      ["Анкети", "forms", "forms", "/preview/forms"],
-      ["Події", "events", "events", "/preview/events"],
-      ["Рейтинг", "stats", "stats", "/preview/stats"],
+      ["Спілкування", "chat", "chat", "/preview/chat"],
     ],
   },
   {
-    title: "МУЛЬТИМЕДІА",
+    title: "ДЕРЖАВНІ СЕРВІСИ",
     items: [
-      ["Голосова кімната", "voice", "voice", "/preview/voice"],
-      ["Музика", "music", "music", "/preview/music"],
-      ["Фото", "media", "media", "/preview/media"],
-    ],
-  },
-  {
-    title: "СПІЛЬНОТА",
-    items: [
-      ["Рулетка", "rewards", "rewards", "/preview/rewards"],
-      ["Активність", "activity", "activity", "/preview/activity"],
-      ["Правила", "rules", "rules", "/preview/rules"],
-      ["Тестування", "tests", "tests", "/preview/tests"],
+      ["Кадровий склад", "members", "members", "/preview/members"],
+      ["Заяви на доступ до порталу", "forms", "forms", "/preview/forms"],
+      ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
+      ["Державний календар", "events", "events", "/preview/events"],
+      ["Офіційні повідомлення", "news", "news", "/preview/news"],
+      ["Центр сповіщень", "notifications", "notifications", "/preview/notifications"],
+      ["Звіти та аналітика", "stats", "stats", "/preview/stats"],
+      ["Облік службової активності", "activity", "activity", "/preview/activity"],
     ],
   },
 ] as const;
@@ -215,7 +206,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
         aria-label="Головне меню"
       >
         <div className="mobile-menu-header">
-          <span>VERCETTI</span>
+          <span>ВЕРХОВНА РАДА УКРАЇНИ</span>
 
           <button
             type="button"
@@ -239,7 +230,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
             <div className="menu-group-title">АДМІНІСТРУВАННЯ</div>
             <Link href="/admin" onClick={() => setMobileOpen(false)} className={`menu-link ${pathname.startsWith("/admin") && !pathname.startsWith("/admin/support") ? "active" : ""}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span className="menu-icon"><Settings size={19} strokeWidth={1.9} aria-hidden="true" /></span>
-              <span style={{ flex: 1 }}>Адмін-панель</span>
+              <span style={{ flex: 1 }}>Панель розробника</span>
             </Link>
             <Link href="/admin/support" onClick={() => setMobileOpen(false)} className={`menu-link ${pathname.startsWith("/admin/support") ? "active" : ""}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span className="menu-icon"><MessageCircle size={19} strokeWidth={1.9} aria-hidden="true" /></span>
@@ -252,7 +243,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
           <div className="menu-group-title">ПРОФІЛЬ</div>
 
           {renderItem([
-            "Налаштування",
+            "Мій профіль і налаштування",
             "settings",
             "settings",
             "/preview/settings",

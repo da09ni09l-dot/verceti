@@ -70,7 +70,7 @@ export default function LoginForm() {
           maxLength={registering ? 32 : 50}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
-          placeholder="Твій нікнейм"
+          placeholder="Нікнейм для облікового запису"
           autoComplete="username"
         />
 
@@ -85,7 +85,7 @@ export default function LoginForm() {
             maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Твій пароль"
+            placeholder="Пароль"
             autoComplete={registering ? "new-password" : "current-password"}
             style={{ paddingRight: 76 }}
           />
@@ -145,14 +145,14 @@ export default function LoginForm() {
           {loading
             ? "Зачекай..."
             : registering
-              ? "Створити акаунт"
+              ? "Зареєструватися та перейти до анкети"
               : "Увійти"}
         </button>
 
         <p className="muted" style={{ fontSize: 11, lineHeight: 1.6, marginTop: 14 }}>
           {registering
-            ? "Реєстрація без email. Після створення акаунта заповни анкету — доступ відкриється після схвалення адміністрацією."
-            : "Увійди за нікнеймом і паролем або створи новий акаунт."}
+            ? "Після реєстрації потрібно заповнити анкету. Доступ до порталу буде надано лише після її перевірки та схвалення відповідальною особою."
+            : "Увійди за нікнеймом і паролем або створи обліковий запис, щоб подати заяву на доступ."}
         </p>
       </form>
 
@@ -169,7 +169,7 @@ export default function LoginForm() {
           setShowConfirmPassword(false);
         }}
       >
-        {registering ? "Уже є акаунт? Увійти" : "Створити новий акаунт"}
+        {registering ? "Уже є акаунт? Увійти" : "Реєстрація та подання анкети"}
       </button>
     </div>
   );

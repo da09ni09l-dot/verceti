@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import MenuBadges from "./MenuBadges";
 import PinnedNewsCarousel from "./PinnedNewsCarousel";
 import MembersOnlinePanel from "./MembersOnlinePanel";
-import TopMembersPanel from "./TopMembersPanel";
 import { logout } from "./logout/actions";
 import NewsBell from "./NewsBell";
 import MobileMenuToggle from "./MobileMenuToggle";
@@ -111,24 +110,24 @@ export default async function Home() {
     .eq("status", "pending");
 
   return (
-    <div className="app-shell">
+    <div className="app-shell ukraine-gta-shell">
       <MobileMenuToggle />
-      <aside id="verceti-sidebar" className="sidebar">
+      <aside id="ukraine-gta-sidebar" className="sidebar">
         <Link href="/" className="brand">
-          VERCETTI
-          <small>PRIVATE COMMUNITY</small>
+          ВЕРХОВНА РАДА УКРАЇНИ
+          <small>UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</small>
         </Link>
 
         <MenuBadges userId={user.id} />
 
         <div className="sidebar-foot">
           <strong style={{ color: "#d8baff" }}>
-            ЗАКРИТА СПІЛЬНОТА
+            ДЕРЖАВНИЙ ПОРТАЛ
           </strong>
           <br />
-          Доступ лише за запрошенням.
+          Єдина цифрова система державного управління.
           <br />
-          VERCETTI · PRIVATE COMMUNITY
+          ВЕРХОВНА РАДА УКРАЇНИ · UKRAINE GTA
         </div>
       </aside>
 
@@ -136,7 +135,7 @@ export default async function Home() {
         <header className="topbar">
           <div className="topbar-heading">
             <div className="eyebrow">
-              Панель спільноти
+              Державний портал
             </div>
             <h1>Головна</h1>
           </div>
@@ -194,18 +193,18 @@ export default async function Home() {
 
         <section className="panel welcome">
           <div className="eyebrow">
-            Ласкаво просимо до VERCETTI
+            ОФІЦІЙНИЙ ЦИФРОВИЙ ПОРТАЛ · UKRAINE GTA
           </div>
 
           {pinnedNews && pinnedNews.length > 0 ? (
             <PinnedNewsCarousel news={pinnedNewsWithAuthors} />
           ) : (
             <>
-              <h1>ТВОЯ СПІЛЬНОТА. ТВОЇ ПРАВИЛА.</h1>
+              <h1>Вітаємо, {nickname}</h1>
               <p>
-                Розвивайся. Спілкуйся. Будь частиною VERCETTI.
-                Тут з&apos;являтимуться важливі новини,
-                оголошення та події спільноти.
+                <strong>{roleLabel}</strong> · Єдина система державного управління UKRAINE GTA.
+                Документообіг, офіційна комунікація, кадрові процеси та навчання —
+                усі робочі інструменти державних організацій в одному порталі.
               </p>
             </>
           )}
@@ -215,15 +214,65 @@ export default async function Home() {
               className="btn"
               href="/preview/members"
             >
-              Переглянути учасників →
+              Кадровий склад →
             </Link>
 
             <Link
               className="btn secondary"
-              href="/preview/forms"
+              href="/preview/events"
             >
-              Перейти до анкет
+              Державний календар
             </Link>
+          </div>
+        </section>
+
+
+        <section className="ukraine-gta-services" aria-labelledby="portal-services-title">
+          <div className="ukraine-gta-section-heading">
+            <div>
+              <div className="eyebrow">РОБОЧИЙ ПРОСТІР</div>
+              <h2 id="portal-services-title">СЕРВІСИ ДЕРЖАВНОГО ПОРТАЛУ</h2>
+              <p>Основні інструменти для щоденної роботи установ та їхніх співробітників.</p>
+            </div>
+            <span className="ukraine-gta-section-mark">UKRAINE GTA</span>
+          </div>
+          <div className="ukraine-gta-service-grid">
+            <Link href="/preview/chat" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">✉</span>
+              <span className="ukraine-gta-service-title">Комунікація</span>
+              <span className="ukraine-gta-service-copy">Робочі чати та особисті повідомлення</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/members" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">♙</span>
+              <span className="ukraine-gta-service-title">Кадровий склад</span>
+              <span className="ukraine-gta-service-copy">Профілі користувачів та їхні системні ролі</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/forms" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">▤</span>
+              <span className="ukraine-gta-service-title">Заяви на доступ</span>
+              <span className="ukraine-gta-service-copy">Реєстраційні анкети та перевірка доступу до порталу</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/vacation" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">▦</span>
+              <span className="ukraine-gta-service-title">Відпустки</span>
+              <span className="ukraine-gta-service-copy">Заяви, погодження та історія відпусток</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/events" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">◷</span>
+              <span className="ukraine-gta-service-title">Календар</span>
+              <span className="ukraine-gta-service-copy">Події, зустрічі та робочі заходи</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <div className="ukraine-gta-service-card is-planned" aria-label="Центр документів — у плані розробки">
+              <span className="ukraine-gta-service-icon">▧</span>
+              <span className="ukraine-gta-service-title">Державний документообіг</span>
+              <span className="ukraine-gta-service-copy">Офіційні документи, рішення та архів установ</span>
+              <span className="ukraine-gta-service-action">У ПЛАНІ РОЗРОБКИ</span>
+            </div>
           </div>
         </section>
 
@@ -231,7 +280,7 @@ export default async function Home() {
           <div className="stat-card vercetti-stat-card stat-members">
             <div className="stat-card-top">
               <div className="stat-label">
-                УЧАСНИКИ СПІЛЬНОТИ
+                КОРИСТУВАЧІ СИСТЕМИ
               </div>
               <div className="stat-icon">♟</div>
             </div>
@@ -242,7 +291,7 @@ export default async function Home() {
 
             <div className="stat-note">
               <span className="stat-indicator" />
-              Зареєстровані учасники VERCETTI
+              Зареєстровані користувачі порталу
             </div>
 
             <div className="stat-decoration">01</div>
@@ -251,7 +300,7 @@ export default async function Home() {
           <div className="stat-card vercetti-stat-card stat-applications">
             <div className="stat-card-top">
               <div className="stat-label">
-                АНКЕТИ НА ПЕРЕВІРЦІ
+                ЗАЯВИ НА РОЗГЛЯДІ
               </div>
               <div className="stat-icon">✦</div>
             </div>
@@ -262,15 +311,52 @@ export default async function Home() {
 
             <div className="stat-note">
               <span className="stat-indicator pending" />
-              Очікують розгляду адміністрацією
+              Очікують опрацювання відповідальними службами
             </div>
 
             <div className="stat-decoration">02</div>
           </div>
         </section>
 
+        <section className="ukraine-gta-governance" aria-labelledby="governance-title">
+          <div className="ukraine-gta-section-heading">
+            <div>
+              <div className="eyebrow">ОРГАНІЗАЦІЙНА СТРУКТУРА</div>
+              <h2 id="governance-title">ДЕРЖАВНЕ УПРАВЛІННЯ</h2>
+              <p>Основні напрями та установи єдиної системи UKRAINE GTA.</p>
+            </div>
+            <span className="ukraine-gta-section-mark">ІНФОРМАЦІЙНИЙ РОЗДІЛ</span>
+          </div>
+          <div className="ukraine-gta-governance-grid">
+            <article className="ukraine-gta-governance-card">
+              <span>01</span><h3>Верховна Рада</h3>
+              <p>Законодавча діяльність, засідання та парламентські рішення</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>02</span><h3>Кабінет Міністрів</h3>
+              <p>Координація урядової роботи та виконання державних програм</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>03</span><h3>Міністерства</h3>
+              <p>Галузеве управління, відомства та відповідальні посадові особи</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>04</span><h3>Державні служби</h3>
+              <p>Спеціалізовані установи та адміністративні процеси</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>05</span><h3>Регіональні адміністрації</h3>
+              <p>Територіальна координація та взаємодія з установами</p>
+            </article>
+            <article className="ukraine-gta-governance-card">
+              <span>06</span><h3>Судова система</h3>
+              <p>Правосуддя, судові установи та процедурні документи</p>
+            </article>
+          </div>
+          <p className="ukraine-gta-planned-note">Структурні картки є інформаційною основою. Реєстри установ, призначення та розмежування доступів потребують окремої реалізації.</p>
+        </section>
+
         <section className="grid content-grid">
-          <TopMembersPanel />
           <MembersOnlinePanel members={profiles ?? []} />
         </section>
 
@@ -278,13 +364,13 @@ export default async function Home() {
           <div className="panel-head">
             <div>
               <div className="eyebrow">
-                COMMUNITY ACTIVITY
+                STATE PORTAL
               </div>
 
               <h2>ОСТАННІ СПОВІЩЕННЯ</h2>
 
               <div className="panel-sub">
-                Важливі події та оновлення VERCETTI
+                Офіційні повідомлення та оновлення системи
               </div>
             </div>
 
@@ -339,7 +425,7 @@ export default async function Home() {
           )}
 
           <div className="premium-notices-footer">
-            <span>VERCETTI PRIVATE COMMUNITY</span>
+            <span>ВЕРХОВНА РАДА УКРАЇНИ · UKRAINE GTA</span>
             <span>БУДЬ У КУРСІ ПОДІЙ</span>
           </div>
         </section>

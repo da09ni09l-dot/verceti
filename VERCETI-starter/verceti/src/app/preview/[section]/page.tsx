@@ -721,11 +721,22 @@ export default async function PreviewSection({
       console.error("VERCETI public rewards history loading error:", historyError.message);
       rewardSpinHistoryError = true;
     } else if (historyData?.length) {
-      const historyUserIds = Array.from(new Set(historyData.map((item) => item.user_id)));
-      const { data: historyProfiles, error: historyProfilesError } = await supabase
-        .from("profiles")
-        .select("id, nickname")
-        .in("id", historyUserIds);
+      const historyUserIds = Array.from(
+        new Set(
+          historyData
+            .map((item) => item.user_id)
+            .filter((id): id is string =>
+              typeof id === "string" &&
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+            )
+        )
+      );
+      const { data: historyProfiles, error: historyProfilesError } = historyUserIds.length
+        ? await supabase
+            .from("profiles")
+            .select("id, nickname")
+            .in("id", historyUserIds)
+        : { data: [], error: null };
 
       if (historyProfilesError) {
         console.error("VERCETI rewards history profiles loading error:", historyProfilesError.message);
@@ -833,25 +844,25 @@ export default async function PreviewSection({
           </form>
         )}
 
-        <div className="eyebrow">VERCETI · ПОПЕРЕДНІЙ ПЕРЕГЛЯД</div>
+        <div className="eyebrow">UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</div>
 
         {section === "workshop" ? (
           <>
-            <h1>Бронювання цеху</h1>
+            <h1>Бронювання виробничого ресурсу</h1>
             <p className="muted">Обери вільний проміжок на 30 хвилин та познач продукцію.</p>
             <WorkshopBooking userId={user.id} />
           </>
         ) : section === "products" ? (
           <>
-            <h1>📦 Продукція VERCETI</h1>
-            <p className="muted">Спільний список продукції учасників. Додавай скриншоти та кількість — записи з’являються в реальному часі.</p>
+            <h1>Облік продукції</h1>
+            <p className="muted">Спільний реєстр продукції користувачів. Додавайте зображення та кількість — записи оновлюються в системі.</p>
             <ProductsBoard userId={user.id} />
           </>
         ) : section === "chat" ? (
           <>
-            <h1>Чат</h1>
+            <h1>Службова комунікація</h1>
             <p className="muted">
-              Спілкування учасників спільноти VERCETI.
+              Внутрішнє спілкування та робочі повідомлення користувачів порталу.
             </p>
             <ChatRoom initialRecipientId={recipient ?? null} />
           </>
@@ -873,7 +884,7 @@ export default async function PreviewSection({
           </>
         ) : section === "media" ? (
           <>
-            <h1>Фото та відео VERCETI</h1>
+            <h1>Медіатека порталу</h1>
             <p className="muted">
               Фотоальбоми та відео спільноти.
             </p>
@@ -883,10 +894,10 @@ export default async function PreviewSection({
           <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader")} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader")} />
         ) : section === "members" ? (
           <>
-            <h1>Учасники VERCETI</h1>
-            <p className="muted">Список активних профілів спільноти та їхні ролі.</p>
+            <h1>Кадровий склад</h1>
+            <p className="muted">Перелік активних профілів користувачів порталу та призначені їм ролі.</p>
             <form method="get" className="member-search-form" style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-              <input name="q" type="search" defaultValue={q} placeholder="Пошук за нікнеймом, роллю або ігровим ID" aria-label="Пошук учасників" style={{ flex: "1 1 240px" }} />
+              <input name="q" type="search" defaultValue={q} placeholder="Пошук за ім’ям профілю, роллю або ID користувача" aria-label="Пошук учасників" style={{ flex: "1 1 240px" }} />
               <button className="btn" type="submit">Знайти</button>
               {q && <Link className="btn secondary" href="/preview/members">Скинути</Link>}
             </form>
@@ -942,8 +953,8 @@ export default async function PreviewSection({
           />
         ) : section === "events" ? (
           <>
-            <h1>Події VERCETI</h1>
-            <p className="muted">Календар оголошених подій спільноти. Події публікуються адміністрацією у новинах з категорією «Подія».</p>
+            <h1>Державний календар</h1>
+            <p className="muted">Календар офіційних подій порталу. Записи публікуються уповноваженими адміністраторами в розділі повідомлень із категорією «Подія».</p>
             {eventsError ? (
               <div className="panel" style={{ marginTop: 20 }}>Не вдалося завантажити події. Перевір підключення до таблиці новин.</div>
             ) : eventItems.length === 0 ? (
@@ -965,9 +976,9 @@ export default async function PreviewSection({
           </>
         ) : section === "notifications" ? (
           <>
-            <h1>Сповіщення</h1>
+            <h1>Центр сповіщень</h1>
             <p className="muted">
-              Усі системні та особисті повідомлення твого акаунта.
+              Системні повідомлення та персональні сповіщення облікового запису.
             </p>
 
             <div className="panel" style={{ marginTop: 20 }}>
@@ -1086,8 +1097,8 @@ export default async function PreviewSection({
           </>
         ) : section === "news" ? (
           <>
-            <h1>Новини</h1>
-            <p className="muted">Новини спільноти, оголошення та події.</p>
+            <h1>Офіційні повідомлення</h1>
+            <p className="muted">Оголошення, важливі повідомлення та інформація про події порталу.</p>
 
             {canManageNews && (
               <div className="panel" style={{ marginTop: 24 }}>
@@ -1262,7 +1273,7 @@ export default async function PreviewSection({
           </>
         ) : section === "settings" ? (
           <>
-            <h1>Налаштування профілю</h1>
+            <h1>Профіль користувача та безпека</h1>
             <p className="muted">Керуй власним нікнеймом і паролем облікового запису.</p>
             <div className="panel" style={{ marginTop: 20 }}>
               <h2>Особисті дані</h2>
@@ -1328,9 +1339,9 @@ export default async function PreviewSection({
           </>
         ) : section === "rules" ? (
           <>
-            <h1>Правила VERCETI</h1>
+            <h1>Регламент користування порталом</h1>
             <p className="muted">
-              Правила поведінки та порядок у спільноті.
+              Правила користування цифровими сервісами та взаємодії на порталі.
             </p>
 
             {status === "created" && (
@@ -1529,8 +1540,8 @@ export default async function PreviewSection({
           </>
         ) : section === "rewards" ? (
           <>
-            <h1>🎡 Рулетка та бонуси</h1>
-            <p className="muted">Спільна рулетка VERCETI — призи доступні всім учасникам.</p>
+            <h1>Заохочення та відзнаки</h1>
+            <p className="muted">Система внутрішніх заохочень і відзнак користувачів порталу.</p>
             {status === "created" && <div className="panel" style={{ marginTop: 14 }}>Приз додано до загальної рулетки.</div>}
             {status === "deleted" && <div className="panel" style={{ marginTop: 14 }}>Приз видалено.</div>}
             {status === "won" && <div className="panel" style={{ marginTop: 14 }}><strong>🎉 Твій результат</strong><p style={{ marginTop: 8 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.title ?? "Оберт успішно зафіксовано."}</p>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description && <p className="muted" style={{ marginTop: 6 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description}</p>}</div>}
@@ -1607,9 +1618,9 @@ export default async function PreviewSection({
           <TestsSection isStaff={isStaff || canManageTests} />
         ) : section === "activity" ? (
           <>
-            <h1>Онлайн-активність</h1>
+            <h1>Облік службової активності</h1>
             <p className="muted">
-              Облік часу, коли сторінка VERCETI відкрита та активна.
+              Облік часу активної роботи користувача в цифровому порталі.
             </p>
             {activityError ? (
               <div className="panel" style={{ marginTop: 20 }}>

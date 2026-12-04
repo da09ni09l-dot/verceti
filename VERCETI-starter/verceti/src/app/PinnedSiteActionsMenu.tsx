@@ -11,14 +11,14 @@ export default function PinnedSiteActionsMenu({ isAdmin }: Props) {
   return (
     <div className="pinned-site-actions">
       {open && (
-        <nav className="pinned-site-actions-menu" aria-label="Інструменти VERCETI">
+        <nav className="pinned-site-actions-menu" aria-label="Інструменти державного порталу">
           {isAdmin && (
             <>
               <Link href="/admin/support" className="btn secondary" onClick={() => setOpen(false)}>
                 💬 Чат адміністрації
               </Link>
               <Link href="/admin" className="btn" onClick={() => setOpen(false)}>
-                ⚙ Адмін-панель
+                ⚙ Панель розробника
               </Link>
             </>
           )}

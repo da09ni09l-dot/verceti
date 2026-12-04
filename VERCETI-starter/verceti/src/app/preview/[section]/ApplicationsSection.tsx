@@ -45,7 +45,7 @@ export default async function ApplicationsSection({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return <p>Увійди до спільноти, щоб переглянути анкети.</p>;
+    return <p>Увійди до порталу, щоб переглянути заяви на доступ.</p>;
   }
 
   const { data: staffResult } = await supabase.rpc("is_verceti_staff");
@@ -116,10 +116,10 @@ export default async function ApplicationsSection({
 
   return (
     <>
-      <h1>{effectivePendingOnly ? "Анкети на підтвердження" : showDatabaseOnly ? "База анкет" : "Анкети VERCETI"}</h1>
+      <h1>{effectivePendingOnly ? "Заяви на підтвердження доступу" : showDatabaseOnly ? "Реєстр заяв на доступ" : "Заяви на доступ до порталу"}</h1>
 
       <p className="muted">
-        Заповнення анкет та перевірка заявок учасників спільноти.
+        Подання заяв на доступ до порталу та їх перевірка уповноваженим керівництвом.
       </p>
 
       {!effectivePendingOnly && !showDatabaseOnly && (
@@ -179,7 +179,7 @@ export default async function ApplicationsSection({
       )}
 
       {status === "no-questions" && (
-        <div className="panel">Керівництво ще не створило запитань.</div>
+        <div className="panel">Реєстраційну форму ще не налаштовано.</div>
       )}
 
       {status === "birthday-saved" && <div className="panel">Дату народження збережено. Змінити її може лише адміністратор.</div>}
@@ -238,7 +238,7 @@ export default async function ApplicationsSection({
           <h2>Конструктор анкети</h2>
 
           <p className="muted">
-            Створюй запитання, які побачать учасники спільноти.
+            Налаштовуй запитання реєстраційної форми, яку заповнюють заявники.
           </p>
 
           {questions.map((question) => (
@@ -394,7 +394,7 @@ export default async function ApplicationsSection({
 
       {!isStaff && (
         <div className="panel" style={{ marginTop: 24 }}>
-          <h2>Моя анкета</h2>
+          <h2>Моя заява на доступ</h2>
 
           {myApplication && (
             <p className="muted">
@@ -404,7 +404,7 @@ export default async function ApplicationsSection({
           )}
 
           {myApplication?.status === "approved" && (
-            <p>Твою заявку схвалено. Вітаємо у спільноті!</p>
+            <p>Твою заяву схвалено. Доступ до порталу підтверджено.</p>
           )}
 
           {myApplication?.status === "rejected" && (
@@ -413,7 +413,7 @@ export default async function ApplicationsSection({
 
           {myApplication?.reviewer_note && (
             <p>
-              <strong>Коментар керівництва:</strong>{" "}
+              <strong>Коментар відповідальної особи:</strong>{" "}
               {myApplication.reviewer_note}
             </p>
           )}
