@@ -37,8 +37,16 @@ export default function WorkshopBooking({ userId }: { userId: string }) {
 
   useEffect(() => {
     let active = true;
-    void supabase.rpc("current_verceti_role").then(({ data, error: roleError }) => {
-      if (active) setCanManageBookings(!roleError && (data === "founder" || data === "leader"));
+    void Promise.all([
+      supabase.rpc("current_verceti_role"),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "workshop", p_required_level: "edit"
+      })
+    ]).then(([{ data, error: roleError }, { data: customEdit, error: customEditError }]) => {
+      if (active) setCanManageBookings(
+        (!roleError && (data === "founder" || data === "leader")) ||
+        (!customEditError && customEdit === true)
+      );
     });
     return () => { active = false; };
   }, [supabase]);
