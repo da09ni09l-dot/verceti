@@ -30,6 +30,7 @@ export async function middleware(request: NextRequest) {
   const isLogin = request.nextUrl.pathname === "/login";
   const isMaintenancePage = request.nextUrl.pathname === "/maintenance";
   const isPublicSupport = request.nextUrl.pathname === "/support" || request.nextUrl.pathname.startsWith("/support/chat");
+  const isPublicPasswordRecovery = ["/forgot-password", "/reset-password", "/auth/callback"].includes(request.nextUrl.pathname);
 
   if (!isMaintenancePage) {
     const { data: setting } = await supabase.from("site_settings").select("maintenance_enabled").eq("id", true).maybeSingle();
@@ -47,7 +48,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (!user && !isLogin && !isMaintenancePage && !isPublicSupport && request.nextUrl.pathname !== "/setup") {
+  if (!user && !isLogin && !isMaintenancePage && !isPublicSupport && !isPublicPasswordRecovery && request.nextUrl.pathname !== "/setup") {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   if (user && isLogin) return NextResponse.redirect(new URL("/", request.url));
