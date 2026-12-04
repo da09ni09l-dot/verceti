@@ -486,17 +486,17 @@ declare
   v_reviewer_role public.verceti_role;
   v_user_id uuid;
   v_old_role public.verceti_role;
-  v_custom_manager boolean;
+  v_custom_editor boolean;
 begin
   v_reviewer_role := public.current_verceti_role();
-  v_custom_manager := public.radagov_has_section_access('forms', 'manage');
+  v_custom_editor := public.radagov_has_section_access('forms', 'edit');
 
   if auth.uid() is null or (
     not coalesce(v_reviewer_role = any(array[
       'founder'::public.verceti_role,
       'leader'::public.verceti_role,
       'moderator'::public.verceti_role
-    ]), false) and not v_custom_manager
+    ]), false) and not v_custom_editor
   ) then
     raise exception 'Insufficient permissions';
   end if;
