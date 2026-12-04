@@ -36,21 +36,21 @@ type MenuBadgesProps = {
 
 const menuGroups = [
   {
-    title: "ГОЛОВНЕ",
+    title: "ДЕРЖАВНИЙ ПОРТАЛ",
     items: [
       ["Головна", "home", "home", "/"],
-      ["Чат", "chat", "chat", "/preview/chat"],
-      ["Учасники", "members", "members", "/preview/members"],
-      ["Відпустка", "vacation", "vacation", "/preview/vacation"],
+      ["Комунікація", "chat", "chat", "/preview/chat"],
+      ["Учасники та кадри", "members", "members", "/preview/members"],
+      ["Відпустки", "vacation", "vacation", "/preview/vacation"],
       ["Продукція", "products", "products", "/preview/products"],
       ["Бронь цеху", "workshop", "workshop", "/preview/workshop"],
-      ["Анкети", "forms", "forms", "/preview/forms"],
-      ["Події", "events", "events", "/preview/events"],
-      ["Рейтинг", "stats", "stats", "/preview/stats"],
+      ["Заяви та звернення", "forms", "forms", "/preview/forms"],
+      ["Календар", "events", "events", "/preview/events"],
+      ["Звіти та статистика", "stats", "stats", "/preview/stats"],
     ],
   },
   {
-    title: "МУЛЬТИМЕДІА",
+    title: "МЕДІА ТА НАВЧАННЯ",
     items: [
       ["Голосова кімната", "voice", "voice", "/preview/voice"],
       ["Музика", "music", "music", "/preview/music"],
@@ -58,7 +58,7 @@ const menuGroups = [
     ],
   },
   {
-    title: "СПІЛЬНОТА",
+    title: "ДОДАТКОВІ СЕРВІСИ",
     items: [
       ["Рулетка", "rewards", "rewards", "/preview/rewards"],
       ["Активність", "activity", "activity", "/preview/activity"],
@@ -215,7 +215,7 @@ export default function MenuBadges({ userId }: MenuBadgesProps) {
         aria-label="Головне меню"
       >
         <div className="mobile-menu-header">
-          <span>VERCETTI</span>
+          <span>ВЕРХОВНА РАДА УКРАЇНИ</span>
 
           <button
             type="button"
