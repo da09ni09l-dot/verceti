@@ -379,7 +379,7 @@ create policy approved_member_guard on public.community_rules
   with check (
     public.is_verceti_member()
     or public.is_verceti_staff()
-    or public.radagov_has_section_access('rules', 'manage')
+    or public.radagov_has_section_access('rules', 'edit')
   );
 create policy radagov_custom_rules_insert on public.community_rules
   for insert to authenticated
