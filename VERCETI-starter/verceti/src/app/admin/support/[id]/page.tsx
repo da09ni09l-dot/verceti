@@ -10,8 +10,13 @@ async function updateSupportStatus(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await supabase.rpc("current_verceti_role");
-  if (role !== "founder") redirect("/");
+  const [{ data: role }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "support", p_required_level: "manage"
+    })
+  ]);
+  if (role !== "founder" && (customManageError || customManage !== true)) redirect("/");
   if (!/^[0-9a-f-]{36}$/i.test(id) || !["closed", "in_progress"].includes(status)) redirect("/admin/support");
   const admin = createAdminClient();
   const { error } = await admin.from("support_requests").update({ status }).eq("id", id);
@@ -26,8 +31,13 @@ async function sendAdminReply(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await supabase.rpc("current_verceti_role");
-  if (role !== "founder") redirect("/");
+  const [{ data: role }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "support", p_required_level: "manage"
+    })
+  ]);
+  if (role !== "founder" && (customManageError || customManage !== true)) redirect("/");
   if (!/^[0-9a-f-]{36}$/i.test(id) || message.length < 2) redirect("/admin/support");
   const admin = createAdminClient();
   const { data: ticket } = await admin.from("support_requests").select("status").eq("id", id).maybeSingle();
@@ -44,8 +54,13 @@ export default async function AdminSupportConversation({ params, searchParams }:
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await supabase.rpc("current_verceti_role");
-  if (role !== "founder") redirect("/");
+  const [{ data: role }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "support", p_required_level: "manage"
+    })
+  ]);
+  if (role !== "founder" && (customManageError || customManage !== true)) redirect("/");
   const admin = createAdminClient();
   const { data: ticket } = await admin.from("support_requests").select("id, sender_name, subject, message, status, created_at, access_token").eq("id", id).maybeSingle();
   if (!ticket) notFound();
