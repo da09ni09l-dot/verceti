@@ -214,7 +214,7 @@ export default async function Home() {
               className="btn"
               href="/preview/members"
             >
-              Державні установи →
+              Кадровий склад →
             </Link>
 
             <Link
