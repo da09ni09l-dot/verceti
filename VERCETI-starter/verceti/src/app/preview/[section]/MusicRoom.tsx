@@ -120,6 +120,7 @@ export default function MusicRoom() {
   const [tab, setTab] = useState<Tab>("personal");
   const [userId, setUserId] = useState("");
   const [role, setRole] = useState("");
+  const [canManageCustomMusic, setCanManageCustomMusic] = useState(false);
 
   const [tracks, setTracks] = useState<Track[]>([]);
   const [favorites, setFavorites] = useState<Track[]>([]);
@@ -154,7 +155,7 @@ export default function MusicRoom() {
     };
   }, []);
 
-  const isManagement = ["admin", "leader", "moderator"].includes(role);
+  const isManagement = ["founder", "admin", "leader", "moderator"].includes(role) || canManageCustomMusic;
 
   const loadAudius = useCallback(
     async (action: "trending" | "latest" | "search", query = "") => {
@@ -278,11 +279,12 @@ export default function MusicRoom() {
 
       setUserId(data.user.id);
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
+      const [{ data: profile, error: profileError }, { data: customManage, error: customManageError }] = await Promise.all([
+        supabase.from("profiles").select("role").eq("id", data.user.id).single(),
+        supabase.rpc("radagov_has_section_access", {
+          p_section_key: "music", p_required_level: "manage"
+        })
+      ]);
 
       if (cancelled) return;
 
@@ -291,6 +293,7 @@ export default function MusicRoom() {
       }
 
       setRole(profile?.role || "");
+      setCanManageCustomMusic(!customManageError && customManage === true);
     }
 
     loadUser();
