@@ -5,14 +5,14 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-async function checkStaff() {
+async function checkStaff(requiredLevel: "edit" | "manage" = "manage") {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const [{ data, error }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "rules", p_required_level: "manage"
+      p_section_key: "rules", p_required_level: requiredLevel
     })
   ]);
   if ((error || data !== "founder") && (customManageError || customManage !== true)) {
@@ -59,7 +59,7 @@ export async function updateRule(formData: FormData) {
     redirect("/preview/rules?status=invalid");
   }
 
-  const supabase = await checkStaff();
+  const supabase = await checkStaff("edit");
 
   const { error } = await supabase
     .from("community_rules")
