@@ -37,7 +37,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
       <Link className="btn secondary" href="/admin">← До панелі адміністратора</Link>
     </div>
     <h1 style={{ marginTop: 24 }}>Керування ролями</h1>
-    <p className="muted">Налаштовуй доступ до кожного розділу окремо. Зміни застосовуються серверними перевірками RPC.</p>
+    <p className="muted">Налаштовуй матрицю доступу до розділів і призначай ролі. Підключення цієї матриці до всіх наявних сторінок і дій потребує окремого етапу перевірки доступу.</p>
     {params.error && <p style={{ color: "#ff8f9f" }}>Не вдалося виконати дію ({params.error}). Перевір дані та спробуй ще раз.</p>}
     {(params.saved || params.deleted || params.assigned || params.unassigned || params.main_admin_updated) && <p style={{ color: "#8ee6a5" }}>Зміни успішно збережено.</p>}
 
