@@ -120,7 +120,7 @@ export async function createDisciplinaryAction(formData: FormData) {
     redirect("/preview/stats?status=disciplinary-invalid-reason");
   }
 
-  const { supabase, user } = await checkStaff();
+  const { supabase, user } = await checkStaff("stats");
 
   const { data: member, error: memberError } = await supabase
     .from("profiles")
@@ -212,7 +212,7 @@ export async function deleteDisciplinaryAction(formData: FormData) {
     redirect("/preview/stats?status=disciplinary-delete-error");
   }
 
-  await checkStaff();
+  await checkStaff("stats");
 
   const adminSupabase = createAdminClient();
 
