@@ -917,7 +917,7 @@ export default async function PreviewSection({
             <MediaRoom />
           </>
         ) : section === "forms" ? (
-          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} />
+          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader" || hasCustomSectionEdit || hasCustomSectionManage)} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} />
         ) : section === "members" ? (
           <>
             <h1>Кадровий склад</h1>
