@@ -42,7 +42,8 @@ export async function saveCustomRole(formData: FormData) {
 export async function deleteCustomRole(formData: FormData) {
   const { supabase } = await requireRoleManager();
   const roleId = String(formData.get("role_id") ?? "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(roleId)) redirect("/admin/roles?error=validation");
+  const confirmation = String(formData.get("confirmation") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(roleId) || confirmation !== "DELETE") redirect("/admin/roles?error=validation");
   const { error } = await supabase.rpc("radagov_delete_custom_role", { p_role_id: roleId });
   if (error) {
     console.error("Delete RADAGOV custom role:", error.message);
