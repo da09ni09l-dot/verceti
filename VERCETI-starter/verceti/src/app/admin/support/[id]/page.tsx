@@ -13,7 +13,7 @@ async function updateSupportStatus(formData: FormData) {
   const [{ data: role }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
     supabase.rpc("radagov_has_section_access", {
-      p_section_key: "support", p_required_level: "manage"
+      p_section_key: "support", p_required_level: "edit"
     })
   ]);
   if (role !== "founder" && (customManageError || customManage !== true)) redirect("/");
