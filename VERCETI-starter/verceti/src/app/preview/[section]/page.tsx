@@ -178,6 +178,8 @@ export default async function PreviewSection({
   const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   let canManageRules = isFounder;
+  let canEditRules = isFounder;
+  let canEditNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
   let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
@@ -197,6 +199,13 @@ export default async function PreviewSection({
     { p_section_key: section, p_required_level: "manage" }
   );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
+  const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "edit" }
+  );
+  const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
+  canEditNews = canEditNews || (section === "news" && hasCustomSectionEdit);
+  canEditRules = canEditRules || (section === "rules" && hasCustomSectionEdit);
   canManageNews = canManageNews || (section === "news" && hasCustomSectionManage);
   canManageTests = canManageTests || (section === "tests" && hasCustomSectionManage);
   canManageChat = canManageChat || (section === "chat" && hasCustomSectionManage);
@@ -1249,14 +1258,14 @@ export default async function PreviewSection({
                       Дата: {new Date(item.event_date ?? item.created_at).toLocaleDateString("uk-UA")}
                     </div>
 
-                    {canManageNews && (
+                    {canEditNews && (
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
                       <form action={toggleNewsPin}>
                         <input type="hidden" name="news_id" value={item.id} />
                         <input type="hidden" name="return_to" value="/preview/news" />
                         <button className="btn secondary" type="submit">{item.is_pinned ? "Відкріпити" : "Закріпити"}</button>
                       </form>
-                      <form
+                      {canManageNews && <form
                         action={deleteNews}
                         style={{ marginTop: 14 }}
                       >
@@ -1276,7 +1285,7 @@ export default async function PreviewSection({
                         >
                           Видалити новину
                         </button>
-                      </form>
+                      </form>}
                       </div>
                     )}
                   </div>
@@ -1423,7 +1432,7 @@ export default async function PreviewSection({
                             flexWrap: "wrap"
                           }}
                         >
-                          {!isFounder ? (
+                          {!canEditRules ? (
                             <>
                               <span style={{ color: "#bb8aff" }}>✦</span>
                               <span style={{ fontSize: 13, flex: 1 }}>
