@@ -111,7 +111,7 @@ export default async function Home() {
     .eq("status", "pending");
 
   return (
-    <div className="app-shell">
+    <div className="app-shell ukraine-gta-shell">
       <MobileMenuToggle />
       <aside id="ukraine-gta-sidebar" className="sidebar">
         <Link href="/" className="brand">
@@ -194,18 +194,18 @@ export default async function Home() {
 
         <section className="panel welcome">
           <div className="eyebrow">
-            Вітаємо в системі Верховної Ради України
+            ОФІЦІЙНИЙ ЦИФРОВИЙ ПОРТАЛ · UKRAINE GTA
           </div>
 
           {pinnedNews && pinnedNews.length > 0 ? (
             <PinnedNewsCarousel news={pinnedNewsWithAuthors} />
           ) : (
             <>
-              <h1>ЄДИНА СИСТЕМА ДЕРЖАВНОГО УПРАВЛІННЯ</h1>
+              <h1>Вітаємо, {nickname}</h1>
               <p>
-                Документообіг. Комунікація. Навчання.
-                Тут розміщуватимуться офіційні новини, оголошення,
-                державні документи та інформація про засідання.
+                <strong>{roleLabel}</strong> · Єдина система державного управління UKRAINE GTA.
+                Документообіг, офіційна комунікація, кадрові процеси та навчання —
+                усі робочі інструменти державних організацій в одному порталі.
               </p>
             </>
           )}
@@ -215,14 +215,14 @@ export default async function Home() {
               className="btn"
               href="/preview/members"
             >
-              Переглянути учасників →
+              Державні установи →
             </Link>
 
             <Link
               className="btn secondary"
               href="/preview/forms"
             >
-              Перейти до анкет
+              Календар подій
             </Link>
           </div>
         </section>
