@@ -38,7 +38,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
     </div>
     <h1 style={{ marginTop: 24 }}>Керування ролями</h1>
     <p className="muted">Налаштовуй матрицю доступу до розділів і призначай ролі. Підключення цієї матриці до всіх наявних сторінок і дій потребує окремого етапу перевірки доступу.</p>
-    {params.error && <p style={{ color: "#ff8f9f" }}>Не вдалося виконати дію ({params.error}). Перевір дані та спробуй ще раз.</p>}
+    {params.error && <p style={{ color: "#ff8f9f" }}>{params.error === "role_in_use" ? "Цю роль не можна видалити, поки вона призначена учасникам. Спочатку зніми всі призначення." : `Не вдалося виконати дію (${params.error}). Перевір дані та спробуй ще раз.`}</p>}
     {(params.saved || params.deleted || params.assigned || params.unassigned || params.main_admin_updated) && <p style={{ color: "#8ee6a5" }}>Зміни успішно збережено.</p>}
 
     {currentRole === "founder" && <section className="panel" style={{ marginTop: 20 }}>
@@ -68,7 +68,9 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
     </section>
 
     <h2 style={{ marginTop: 28 }}>Наявні ролі ({roles.length})</h2>
-    {roles.map((role) => <section className="panel" key={role.id} style={{ marginTop: 16 }}>
+    {roles.map((role) => {
+      const assignedCount = assignments.filter((assignment) => assignment.role_id === role.id).length;
+      return <section className="panel" key={role.id} style={{ marginTop: 16 }}>
       <form action={saveCustomRole}>
         <input type="hidden" name="role_id" value={role.id} />
         <label>Назва ролі</label><input name="name" required minLength={2} maxLength={48} defaultValue={role.name} />
@@ -79,12 +81,14 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
         </div>
         <button className="btn" type="submit" style={{ marginTop: 18 }}>Зберегти зміни</button>
       </form>
+      <p className="muted" style={{ fontSize: 12 }}>Призначено учасникам: {assignedCount}. Для видалення спочатку зніми всі призначення.</p>
       <form action={deleteCustomRole} style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input type="hidden" name="role_id" value={role.id} />
         <input name="confirmation" required pattern="DELETE" placeholder="Введи DELETE для підтвердження" aria-label="Підтвердження видалення ролі" />
-        <button className="btn secondary" type="submit">Видалити роль</button>
+        <button className="btn secondary" type="submit" disabled={assignedCount > 0}>Видалити роль</button>
       </form>
-    </section>)}
+    </section>;
+    })}
 
     <section className="panel" style={{ marginTop: 24 }}>
       <h2>Призначення ролей учасникам</h2>
