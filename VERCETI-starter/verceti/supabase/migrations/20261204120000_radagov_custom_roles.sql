@@ -309,8 +309,9 @@ security definer
 set search_path = ''
 as $$
   with required as (
+    -- "none" is a stored grant, never a valid access requirement.
     select case p_required_level
-      when 'none' then 0 when 'view' then 1 when 'edit' then 2 when 'manage' then 3 else 99 end as level
+      when 'view' then 1 when 'edit' then 2 when 'manage' then 3 else 99 end as level
   ), granted as (
     select coalesce(max(case p.access_level
       when 'none' then 0 when 'view' then 1 when 'edit' then 2 when 'manage' then 3 else 0 end), 0) as level
