@@ -28,6 +28,8 @@ const menuIcons = {
   rules: Scale,
   tests: ClipboardCheck,
   settings: Settings,
+  news: Newspaper,
+  notifications: Bell,
 } as const;
 
 type MenuBadgesProps = {
