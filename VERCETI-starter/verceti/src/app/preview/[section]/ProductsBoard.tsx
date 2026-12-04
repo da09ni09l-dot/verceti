@@ -23,7 +23,7 @@ const cardStyle: React.CSSProperties = {
   background: "rgba(255,255,255,.035)",
 };
 
-export default function ProductsBoard({ userId, canManage = false }: { userId: string; canManage?: boolean }) {
+export default function ProductsBoard({ userId, canEdit = false, canManage = false }: { userId: string; canEdit?: boolean; canManage?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const fileRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<ProductView[]>([]);
@@ -132,7 +132,7 @@ export default function ProductsBoard({ userId, canManage = false }: { userId: s
       updated_at: new Date().toISOString(),
     };
     const result = editingId
-      ? await (canManage ? supabase.from("community_products").update(payload).eq("id", editingId) : supabase.from("community_products").update(payload).eq("id", editingId).eq("user_id", userId))
+      ? await (canEdit ? supabase.from("community_products").update(payload).eq("id", editingId) : supabase.from("community_products").update(payload).eq("id", editingId).eq("user_id", userId))
       : await supabase.from("community_products").insert({ ...payload, user_id: userId });
 
     if (result.error) {
@@ -218,10 +218,10 @@ export default function ProductsBoard({ userId, canManage = false }: { userId: s
                   <div className="page-note">Автор: {item.nickname}</div>
                   {item.notes && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{item.notes}</p>}
                   <div className="page-note">{new Date(item.created_at).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "short" })}</div>
-                  {(item.user_id === userId || canManage) && (
+                  {(item.user_id === userId || canEdit) && (
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button className="btn secondary" type="button" onClick={() => startEdit(item)}>Редагувати</button>
-                      <button className="btn secondary" type="button" onClick={() => void removeItem(item)}>Видалити</button>
+                      {(item.user_id === userId || canManage) && <button className="btn secondary" type="button" onClick={() => void removeItem(item)}>Видалити</button>}
                     </div>
                   )}
                 </div>
