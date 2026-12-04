@@ -3840,3 +3840,54 @@ body:has(.ukraine-gta-shell) {
   .ukraine-gta-shell .ukraine-gta-service-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .ukraine-gta-shell .ukraine-gta-service-card { min-height: 145px; }
 }
+
+
+/* Ukraine GTA — institutional directory overview */
+.ukraine-gta-shell .ukraine-gta-governance {
+  margin: 28px 0;
+}
+.ukraine-gta-shell .ukraine-gta-governance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ukraine-gta-shell .ukraine-gta-governance-card {
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid rgba(197,164,91,.2);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(19,43,68,.82), rgba(10,27,45,.94));
+}
+.ukraine-gta-shell .ukraine-gta-governance-card > span {
+  color: #d8b96e;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.ukraine-gta-shell .ukraine-gta-governance-card h3 {
+  margin: 10px 0 6px;
+  color: #f1ead9;
+  font-size: 14px;
+}
+.ukraine-gta-shell .ukraine-gta-governance-card p {
+  margin: 0;
+  color: #9eafc2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.ukraine-gta-shell .ukraine-gta-planned-note {
+  margin: 12px 2px 0;
+  color: #9eafc2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .ukraine-gta-shell .ukraine-gta-governance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .ukraine-gta-shell .ukraine-gta-governance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
