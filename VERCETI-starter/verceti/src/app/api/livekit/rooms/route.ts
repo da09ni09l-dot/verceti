@@ -32,11 +32,15 @@ async function hasVoiceSectionAccess(
   supabase: Awaited<ReturnType<typeof createClient>>,
   level: "view" | "edit" | "manage"
 ) {
-  const { data, error } = await supabase.rpc("radagov_has_section_access", {
-    p_section_key: "voice",
-    p_required_level: level,
-  });
-  return !error && data === true;
+  const results = await Promise.all([
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "voice", p_required_level: level,
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "streams", p_required_level: level,
+    }),
+  ]);
+  return results.some(({ data, error }) => !error && data === true);
 }
 
 // Отримати список кімнат
