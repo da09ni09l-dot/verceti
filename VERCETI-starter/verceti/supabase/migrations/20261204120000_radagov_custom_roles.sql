@@ -919,3 +919,27 @@ create policy radagov_custom_music_recommendations_update on public.music_recomm
   for update to authenticated
   using (public.radagov_has_section_access('music', 'manage'))
   with check (public.radagov_has_section_access('music', 'manage'));
+
+
+-- Media storage: explicit section grants for management albums.
+create policy radagov_custom_media_read on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'verceti-media'
+    and (storage.foldername(name))[1] = any(array['management-photos', 'management-videos'])
+    and public.radagov_has_section_access('media', 'view')
+  );
+create policy radagov_custom_media_upload on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'verceti-media'
+    and (storage.foldername(name))[1] = any(array['management-photos', 'management-videos'])
+    and public.radagov_has_section_access('media', 'manage')
+  );
+create policy radagov_custom_media_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'verceti-media'
+    and (storage.foldername(name))[1] = any(array['management-photos', 'management-videos'])
+    and public.radagov_has_section_access('media', 'manage')
+  );
