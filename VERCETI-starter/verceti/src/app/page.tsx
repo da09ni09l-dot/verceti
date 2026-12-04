@@ -219,9 +219,9 @@ export default async function Home() {
 
             <Link
               className="btn secondary"
-              href="/preview/forms"
+              href="/preview/events"
             >
-              Календар подій
+              Державний календар
             </Link>
           </div>
         </section>
@@ -269,8 +269,8 @@ export default async function Home() {
             </Link>
             <div className="ukraine-gta-service-card is-planned" aria-label="Центр документів — у плані розробки">
               <span className="ukraine-gta-service-icon">▧</span>
-              <span className="ukraine-gta-service-title">Центр документів ВРУ</span>
-              <span className="ukraine-gta-service-copy">Накази, постанови, рішення та архів</span>
+              <span className="ukraine-gta-service-title">Державний документообіг</span>
+              <span className="ukraine-gta-service-copy">Офіційні документи, рішення та архів установ</span>
               <span className="ukraine-gta-service-action">У ПЛАНІ РОЗРОБКИ</span>
             </div>
           </div>
@@ -300,7 +300,7 @@ export default async function Home() {
           <div className="stat-card vercetti-stat-card stat-applications">
             <div className="stat-card-top">
               <div className="stat-label">
-                АНКЕТИ НА ПЕРЕВІРЦІ
+                ЗАЯВИ НА РОЗГЛЯДІ
               </div>
               <div className="stat-icon">✦</div>
             </div>
@@ -311,7 +311,7 @@ export default async function Home() {
 
             <div className="stat-note">
               <span className="stat-indicator pending" />
-              Очікують розгляду адміністрацією
+              Очікують опрацювання відповідальними службами
             </div>
 
             <div className="stat-decoration">02</div>
