@@ -227,6 +227,56 @@ export default async function Home() {
           </div>
         </section>
 
+
+        <section className="ukraine-gta-services" aria-labelledby="portal-services-title">
+          <div className="ukraine-gta-section-heading">
+            <div>
+              <div className="eyebrow">РОБОЧИЙ ПРОСТІР</div>
+              <h2 id="portal-services-title">СЕРВІСИ ДЕРЖАВНОГО ПОРТАЛУ</h2>
+              <p>Основні інструменти для щоденної роботи установ та їхніх співробітників.</p>
+            </div>
+            <span className="ukraine-gta-section-mark">UKRAINE GTA</span>
+          </div>
+          <div className="ukraine-gta-service-grid">
+            <Link href="/preview/chat" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">✉</span>
+              <span className="ukraine-gta-service-title">Комунікація</span>
+              <span className="ukraine-gta-service-copy">Робочі чати та особисті повідомлення</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/members" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">♙</span>
+              <span className="ukraine-gta-service-title">Учасники та кадри</span>
+              <span className="ukraine-gta-service-copy">Профілі, посади й організації</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/forms" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">▤</span>
+              <span className="ukraine-gta-service-title">Заяви та звернення</span>
+              <span className="ukraine-gta-service-copy">Подання заяв і перегляд їхнього статусу</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/vacation" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">▦</span>
+              <span className="ukraine-gta-service-title">Відпустки</span>
+              <span className="ukraine-gta-service-copy">Заяви, погодження та історія відпусток</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <Link href="/preview/events" className="ukraine-gta-service-card">
+              <span className="ukraine-gta-service-icon">◷</span>
+              <span className="ukraine-gta-service-title">Календар</span>
+              <span className="ukraine-gta-service-copy">Події, зустрічі та робочі заходи</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
+            <div className="ukraine-gta-service-card is-planned" aria-label="Центр документів — у плані розробки">
+              <span className="ukraine-gta-service-icon">▧</span>
+              <span className="ukraine-gta-service-title">Центр документів ВРУ</span>
+              <span className="ukraine-gta-service-copy">Накази, постанови, рішення та архів</span>
+              <span className="ukraine-gta-service-action">У ПЛАНІ РОЗРОБКИ</span>
+            </div>
+          </div>
+        </section>
+
         <section className="grid stats-grid vercetti-stats">
           <div className="stat-card vercetti-stat-card stat-members">
             <div className="stat-card-top">
