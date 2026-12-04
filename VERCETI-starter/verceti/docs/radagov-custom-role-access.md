@@ -66,3 +66,13 @@ These are existing inconsistencies, not changes introduced by this branch. They 
 ## Preview routing improvement
 
 The founder-only legacy `/admin` dashboard now redirects a designated main administrator to the scoped `/admin/roles` page instead of exposing developer-only dashboard functions or sending the user to the home page. The role editor's return link is also scoped so a main administrator does not navigate into the founder-only dashboard. This requires the migration RPC to exist; if it is absent or errors, the legacy dashboard continues to deny access by default.
+
+
+## Canonical section keys
+
+The editor's section matrix is aligned to the actual application route inventory rather than guessed labels:
+
+- Admin: `overview`, `accounts`, `members`, `news`, `support`.
+- Community preview routes: `chat`, `voice`, `streams`, `music`, `media`, `products`, `workshop`, `forms`, `activity`, `stats`, `notifications`, `vacation`, `rules`, `tests`, `rewards`, `settings`.
+
+The previous labels `applications` and `workshops` did not match the actual route keys (`forms` and `workshop`) and were replaced in both the editor and server-action allowlist. The legacy news workflow and founder-only rule/question administration remain separate authorization paths until their full integration is reviewed.
