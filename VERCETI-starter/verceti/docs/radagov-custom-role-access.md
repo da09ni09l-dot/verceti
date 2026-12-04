@@ -93,6 +93,8 @@ The following sections now consult `radagov_has_section_access` in server-side r
 - **Workshop**: custom `edit` can cancel other users' bookings; users retain their own booking workflow.
 - **Voice/streams**: custom `view` grants access to visible voice rooms; `edit` permits room detail changes and microphone moderation; `manage` permits room creation/deletion, visibility changes, and assignment management. Hidden rooms remain restricted to assignments, room owners/staff, founder, or a section manager.
 - **Chat**: custom `view` reads public/assigned group conversations; `edit` can post messages; `manage` can create/manage groups, memberships, and moderate messages. Private groups remain limited to their members and chat managers.
+- **Music**: custom `view` can read shared tracks and recommendations; `manage` can administer shared tracks and review recommendations. Personal playlists and favorites remain user-scoped.
+- **Media**: custom `view` can read management albums; `manage` can upload/delete management media. Member albums retain their existing permissions.
 - **Support**: custom `view` can read the inbox/conversation; `edit` is required for status changes and replies. These paths use service-role reads only after explicit server-side permission checks.
 
 For every new server-side check, a missing permission RPC fails closed for custom roles while the pre-existing legacy role workflow remains intact. The SQL migration is additive and has not been applied to Production.
