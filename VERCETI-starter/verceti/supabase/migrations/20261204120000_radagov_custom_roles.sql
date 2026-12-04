@@ -181,6 +181,10 @@ begin
   if not exists (select 1 from public.radagov_custom_roles where id = p_role_id) then
     raise exception 'role_not_found';
   end if;
+  -- Never cascade away active assignments: require managers to unassign members first.
+  if exists (select 1 from public.radagov_user_roles where role_id = p_role_id) then
+    raise exception 'role_has_assignments';
+  end if;
   insert into public.radagov_role_audit(actor_id, action, role_id)
   values (auth.uid(), 'delete_role', p_role_id);
   delete from public.radagov_custom_roles where id = p_role_id;
