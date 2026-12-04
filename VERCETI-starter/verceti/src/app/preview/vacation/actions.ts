@@ -62,8 +62,11 @@ export async function reviewVacationRequest(formData: FormData) {
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) redirect("/login");
-  const { data: reviewerRole, error: roleError } = await supabase.rpc("current_verceti_role");
-  if (roleError || !(reviewerRole === "founder" || reviewerRole === "leader")) redirect("/preview/vacation?status=forbidden");
+  const [{ data: reviewerRole, error: roleError }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "manage" })
+  ]);
+  if (roleError || (!(reviewerRole === "founder" || reviewerRole === "leader") && (customManageError || customManage !== true))) redirect("/preview/vacation?status=forbidden");
 
   const { error } = await supabase.from("vacation_requests").update({
     status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString()
@@ -83,8 +86,11 @@ export async function deleteVacationRequest(formData: FormData) {
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) redirect("/login");
-  const { data: role, error: roleError } = await supabase.rpc("current_verceti_role");
-  if (roleError || !(role === "founder" || role === "leader")) redirect("/preview/vacation?status=forbidden");
+  const [{ data: role, error: roleError }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "manage" })
+  ]);
+  if (roleError || (!(role === "founder" || role === "leader") && (customManageError || customManage !== true))) redirect("/preview/vacation?status=forbidden");
   const { data: deleted, error } = await supabase
     .from("vacation_requests")
     .delete()
