@@ -676,3 +676,22 @@ create policy radagov_custom_rewards_update on public.rewards_prizes
 create policy radagov_custom_rewards_delete on public.rewards_prizes
   for delete to authenticated
   using (public.radagov_has_section_access('rewards', 'manage'));
+
+
+-- Products: editors can modify any published product; delete remains a manage-level action.
+create policy radagov_custom_products_update on public.community_products
+  for update to authenticated
+  using (public.radagov_has_section_access('products', 'edit'))
+  with check (public.radagov_has_section_access('products', 'edit'));
+create policy radagov_custom_products_delete on public.community_products
+  for delete to authenticated
+  using (public.radagov_has_section_access('products', 'manage'));
+
+-- Workshop: editors may update/cancel bookings across the schedule.
+create policy radagov_custom_workshop_update on public.workshop_bookings
+  for update to authenticated
+  using (public.radagov_has_section_access('workshop', 'edit'))
+  with check (public.radagov_has_section_access('workshop', 'edit'));
+create policy radagov_custom_workshop_delete on public.workshop_bookings
+  for delete to authenticated
+  using (public.radagov_has_section_access('workshop', 'edit'));
