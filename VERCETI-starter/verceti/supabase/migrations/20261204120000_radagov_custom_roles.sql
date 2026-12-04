@@ -860,3 +860,62 @@ create policy radagov_custom_chat_group_members_insert on public.chat_group_memb
 create policy radagov_custom_chat_group_members_delete on public.chat_group_members
   for delete to authenticated
   using (public.radagov_has_section_access('chat', 'manage'));
+
+
+-- Music: section viewers can access shared library/recommendations;
+-- section managers can administer the shared playlist and review recommendations.
+drop policy if exists approved_member_guard on public.music_tracks;
+create policy approved_member_guard on public.music_tracks
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member()
+    or public.radagov_has_section_access('music', 'view')
+  )
+  with check (
+    public.is_verceti_member()
+    or public.radagov_has_section_access('music', 'edit')
+  );
+create policy radagov_custom_shared_music_insert on public.music_tracks
+  for insert to authenticated
+  with check (
+    public.radagov_has_section_access('music', 'manage')
+    and playlist_type = 'shared'
+    and user_id is null
+    and created_by = auth.uid()
+  );
+create policy radagov_custom_shared_music_update on public.music_tracks
+  for update to authenticated
+  using (
+    public.radagov_has_section_access('music', 'manage')
+    and playlist_type = 'shared'
+  )
+  with check (
+    public.radagov_has_section_access('music', 'manage')
+    and playlist_type = 'shared'
+    and user_id is null
+  );
+create policy radagov_custom_shared_music_delete on public.music_tracks
+  for delete to authenticated
+  using (
+    public.radagov_has_section_access('music', 'manage')
+    and playlist_type = 'shared'
+  );
+
+drop policy if exists approved_member_guard on public.music_recommendations;
+create policy approved_member_guard on public.music_recommendations
+  as restrictive for all to authenticated
+  using (
+    public.is_verceti_member()
+    or public.radagov_has_section_access('music', 'view')
+  )
+  with check (
+    public.is_verceti_member()
+    or public.radagov_has_section_access('music', 'edit')
+  );
+create policy radagov_custom_music_recommendations_read on public.music_recommendations
+  for select to authenticated
+  using (public.radagov_has_section_access('music', 'manage'));
+create policy radagov_custom_music_recommendations_update on public.music_recommendations
+  for update to authenticated
+  using (public.radagov_has_section_access('music', 'manage'))
+  with check (public.radagov_has_section_access('music', 'manage'));
