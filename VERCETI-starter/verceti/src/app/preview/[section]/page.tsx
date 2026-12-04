@@ -178,7 +178,7 @@ export default async function PreviewSection({
   const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   let canManageRules = isFounder;
-  const isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
+  let isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
   let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageChat = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
@@ -202,6 +202,7 @@ export default async function PreviewSection({
   canManageChat = canManageChat || (section === "chat" && hasCustomSectionManage);
   canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
   canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
+  isStaff = isStaff || (section === "stats" && hasCustomSectionManage);
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
@@ -907,7 +908,7 @@ export default async function PreviewSection({
             <MediaRoom />
           </>
         ) : section === "forms" ? (
-          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader")} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader")} />
+          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} />
         ) : section === "members" ? (
           <>
             <h1>Кадровий склад</h1>
