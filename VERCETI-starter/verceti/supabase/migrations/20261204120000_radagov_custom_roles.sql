@@ -322,8 +322,10 @@ as $$
   select auth.uid() is not null
     and public.is_verceti_account_active()
     and (
+      -- The main administrator manages custom roles but receives no implicit
+      -- access to portal sections. Section access must come from an assigned
+      -- custom role; founder remains the immutable developer authority.
       public.current_verceti_role() = 'founder'::public.verceti_role
-      or exists (select 1 from public.radagov_role_admin_settings s where s.id = true and s.main_admin_id = auth.uid())
       or (select level from granted) >= (select level from required)
     );
 $$;
