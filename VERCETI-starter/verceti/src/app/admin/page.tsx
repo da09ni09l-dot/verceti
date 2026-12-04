@@ -47,6 +47,11 @@ export default async function AdminPage({
   const { data: role } = await supabase.rpc("current_verceti_role");
 
   if (role !== "founder") {
+    // A designated main administrator gets only the role-management area,
+    // never the developer-only legacy administration dashboard.
+    const { data: canManageRoles, error: roleManagerError } =
+      await supabase.rpc("radagov_can_manage_roles");
+    if (!roleManagerError && canManageRoles) redirect("/admin/roles");
     redirect("/");
   }
 
