@@ -37,7 +37,7 @@ export default async function RootLayout({
 
   return (
     <html lang="uk">
-      <body>
+      <body className="ukraine-gta-shell">
         <OnlinePresenceProvider>
           <LiveDataRefresh />
           <ActivityTracker />
