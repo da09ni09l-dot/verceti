@@ -64,7 +64,7 @@ export async function reviewVacationRequest(formData: FormData) {
   if (userError || !user) redirect("/login");
   const [{ data: reviewerRole, error: roleError }, { data: customManage, error: customManageError }] = await Promise.all([
     supabase.rpc("current_verceti_role"),
-    supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "manage" })
+    supabase.rpc("radagov_has_section_access", { p_section_key: "vacation", p_required_level: "edit" })
   ]);
   if (roleError || (!(reviewerRole === "founder" || reviewerRole === "leader") && (customManageError || customManage !== true))) redirect("/preview/vacation?status=forbidden");
 
