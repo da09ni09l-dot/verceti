@@ -256,3 +256,34 @@ grant execute on function public.radagov_list_custom_roles() to authenticated;
 
 comment on table public.radagov_custom_roles is 'RADAGOV custom roles; protected founder role remains in profiles.role.';
 comment on table public.radagov_role_permissions is 'Section-level permissions: none, view, edit, manage.';
+
+create or replace function public.radagov_list_role_members()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when public.radagov_can_manage_roles() then coalesce((
+    select jsonb_agg(jsonb_build_object('id', p.id, 'nickname', p.nickname, 'role', p.role::text, 'is_banned', p.is_banned) order by p.nickname)
+    from public.profiles p
+  ), '[]'::jsonb) else '[]'::jsonb end;
+$$;
+
+create or replace function public.radagov_list_role_assignments()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when public.radagov_can_manage_roles() then coalesce((
+    select jsonb_agg(jsonb_build_object('user_id', a.user_id, 'role_id', a.role_id) order by a.assigned_at desc)
+    from public.radagov_user_roles a
+  ), '[]'::jsonb) else '[]'::jsonb end;
+$$;
+
+revoke all on function public.radagov_list_role_members() from public, anon;
+revoke all on function public.radagov_list_role_assignments() from public, anon;
+grant execute on function public.radagov_list_role_members() to authenticated;
+grant execute on function public.radagov_list_role_assignments() to authenticated;
