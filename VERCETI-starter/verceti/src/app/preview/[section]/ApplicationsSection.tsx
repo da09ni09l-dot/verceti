@@ -68,6 +68,7 @@ export default async function ApplicationsSection({
   const isAdmin = isFounder;
   const isLeader = currentRole === "leader";
   const canManageForm = isFounder || formsManage === true;
+  const canAssignSystemRole = isFounder || isLeader;
   const isStaff = staffResult === true || formsEdit === true;
   const canViewDatabase = isFounder || isLeader || formsManage === true;
   const effectivePendingOnly = showPendingOnly || (isStaff && !canViewDatabase);
@@ -613,7 +614,7 @@ export default async function ApplicationsSection({
                     </div>
                   ))}
 
-                  {isFounder && (
+                  {canManageForm && (
                     <details style={{ marginTop: 18 }}>
                       <summary style={{ cursor: "pointer" }}>
                         Редагувати відповіді
@@ -679,11 +680,15 @@ export default async function ApplicationsSection({
                         <label>Роль після схвалення</label>
                         <select name="assigned_role" defaultValue="">
                           <option value="">Не змінювати роль</option>
-                          <option value="junior">Молодший учасник</option>
-                          <option value="local">Учасник</option>
-                          <option value="senior">Старший учасник</option>
-                          <option value="moderator">Модератор</option>
-                          {isFounder && <option value="leader">Лідер</option>}
+                          {canAssignSystemRole && (
+                            <>
+                              <option value="junior">Молодший учасник</option>
+                              <option value="local">Учасник</option>
+                              <option value="senior">Старший учасник</option>
+                              <option value="moderator">Модератор</option>
+                              {isFounder && <option value="leader">Лідер</option>}
+                            </>
+                          )}
                         </select>
 
                         <button className="btn" type="submit">
