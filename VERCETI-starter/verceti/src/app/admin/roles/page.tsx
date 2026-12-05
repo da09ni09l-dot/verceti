@@ -17,6 +17,7 @@ const sections = [
   ["activity", "Службова активність"],
   ["notifications", "Сповіщення"],
   ["settings", "Налаштування"],
+  ["documents", "Державний документообіг"],
 ] as const;
 const levels = [["none", "Немає доступу"], ["view", "Перегляд"], ["edit", "Редагування"], ["manage", "Повне керування"]] as const;
 
