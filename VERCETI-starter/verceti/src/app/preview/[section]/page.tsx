@@ -182,7 +182,7 @@ export default async function PreviewSection({
   let canEditNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
   let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  let canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageTests = !staffError && staffStatus === true && ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageChat = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
