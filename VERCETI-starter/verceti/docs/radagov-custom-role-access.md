@@ -84,14 +84,14 @@ The following sections now consult `radagov_has_section_access` in server-side r
 
 - **News**: custom `view` access to the section; `edit` for pinning/updating and `manage` for creation/deletion. The existing founder/leader/moderator news workflow remains supported.
 - **Rules**: custom `view` access; `edit` for existing rule changes and `manage` for creation/deletion. Founder retains existing access.
-- **Forms**: custom `view` access to submissions; custom `edit` to review submissions. The review RPC explicitly prevents custom form managers from assigning system roles; assignment remains founder/leader-controlled. Question schema administration remains founder-only.
+- **Forms**: custom `view` access to submissions; custom `edit` to review pending submissions; custom `manage` to configure the question schema, edit answers, and view the full register. The review RPC explicitly prevents custom form editors from assigning system roles; assignment remains founder/leader-controlled.
 - **Tests**: custom `view` access to section data and custom `manage` for management actions.
 - **Rewards**: custom `view` access and custom `manage` for shared prize administration.
 - **Vacation**: custom `view` sees the request list read-only; `edit` can review requests and `manage` can delete approved requests.
 - **Stats/activity**: custom stats/activity view grants read access to corresponding moderation/activity/history datasets; custom stats manage is required for disciplinary mutations.
 - **Products**: custom `edit` can edit any product entry; `manage` can also delete other users' entries. Personal create/delete permissions remain unchanged.
 - **Workshop**: custom `edit` can cancel other users' bookings; users retain their own booking workflow.
-- **Voice/streams**: custom `view` grants access to visible voice rooms; `edit` permits room detail changes and microphone moderation; `manage` permits room creation/deletion, visibility changes, and assignment management. Hidden rooms remain restricted to assignments, room owners/staff, founder, or a section manager.
+- **Voice/streams**: custom `view` grants access to visible voice rooms; `edit` permits room detail changes and microphone moderation; `manage` permits room creation/deletion, visibility changes, and assignment management. Hidden rooms remain restricted to assignments, room owners/staff, founder, or a section manager. A production RLS hardening migration now adds restrictive policies, column-scoped UPDATE grants, and a trigger preventing unauthorized visibility/ownership changes.
 - **Chat**: custom `view` reads public/assigned group conversations; `edit` can post messages; `manage` can create/manage groups, memberships, and moderate messages. Private groups remain limited to their members and chat managers.
 - **Music**: custom `view` can read shared tracks and recommendations; `manage` can administer shared tracks and review recommendations. Personal playlists and favorites remain user-scoped.
 - **Media**: custom `view` can read management albums; `manage` can upload/delete management media. Member albums retain their existing permissions.
@@ -101,7 +101,7 @@ For every new server-side check, a missing permission RPC fails closed for custo
 
 ## Remaining rollout gates
 
-The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, accounts/members system administration, music/media, forms question management, notifications, and site settings require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
+The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, notifications, site settings, and remaining music/media entry points require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
 
 Do not promote this draft or apply its migration until:
 1. Every remaining section is mapped to actual data operations and server entry points.
@@ -141,3 +141,23 @@ The production frontend has **not** been deployed. The latest branch preview is 
 - Production migration `radagov_members_scoped_read` was applied on 2026-12-05; the RPC's execute privilege was verified as denied to `anon` and granted to `authenticated`.
 
 The current code commit passed the repository quality workflow. Preview build validation is still in progress for the newest branch head; this does not constitute production release or end-to-end security testing.
+
+
+## Voice-room RLS hardening — 2026-12-05
+
+A production migration named `radagov_voice_room_rls_hardening` was applied on 2026-12-05 after the read-only audit found that permissive member policies could otherwise combine with broad authenticated write grants.
+
+- Added restrictive SELECT/INSERT/UPDATE/DELETE policies for `voice_rooms`, preserving visible-room, assignment, owner, founder, legacy-staff, and explicit custom-role access.
+- Added restrictive INSERT/UPDATE/DELETE policies for `voice_room_assignments`; regular members cannot assign or move other users.
+- Revoked table-level UPDATE on `voice_rooms`; authenticated users can update only `name`, `max_participants`, and `is_hidden`.
+- Added a trigger that prevents changing room ownership and prevents changing hidden visibility without founder, room-owner staff, or explicit section-manage permission.
+- Production verification confirmed the restrictive policies and trigger exist, table-level UPDATE is false, and only the intended three columns remain updateable.
+
+The branch also guards the LiveKit room-move API action with staff or explicit voice/streams manage permission. The preview for the current branch head is READY and the GitHub quality workflow passed lint, typecheck, and Next.js build. The production frontend remains unchanged.
+
+## Updated rollout gates
+
+- Finish action-by-action audits for notifications, site settings, music/media, and any remaining service-role operations.
+- Run a disposable staging privilege matrix covering ordinary member, custom view/edit/manage, designated main administrator, founder, and banned account.
+- Run end-to-end tests for direct API, Server Action, RPC, and direct Supabase requests.
+- Keep PR #47 draft and do not promote the frontend until those gates pass.
