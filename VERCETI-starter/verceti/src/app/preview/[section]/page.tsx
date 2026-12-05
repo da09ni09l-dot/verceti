@@ -882,7 +882,7 @@ export default async function PreviewSection({
           <>
             <h1>Державний документообіг</h1>
             <p className="muted">Офіційні документи, рішення та архів установи. Створюй документи з шаблонів, підписуй їх і передавай на погодження.</p>
-            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={!!canReviewDocuments} />
+            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={!!canReviewDocuments} canDelete={isFounder} />
           </>
         ) : section === "workshop" ? (
           <>
