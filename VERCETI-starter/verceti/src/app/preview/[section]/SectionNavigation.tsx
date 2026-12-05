@@ -18,13 +18,13 @@ export default async function SectionNavigation() {
   let canViewDocuments = false;
 
   if (user) {
-    const [{ data: staffStatus }, { data: canManageRoles, error: roleManagerError }, { data: canViewDocuments }] = await Promise.all([
+    const [{ data: staffStatus }, { data: canManageRoles, error: roleManagerError }, { data: documentsAccess }] = await Promise.all([
       supabase.rpc("is_verceti_staff"),
       supabase.rpc("radagov_can_manage_roles"),
       supabase.rpc("radagov_has_section_access", { p_section_key: "documents", p_required_level: "view" })
     ]);
     isRoleManager = !roleManagerError && canManageRoles === true;
-    canViewDocuments = canViewDocuments === true;
+    canViewDocuments = documentsAccess === true;
     if (isRoleManager) canSeeMainMenu = true;
 
     if (staffStatus === true) {
