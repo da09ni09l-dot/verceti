@@ -110,11 +110,11 @@ create policy "RADAGOV manage own signature profile" on public.radagov_document_
 
 drop policy if exists "RADAGOV signatures visible with document" on public.radagov_document_signatures;
 create policy "RADAGOV signatures visible with document" on public.radagov_document_signatures for select to authenticated using (
- exists(select 1 from public.radagov_documents d where d.id=document_id and (d.created_by=(select auth.uid()) or coalesce(public.radagov_has_section_access('documents','view'),false) or public.current_verceti_role()='founder'::public.verceti_role))
+ exists(select 1 from public.radagov_documents d where d.id=document_id and (d.created_by=(select auth.uid()) or coalesce(public.radagov_has_section_access('documents','view'),false) or public.current_verceti_role()='founder'::public.verceti_role or public.radagov_can_review_documents()))
 );
 drop policy if exists "RADAGOV approvals visible with document" on public.radagov_document_approvals;
 create policy "RADAGOV approvals visible with document" on public.radagov_document_approvals for select to authenticated using (
- exists(select 1 from public.radagov_documents d where d.id=document_id and (d.created_by=(select auth.uid()) or coalesce(public.radagov_has_section_access('documents','view'),false) or public.current_verceti_role()='founder'::public.verceti_role))
+ exists(select 1 from public.radagov_documents d where d.id=document_id and (d.created_by=(select auth.uid()) or coalesce(public.radagov_has_section_access('documents','view'),false) or public.current_verceti_role()='founder'::public.verceti_role or public.radagov_can_review_documents()))
 );
 
 create or replace function public.radagov_sign_document(p_document_id uuid)
@@ -152,7 +152,7 @@ declare v_user uuid := auth.uid(); v_is_president boolean;
 begin
   if v_user is null then raise exception 'not_authenticated'; end if;
   select exists(select 1 from public.radagov_user_roles ur join public.radagov_custom_roles cr on cr.id=ur.role_id where ur.user_id=v_user and cr.normalized_name in ('президент','president')) into v_is_president;
-  if public.current_verceti_role() <> 'founder'::public.verceti_role and not v_is_president then raise exception 'document_approval_forbidden'; end if;
+  if not public.radagov_can_review_documents() then raise exception 'document_approval_forbidden'; end if;
   if p_decision not in ('approved','rejected') then raise exception 'invalid_decision'; end if;
   if char_length(coalesce(p_note,''))>2000 then raise exception 'note_too_long'; end if;
   update public.radagov_documents set status=p_decision,approved_by=v_user,approved_at=now(),rejection_reason=case when p_decision='rejected' then nullif(btrim(coalesce(p_note,'')),'') else null end,updated_at=now()
@@ -172,14 +172,14 @@ grant execute on function public.radagov_review_document(uuid,text,text) to auth
 create or replace function public.radagov_can_review_documents()
 returns boolean language sql stable security definer set search_path=public
 as $$
-  select
-    public.current_verceti_role() = 'founder'::public.verceti_role
+  select exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_banned=false)
+    and (public.current_verceti_role() = 'founder'::public.verceti_role
     or exists (
       select 1 from public.radagov_user_roles ur
       join public.radagov_custom_roles cr on cr.id=ur.role_id
       where ur.user_id=(select auth.uid())
         and cr.normalized_name in ('президент','president')
-    );
-$$;
+    ));
+$;
 revoke all on function public.radagov_can_review_documents() from public,anon;
 grant execute on function public.radagov_can_review_documents() to authenticated;
