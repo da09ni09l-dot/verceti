@@ -122,3 +122,11 @@ The follow-up migration:
 Production verification confirmed the assignment foreign key now uses `ON DELETE RESTRICT`; there were zero role assignments when the constraint was changed. The migration registry records both migrations.
 
 The production frontend has **not** been deployed. The latest branch preview is separate from `radagov.vercel.app`. This pull request remains draft: route/action/RLS coverage for accounts, members, notifications, site settings, and other remaining entry points still needs an action-by-action audit, plus staging privilege tests. Do not treat the production database migration as evidence that the full feature is production-ready.
+
+
+## Additional custom-admin panel coverage — 2026-12-05
+
+- The legacy `/admin` route now exposes only the sections explicitly granted to a custom-role administrator; if no supported section is granted, the designated main administrator is routed to `/admin/roles`.
+- `accounts.manage` permits creating standard member accounts. Custom account managers cannot assign system roles; elevated system-role assignment remains behind the protected founder path.
+- `news.view` exposes the news list, `news.edit` enables pin/unpin, and `news.manage` enables create/delete. The page visibility, Server Actions, and existing RLS checks use the corresponding levels.
+- The overview, member bans/deletions/password resets, password-change request queue, and maintenance controls remain founder-only pending their own complete authorization and data-access audit. A permission label alone does not enable these unfinished paths.
