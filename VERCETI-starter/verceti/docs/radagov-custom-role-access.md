@@ -94,7 +94,7 @@ The following sections now consult `radagov_has_section_access` in server-side r
 - **Voice/streams**: custom `view` grants access to visible voice rooms; `edit` permits room detail changes and microphone moderation; `manage` permits room creation/deletion, visibility changes, and assignment management. Hidden rooms remain restricted to assignments, room owners/staff, founder, or a section manager. A production RLS hardening migration now adds restrictive policies, column-scoped UPDATE grants, and a trigger preventing unauthorized visibility/ownership changes.
 - **Chat**: custom `view` reads public/assigned group conversations; `edit` can post messages; `manage` can create/manage groups, memberships, and moderate messages. Private groups remain limited to their members and chat managers.
 - **Music**: custom `view` can read shared tracks and recommendations; `manage` can administer shared tracks and review recommendations. Personal playlists and favorites remain user-scoped.
-- **Media**: custom `view` can read management albums; `manage` can upload/delete management media. Member albums retain their existing permissions.
+- **Media**: custom `view` can read management albums; `manage` can upload/delete management media. The restrictive `storage.objects` guard now recognizes these scoped permissions without widening access to member albums or unrelated buckets. Member albums retain their existing membership boundary.
 - **Support**: custom `view` can read the inbox/conversation; `edit` is required for status changes and replies. These paths use service-role reads only after explicit server-side permission checks.
 - **Notifications**: custom `view` can read and mark as read only the signed-in user's own notifications. RLS retains the `user_id = auth.uid()` row boundary; non-member custom roles cannot create notifications for themselves or others. System-generated notifications continue through trusted server-side flows.
 - **Settings**: the portal settings route is personal-profile/security configuration. Site-wide maintenance controls remain a founder-only developer capability and are not granted by `settings.manage`.
@@ -103,7 +103,7 @@ For every new server-side check, a missing permission RPC fails closed for custo
 
 ## Remaining rollout gates
 
-The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, remaining music/media entry points require separate action-by-action reviews. Notifications are now explicitly user-scoped; site-wide maintenance remains founder-only. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
+The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, any remaining music/media edge cases require separate action-by-action review. Notifications are now explicitly user-scoped; site-wide maintenance remains founder-only. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
 
 Do not promote this draft or apply its migration until:
 1. Every remaining section is mapped to actual data operations and server entry points.
@@ -168,3 +168,14 @@ The branch also guards the LiveKit room-move API action with staff or explicit v
 ## Personal notification access — 2026-12-05
 
 Production migration `radagov_notifications_scoped_read` was applied on 2026-12-05. A custom role with `notifications.view` can now access only its own notification rows and mark them read, even when the account is not a community member. The permissive row policies still require `user_id = auth.uid()`; insert remains restricted to active community members, and the custom permission does not enable sending notifications to other users. The migration file version is aligned with the production registry (`20261205152547`).
+
+
+## Media storage RLS alignment — 2026-12-05
+
+Production migration `radagov_media_storage_custom_roles` was applied on 2026-12-05. The global restrictive membership guard on `storage.objects` previously blocked custom-role users who were not community members, even when a matching permissive media/chat policy and section grant existed. The guard now permits:
+- `media.view` to read only management photo/video folders;
+- `media.manage` to upload/delete only management photo/video folders;
+- `chat.view` to read attachments where the existing chat-media policies permit access;
+- `chat.edit` to upload only to the signed-in user's own chat-media folder.
+
+All other buckets retain the community-member guard, and the existing bucket/path policies continue to apply. The migration file version matches the production registry (`20261205152649`).
