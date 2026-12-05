@@ -83,6 +83,22 @@ grant select, insert, update on public.radagov_document_signature_profiles to au
 grant select on public.radagov_document_signatures to authenticated;
 grant select on public.radagov_document_approvals to authenticated;
 
+
+create or replace function public.radagov_can_review_documents()
+returns boolean language sql stable security definer set search_path=public
+as $
+  select exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_banned=false)
+    and (public.current_verceti_role() = 'founder'::public.verceti_role
+    or exists (
+      select 1 from public.radagov_user_roles ur
+      join public.radagov_custom_roles cr on cr.id=ur.role_id
+      where ur.user_id=(select auth.uid())
+        and cr.normalized_name in ('президент','president')
+    ));
+$;
+revoke all on function public.radagov_can_review_documents() from public,anon;
+grant execute on function public.radagov_can_review_documents() to authenticated;
+
 drop policy if exists "RADAGOV document templates visible to authenticated" on public.radagov_document_templates;
 create policy "RADAGOV document templates visible to authenticated" on public.radagov_document_templates for select to authenticated using (is_active);
 drop policy if exists "RADAGOV documents readable by owner or authorized roles" on public.radagov_documents;
