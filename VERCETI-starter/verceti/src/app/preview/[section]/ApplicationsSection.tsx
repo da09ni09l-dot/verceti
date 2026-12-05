@@ -48,17 +48,28 @@ export default async function ApplicationsSection({
     return <p>Увійди до порталу, щоб переглянути заяви на доступ.</p>;
   }
 
-  const { data: staffResult } = await supabase.rpc("is_verceti_staff");
-  const isStaff = staffResult === true;
-
-  const { data: currentRole } = await supabase.rpc(
-    "current_verceti_role"
-  );
+  const [
+    { data: staffResult },
+    { data: currentRole },
+    { data: formsEdit },
+    { data: formsManage },
+  ] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "edit",
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "manage",
+    }),
+  ]);
 
   const isFounder = currentRole === "founder";
   const isAdmin = isFounder;
   const isLeader = currentRole === "leader";
-  const canViewDatabase = isFounder || isLeader;
+  const canManageForm = isFounder || formsManage === true;
+  const isStaff = staffResult === true || formsEdit === true;
+  const canViewDatabase = isFounder || isLeader || formsManage === true;
   const effectivePendingOnly = showPendingOnly || (isStaff && !canViewDatabase);
 
   if (showDatabaseOnly && !canViewDatabase) {
@@ -233,7 +244,7 @@ export default async function ApplicationsSection({
         </div>
       )}
 
-      {isFounder && !effectivePendingOnly && !showDatabaseOnly && (
+      {canManageForm && !effectivePendingOnly && !showDatabaseOnly && (
         <div className="panel" style={{ marginTop: 24 }}>
           <h2>Конструктор анкети</h2>
 
