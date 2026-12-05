@@ -23,6 +23,7 @@ import WorkshopBooking from "./WorkshopBooking";
 import { createRewardPrize, deleteRewardPrize } from "./rewards-actions";
 import { requestPasswordChange, completeApprovedPasswordChange } from "./password-actions";
 import UserStyleSettings from "./UserStyleSettings";
+import DocumentsOffice from "./DocumentsOffice";
 
 const descriptions: Record<string, { title: string; text: string; items: string[] }> = {
   members: {
@@ -199,6 +200,8 @@ export default async function PreviewSection({
     { p_section_key: section, p_required_level: "manage" }
   );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
+  const { data: canReviewDocuments } = await supabase.rpc("radagov_can_review_documents");
+  const canEditDocuments = isFounder || hasCustomSectionEdit || hasCustomSectionManage;
   const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
     "radagov_has_section_access",
     { p_section_key: section, p_required_level: "edit" }
@@ -212,6 +215,8 @@ export default async function PreviewSection({
   canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
   canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
   isStaff = isStaff || (section === "stats" && hasCustomSectionManage);
+
+  if (section === "documents" && !hasCustomSectionView && !isFounder && !canReviewDocuments) redirect("/");
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
@@ -872,7 +877,13 @@ export default async function PreviewSection({
 
         <div className="eyebrow">UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</div>
 
-        {section === "workshop" ? (
+        {section === "documents" ? (
+          <>
+            <h1>Державний документообіг</h1>
+            <p className="muted">Офіційні документи, рішення та архів установи. Створюй документи з шаблонів, підписуй їх і передавай на погодження.</p>
+            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={!!canReviewDocuments} />
+          </>
+        ) : section === "workshop" ? (
           <>
             <h1>Бронювання виробничого ресурсу</h1>
             <p className="muted">Обери вільний проміжок на 30 хвилин та познач продукцію.</p>
