@@ -96,12 +96,14 @@ The following sections now consult `radagov_has_section_access` in server-side r
 - **Music**: custom `view` can read shared tracks and recommendations; `manage` can administer shared tracks and review recommendations. Personal playlists and favorites remain user-scoped.
 - **Media**: custom `view` can read management albums; `manage` can upload/delete management media. Member albums retain their existing permissions.
 - **Support**: custom `view` can read the inbox/conversation; `edit` is required for status changes and replies. These paths use service-role reads only after explicit server-side permission checks.
+- **Notifications**: custom `view` can read and mark as read only the signed-in user's own notifications. RLS retains the `user_id = auth.uid()` row boundary; non-member custom roles cannot create notifications for themselves or others. System-generated notifications continue through trusted server-side flows.
+- **Settings**: the portal settings route is personal-profile/security configuration. Site-wide maintenance controls remain a founder-only developer capability and are not granted by `settings.manage`.
 
 For every new server-side check, a missing permission RPC fails closed for custom roles while the pre-existing legacy role workflow remains intact. The SQL migration is additive and has not been applied to Production.
 
 ## Remaining rollout gates
 
-The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, notifications, site settings, and remaining music/media entry points require separate action-by-action reviews. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
+The matrix includes all discovered portal section keys, but not every section has complete route, API, Server Action, and RLS enforcement yet. In particular, remaining music/media entry points require separate action-by-action reviews. Notifications are now explicitly user-scoped; site-wide maintenance remains founder-only. Developer-only operations (system-role changes, main-admin designation, maintenance controls) must remain founder-protected and must not be granted by a custom section permission.
 
 Do not promote this draft or apply its migration until:
 1. Every remaining section is mapped to actual data operations and server entry points.
@@ -161,3 +163,8 @@ The branch also guards the LiveKit room-move API action with staff or explicit v
 - Run a disposable staging privilege matrix covering ordinary member, custom view/edit/manage, designated main administrator, founder, and banned account.
 - Run end-to-end tests for direct API, Server Action, RPC, and direct Supabase requests.
 - Keep PR #47 draft and do not promote the frontend until those gates pass.
+
+
+## Personal notification access — 2026-12-05
+
+Production migration `radagov_notifications_scoped_read` was applied on 2026-12-05. A custom role with `notifications.view` can now access only its own notification rows and mark them read, even when the account is not a community member. The permissive row policies still require `user_id = auth.uid()`; insert remains restricted to active community members, and the custom permission does not enable sending notifications to other users. The migration file version is aligned with the production registry (`20261205152547`).
