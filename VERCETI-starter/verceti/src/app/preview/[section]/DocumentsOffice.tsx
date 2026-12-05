@@ -16,6 +16,38 @@ const statusLabels: Record<DocumentRow["status"], string> = {
   draft: "Чернетка", pending_approval: "На погодженні", approved: "Погоджено", rejected: "Відхилено"
 };
 
+
+function TryzubMark({ size = 58 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 100 112" aria-label="Декоративний тризуб" role="img" style={{ display: "block" }}>
+    <path d="M50 5 C44 17 43 27 46 38 L46 48 C37 39 27 29 22 17 C19 39 27 54 42 62 L42 91 L32 91 L32 101 L68 101 L68 91 L58 91 L58 62 C73 54 81 39 78 17 C73 29 63 39 54 48 L54 38 C57 27 56 17 50 5 Z" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+    <path d="M50 53 L50 91 M42 70 L31 61 M58 70 L69 61" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+  </svg>;
+}
+
+function RadagovSeal({ institution, position }: { institution: string; position: string }) {
+  return <div className="document-seal" aria-label="Внутрішня печатка UKRAINE GTA">
+    <svg viewBox="0 0 200 200" className="document-seal-art" role="img" aria-label="Кругла синя печатка з тризубом">
+      <defs><path id="radagov-seal-top" d="M 25,100 A 75,75 0 0,1 175,100"/><path id="radagov-seal-bottom" d="M 175,108 A 75,75 0 0,1 25,108"/></defs>
+      <circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="59"/>
+      <text className="seal-ring-text"><textPath href="#radagov-seal-top" startOffset="50%" textAnchor="middle">UKRAINE GTA</textPath></text>
+      <text className="seal-ring-small"><textPath href="#radagov-seal-bottom" startOffset="50%" textAnchor="middle">ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</textPath></text>
+      <g transform="translate(68 55) scale(.32)" className="seal-trident"><path d="M100 5 C82 42 88 70 92 95 L92 125 C64 97 35 67 20 36 C10 91 38 132 78 153 L78 258 L48 258 L48 285 L152 285 L152 258 L122 258 L122 153 C162 132 190 91 180 36 C165 67 136 97 108 125 L108 95 C112 70 118 42 100 5 Z"/><path d="M100 150 L100 258 M78 177 L45 151 M122 177 L155 151"/></g>
+      <text x="100" y="163" className="seal-center-label">{(institution || "RADAGOV").slice(0, 18)}</text>
+    </svg>
+    <span className="seal-position">{position || "ПОСАДА"}</span>
+    <span className="seal-game-mark">ІГРОВИЙ ДОКУМЕНТ</span>
+  </div>;
+}
+
+function DocumentLetterhead() {
+  return <div className="document-letterhead">
+    <TryzubMark size={54}/>
+    <div className="document-letterhead-title">Адміністрація Верховної Ради України</div>
+    <div className="document-letterhead-rule"><span>✦</span></div>
+    <div className="document-letterhead-note">UKRAINE GTA · ВНУТРІШНІЙ РОЛЬОВИЙ ДОКУМЕНТ</div>
+  </div>;
+}
+
 export default function DocumentsOffice({ userId, canEdit, canReview, canDelete }: { userId: string; canEdit: boolean; canReview: boolean; canDelete: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -146,7 +178,7 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
       <label style={{ display: "block", marginTop: 12 }}>Установа / підрозділ</label>
       <input value={institutionText} onChange={(event) => setInstitutionText(event.target.value)} maxLength={120} placeholder="Наприклад: Міністерство внутрішніх справ" disabled={!canEdit} />
       <p className="muted" style={{ fontSize: 11 }}>Внутрішній реквізит порталу для рольової гри — не державна печатка та не КЕП.</p>
-      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><div className="document-seal"><span className="document-seal-trident">ТРИЗУБ</span><strong>{institutionText.trim() || "НАЗВА УСТАНОВИ"}</strong><span>{positionText.trim() || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div></div>
+      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><RadagovSeal institution={institutionText.trim()} position={positionText.trim()}/></div>
       {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>}
     </div>
 
@@ -194,13 +226,13 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
         <label style={{ display: "block", marginTop: 10 }}>Текст</label><textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} style={{ width: "100%" }} />
         <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy} style={{ marginTop: 10 }}>Зберегти зміни</button>
       </> : null}
-      <div className="document-print-heading"><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div>
+      <div className="document-print-heading"><DocumentLetterhead/><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div>
       <div className="document-print-content">{selected.content}</div>
       <div className="document-print-signatures">
         <strong>Підпис та внутрішня печатка</strong>
         {selectedSignatures.length === 0 ? <p className="muted">Документ ще не підписаний.</p> : <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
           {selectedSignatures.map((item) => <div key={item.signer_id} style={{ minWidth: 190 }}>
-            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <div className="document-seal"><span className="document-seal-trident">ТРИЗУБ</span><strong>{item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"}</strong><span>{item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div>}
+            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <RadagovSeal institution={item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"} position={item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}/>}
             <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{new Date(item.signed_at).toLocaleString("uk-UA")}</div>
           </div>)}
         </div>}
