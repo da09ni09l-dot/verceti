@@ -6,12 +6,13 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Home, MessageCircle, Users, ClipboardList, CalendarDays, Trophy, Package, Factory,
+  Home, MessageCircle, Users, ClipboardList, CalendarDays, Trophy, Package, Factory, FileText,
   Mic2, Music2, Images, Gift, Activity, Scale, ClipboardCheck, Settings, Newspaper, Bell,
 } from "lucide-react";
 
 const menuIcons = {
   home: Home,
+  documents: FileText,
   chat: MessageCircle,
   members: Users,
   vacation: CalendarDays,
@@ -48,6 +49,7 @@ const menuGroups = [
     title: "ДЕРЖАВНІ СЕРВІСИ",
     items: [
       ["Кадровий склад", "members", "members", "/preview/members"],
+      ["Державний документообіг", "documents", "documents", "/preview/documents"],
       ["Заяви на доступ до порталу", "forms", "forms", "/preview/forms"],
       ["Кадрові відпустки", "vacation", "vacation", "/preview/vacation"],
       ["Державний календар", "events", "events", "/preview/events"],
