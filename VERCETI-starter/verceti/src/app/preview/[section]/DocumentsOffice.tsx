@@ -16,7 +16,7 @@ const statusLabels: Record<DocumentRow["status"], string> = {
   draft: "Чернетка", pending_approval: "На погодженні", approved: "Погоджено", rejected: "Відхилено"
 };
 
-export default function DocumentsOffice({ userId, canEdit, canReview }: { userId: string; canEdit: boolean; canReview: boolean }) {
+export default function DocumentsOffice({ userId, canEdit, canReview, canDelete }: { userId: string; canEdit: boolean; canReview: boolean; canDelete: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [documents, setDocuments] = useState<DocumentRow[]>([]);
@@ -107,6 +107,19 @@ export default function DocumentsOffice({ userId, canEdit, canReview }: { userId
     else { setMessage("Документ передано на електронне погодження."); await load(); }
   }
 
+  async function deleteDocument() {
+    if (!selected || !canDelete) return;
+    const confirmed = window.confirm(`Видалити документ «${selected.title}» № ${selected.document_number}? Цю дію неможливо скасувати.`);
+    if (!confirmed) return;
+    setBusy(true); setError(""); setMessage("");
+    const { error: deleteError } = await supabase.rpc("radagov_delete_document", { p_document_id: selected.id });
+    setBusy(false);
+    if (deleteError) { setError(deleteError.message); return; }
+    setSelectedId(""); setTitle(""); setContent(""); setTemplateId("");
+    setMessage("Документ видалено.");
+    await load();
+  }
+
   async function reviewDocument(decision: "approved" | "rejected") {
     if (!selected) return;
     if (decision === "rejected" && !reviewNote.trim()) { setError("Для відхилення вкажи причину."); return; }
@@ -167,6 +180,7 @@ export default function DocumentsOffice({ userId, canEdit, canReview }: { userId
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div><div className="eyebrow">ОФІЦІЙНИЙ ДОКУМЕНТ № {selected.document_number}</div><h2 style={{ marginTop: 8 }}>{selected.title}</h2><p className="muted">{statusLabels[selected.status]}</p></div>
         <button className="btn secondary" type="button" onClick={() => window.print()}>Друк / PDF</button>
+        {canDelete && <button className="btn secondary" type="button" onClick={() => void deleteDocument()} disabled={busy} style={{ background: "#8f303f", borderColor: "#b94b5c" }}>Видалити документ</button>}
       </div>
       {canEdit && selected.created_by === userId && selected.status === "draft" ? <>
         <label>Назва</label><input value={title} onChange={(event) => setTitle(event.target.value)} />
