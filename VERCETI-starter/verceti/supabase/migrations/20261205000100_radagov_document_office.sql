@@ -121,7 +121,7 @@ create policy "RADAGOV documents readable by owner or authorized roles" on publi
   created_by = (select auth.uid())
   or coalesce(public.radagov_has_section_access('documents','view'),false)
   or public.current_verceti_role() = 'founder'::public.verceti_role
-  or exists (select 1 from public.radagov_custom_roles cr join public.radagov_user_roles ur on ur.role_id=cr.id where ur.user_id=(select auth.uid()) and cr.normalized_name in ('президент','president'))
+  or public.radagov_can_review_documents()
 );
 drop policy if exists "RADAGOV users create own documents" on public.radagov_documents;
 create policy "RADAGOV users create own documents" on public.radagov_documents for insert to authenticated with check (
@@ -131,7 +131,7 @@ create policy "RADAGOV users create own documents" on public.radagov_documents f
 drop policy if exists "RADAGOV owners edit own drafts" on public.radagov_documents;
 create policy "RADAGOV owners edit own drafts" on public.radagov_documents for update to authenticated using (
   created_by=(select auth.uid()) and status='draft'
-  and (public.current_verceti_role()='founder'::public.verceti_role or coalesce(public.radagov_has_section_access('documents','edit'),false))
+  and public.radagov_can_use_documents()
 ) with check (created_by=(select auth.uid()) and status='draft');
 
 drop policy if exists "RADAGOV own signature profile" on public.radagov_document_signature_profiles;
