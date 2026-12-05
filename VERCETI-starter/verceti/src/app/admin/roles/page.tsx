@@ -29,7 +29,6 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   if (!user) redirect("/login");
   const { data: canManage } = await supabase.rpc("radagov_can_manage_roles");
   if (!canManage) redirect("/");
-  const { data: currentRole } = await supabase.rpc("current_verceti_role");
   const params = await searchParams;
   const { data: rawRoles } = await supabase.rpc("radagov_list_custom_roles");
   const roles = (Array.isArray(rawRoles) ? rawRoles : []) as Role[];
@@ -44,16 +43,16 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   return <main className="login-wrap workspace-wrap"><section className="login-card workspace-card" style={{ width: "100%", maxWidth: 1180 }}>
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div className="brand" style={{ padding: 0 }}>RADAGOV<small>РОЛІ ТА ДОЗВОЛИ</small></div>
-      <Link className="btn secondary" href={currentRole === "founder" ? "/admin" : "/"}>{currentRole === "founder" ? "← До панелі адміністратора" : "← На сайт"}</Link>
+      <Link className="btn secondary" href="/">← На сайт</Link>
     </div>
     <h1 style={{ marginTop: 24 }}>Керування ролями</h1>
     <p className="muted">Налаштовуй матрицю доступу до розділів і призначай ролі. Підключення цієї матриці до всіх наявних сторінок і дій потребує окремого етапу перевірки доступу.</p>
     {params.error && <p style={{ color: "#ff8f9f" }}>{params.error === "role_in_use" ? "Цю роль не можна видалити, поки вона призначена учасникам. Спочатку зніми всі призначення." : `Не вдалося виконати дію (${params.error}). Перевір дані та спробуй ще раз.`}</p>}
     {(params.saved || params.deleted || params.assigned || params.unassigned || params.main_admin_updated) && <p style={{ color: "#8ee6a5" }}>Зміни успішно збережено.</p>}
 
-    {currentRole === "founder" && <section className="panel" style={{ marginTop: 20 }}>
+    <section className="panel" style={{ marginTop: 20 }}>
       <h2>Головний адміністратор</h2>
-      <p className="muted">Призначити або замінити головного адміністратора може лише розробник. Цей статус не можна отримати через звичайне призначення ролі.</p>
+      <p className="muted">Керування головним адміністратором захищене окремою перевіркою повноважень головного адміністратора RADAGOV. Звичайні ролі не можуть самостійно отримати цей статус.</p>
       <form action={setMainAdministrator} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <select name="user_id" required defaultValue={adminSettings?.main_admin_id ?? ""} style={{ flex: "1 1 240px" }}>
           <option value="" disabled>Обери обліковий запис</option>
@@ -62,7 +61,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
         <button className="btn" type="submit">Зберегти призначення</button>
       </form>
       <p className="muted" style={{ fontSize: 12 }}>Поточний головний адміністратор: {adminSettings?.main_admin_id ? memberNames.get(adminSettings.main_admin_id) ?? "Обліковий запис не знайдено" : "Не призначений"}</p>
-    </section>}
+    </section>
 
     <section className="panel" style={{ marginTop: 20 }}>
       <h2>Створити роль</h2>
