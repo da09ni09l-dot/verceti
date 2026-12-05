@@ -179,3 +179,10 @@ Production migration `radagov_media_storage_custom_roles` was applied on 2026-12
 - `chat.edit` to upload only to the signed-in user's own chat-media folder.
 
 All other buckets retain the community-member guard, and the existing bucket/path policies continue to apply. The migration file version matches the production registry (`20261205152649`).
+
+
+## Retired legacy-admin policy cleanup — 2026-12-05
+
+Production migration `radagov_retire_legacy_admin_policies` was applied on 2026-12-05. The production profile audit found zero accounts with `profiles.role = admin`, but several older permissive RLS policies still contained that retired role value. Those branches were removed from chat groups, rewards, music, voice rooms, media storage, support reads, password-request review, and site-settings writes. Current founder/leader/moderator and explicit custom-section policies remain. The maintenance action itself remains founder-only and uses its guarded server-side path.
+
+The application UI/API no longer treats the retired `admin` value as a management role for chat groups, music, media, voice rooms, or moderation. A read-only verification query after the migration returned no remaining `admin` branches in public/storage RLS policies. The migration file version matches production (`20261205152842`).
