@@ -200,9 +200,9 @@ export default async function PreviewSection({
     { p_section_key: section, p_required_level: "manage" }
   );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
-  const { data: canReviewDocuments } = await supabase.rpc("radagov_can_review_documents");
-  const { data: canUseDocuments } = await supabase.rpc("radagov_can_use_documents");
-  const canEditDocuments = canUseDocuments === true;
+  const canUseDocuments = section === "documents" && hasCustomSectionView;
+  const canEditDocuments = section === "documents" && hasCustomSectionEdit;
+  const canReviewDocuments = section === "documents" && hasCustomSectionManage;
   const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
     "radagov_has_section_access",
     { p_section_key: section, p_required_level: "edit" }
@@ -882,7 +882,7 @@ export default async function PreviewSection({
           <>
             <h1>Державний документообіг</h1>
             <p className="muted">Офіційні документи, рішення та архів установи. Створюй документи з шаблонів, підписуй їх і передавай на погодження.</p>
-            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={!!canReviewDocuments} canDelete={isFounder} />
+            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={canReviewDocuments} canDelete={canReviewDocuments} />
           </>
         ) : section === "workshop" ? (
           <>
