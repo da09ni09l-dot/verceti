@@ -267,12 +267,12 @@ export default async function Home() {
               <span className="ukraine-gta-service-copy">Події, зустрічі та робочі заходи</span>
               <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
             </Link>
-            <div className="ukraine-gta-service-card is-planned" aria-label="Центр документів — у плані розробки">
+            <Link href="/preview/documents" className="ukraine-gta-service-card" aria-label="Відкрити державний документообіг">
               <span className="ukraine-gta-service-icon">▧</span>
               <span className="ukraine-gta-service-title">Державний документообіг</span>
-              <span className="ukraine-gta-service-copy">Офіційні документи, рішення та архів установ</span>
-              <span className="ukraine-gta-service-action">У ПЛАНІ РОЗРОБКИ</span>
-            </div>
+              <span className="ukraine-gta-service-copy">Створення документів, підписання, погодження та архів установ</span>
+              <span className="ukraine-gta-service-action">ВІДКРИТИ →</span>
+            </Link>
           </div>
         </section>
 
