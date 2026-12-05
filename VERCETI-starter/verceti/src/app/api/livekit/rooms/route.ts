@@ -91,7 +91,7 @@ export async function GET() {
     }
 
     const { data: viewerRole } = await supabase.rpc("current_verceti_role");
-    const viewerIsStaff = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
+    const viewerIsStaff = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
     const viewerCanEdit = await hasVoiceSectionAccess(supabase, "edit");
     const viewerCanManage = await hasVoiceSectionAccess(supabase, "manage");
     const roomsWithCounts = await Promise.all(
@@ -126,7 +126,7 @@ export async function GET() {
         return {
           ...room,
           participant_count: participantCount,
-          can_manage: viewerRole === "founder" || viewerCanEdit || (viewerIsStaff && room.created_by === user.id) || (viewerRole === "admin" && room.is_hidden === false),
+          can_manage: viewerRole === "founder" || viewerCanEdit || (viewerIsStaff && room.created_by === user.id),
           can_manage_visibility: viewerRole === "founder" || viewerCanManage || (viewerIsStaff && room.created_by === user.id),
         };
       })
