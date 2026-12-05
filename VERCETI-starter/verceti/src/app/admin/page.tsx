@@ -52,12 +52,18 @@ export default async function AdminPage({
     { data: newsView },
     { data: newsEdit },
     { data: newsManage },
+    { data: membersView },
+    { data: membersEdit },
+    { data: membersManage },
     { data: roleManager, error: roleManagerError },
   ] = await Promise.all([
     supabase.rpc("radagov_has_section_access", { p_section_key: "accounts", p_required_level: "manage" }),
     supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "view" }),
     supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "edit" }),
     supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "manage" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "view" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "edit" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "manage" }),
     supabase.rpc("radagov_can_manage_roles"),
   ]);
 
@@ -65,8 +71,11 @@ export default async function AdminPage({
   const canNewsView = isFounder || newsView === true;
   const canNewsEdit = isFounder || newsEdit === true;
   const canNewsManage = isFounder || newsManage === true;
+  const canMembersView = isFounder || membersView === true;
+  const canMembersEdit = isFounder || membersEdit === true;
+  const canMembersManage = isFounder || membersManage === true;
 
-  if (!isFounder && !canAccountsManage && !canNewsView) {
+  if (!isFounder && !canAccountsManage && !canNewsView && !canMembersView) {
     if (!roleManagerError && roleManager) redirect("/admin/roles");
     redirect("/");
   }
@@ -84,17 +93,22 @@ export default async function AdminPage({
   if (isFounder) allowedTabs.push("overview");
   if (canAccountsManage) allowedTabs.push("accounts");
   if (canNewsView) allowedTabs.push("news");
-  if (isFounder) allowedTabs.push("members");
+  if (canMembersView) allowedTabs.push("members");
   const activeTab = params.tab && allowedTabs.includes(params.tab)
     ? params.tab
     : (allowedTabs[0] ?? "overview");
 
-  const { data: members, error: membersError } = isFounder
-    ? await supabase
-        .from("profiles")
-        .select("id, nickname, role, is_banned, created_at")
-        .order("created_at", { ascending: false })
+  const { data: rawMembers, error: membersError } = canMembersView
+    ? await supabase.rpc("radagov_list_section_members")
     : { data: null, error: null };
+  const members = (Array.isArray(rawMembers) ? rawMembers : []) as {
+    id: string;
+    nickname: string;
+    role: string;
+    is_banned: boolean;
+    created_at: string;
+    is_main_admin: boolean;
+  }[];
 
   const { data: newsList, error: newsError } = canNewsView
     ? await supabase
@@ -696,12 +710,13 @@ export default async function AdminPage({
                     {new Date(member.created_at).toLocaleDateString("uk-UA")}
                   </p>
 
-                  {["founder", "admin"].includes(String(member.role)) ? (
+                  {["founder", "admin"].includes(String(member.role)) || member.is_main_admin ? (
                     <p className="muted" style={{ fontSize: 12 }}>
                       Захищений акаунт засновника.
                     </p>
                   ) : (
                     <>
+                      {isFounder && (
                       <form action={changeMemberRole} style={{ marginTop: 12 }}>
                         <input type="hidden" name="member_id" value={member.id} />
                         <label htmlFor={`member-role-${member.id}`}>Змінити роль</label>
@@ -714,12 +729,18 @@ export default async function AdminPage({
                         </select>
                         <button className="btn secondary" type="submit" style={{ width: "100%", marginTop: 8 }}>Зберегти роль</button>
                       </form>
+                      )}
+
+                      {canMembersEdit && (
                       <form action={resetMemberPassword} style={{ marginTop: 14 }}>
                         <input type="hidden" name="member_id" value={member.id} />
                         <label htmlFor={`member-password-${member.id}`}>Встановити новий пароль</label>
                         <input id={`member-password-${member.id}`} name="new_password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder="Мінімум 8 символів" style={{ marginTop: 6 }} />
                         <button className="btn secondary" type="submit" style={{ width: "100%", marginTop: 8 }}>Оновити пароль</button>
                       </form>
+                      )}
+
+                      {canMembersManage && (
                       {member.is_banned ? (
                         <form action={unbanMember}>
                           <input
@@ -756,6 +777,9 @@ export default async function AdminPage({
                         </form>
                       )}
 
+
+                      )}
+                      {canMembersManage && (
                       <div
                         style={{
                           marginTop: 16,
@@ -826,6 +850,8 @@ export default async function AdminPage({
                           </button>
                         </form>
                       </div>
+
+                      )}
                     </>
                   )}
                 </div>
