@@ -61,7 +61,7 @@ async function checkStaff() {
     { p_section_key: "tests", p_required_level: "manage" }
   );
   const legacyManager = !error && !roleError && data === true &&
-    ["founder", "admin", "leader", "moderator"].includes(String(role ?? ""));
+    ["founder", "leader", "moderator"].includes(String(role ?? ""));
   if (!legacyManager && (customManageError || customManage !== true)) {
     throw new Error("Недостатньо прав доступу.");
   }
