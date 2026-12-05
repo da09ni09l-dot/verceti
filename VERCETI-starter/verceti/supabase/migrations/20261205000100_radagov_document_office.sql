@@ -167,3 +167,19 @@ revoke all on function public.radagov_review_document(uuid,text,text) from publi
 grant execute on function public.radagov_sign_document(uuid) to authenticated;
 grant execute on function public.radagov_submit_document(uuid) to authenticated;
 grant execute on function public.radagov_review_document(uuid,text,text) to authenticated;
+
+
+create or replace function public.radagov_can_review_documents()
+returns boolean language sql stable security definer set search_path=public
+as $$
+  select
+    public.current_verceti_role() = 'founder'::public.verceti_role
+    or exists (
+      select 1 from public.radagov_user_roles ur
+      join public.radagov_custom_roles cr on cr.id=ur.role_id
+      where ur.user_id=(select auth.uid())
+        and cr.normalized_name in ('президент','president')
+    );
+$$;
+revoke all on function public.radagov_can_review_documents() from public,anon;
+grant execute on function public.radagov_can_review_documents() to authenticated;
