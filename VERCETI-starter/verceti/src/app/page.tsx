@@ -151,6 +151,16 @@ export default async function Home() {
             }}
           >
             <Link
+              href="/preview/documents"
+              className="btn"
+              style={{
+                minHeight: 42,
+                whiteSpace: "nowrap"
+              }}
+            >
+              ▧ Державний документообіг
+            </Link>
+            <Link
               href="/preview/news"
               className="btn secondary"
               style={{
