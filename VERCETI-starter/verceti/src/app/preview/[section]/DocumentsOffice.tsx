@@ -146,8 +146,8 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
       <label style={{ display: "block", marginTop: 12 }}>Установа / підрозділ</label>
       <input value={institutionText} onChange={(event) => setInstitutionText(event.target.value)} maxLength={120} placeholder="Наприклад: Міністерство внутрішніх справ" disabled={!canEdit} />
       <p className="muted" style={{ fontSize: 11 }}>Внутрішній реквізит порталу для рольової гри — не державна печатка та не КЕП.</p>
-      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><div className="document-seal"><span className="document-seal-trident">♆</span><strong>{institutionText.trim() || "НАЗВА УСТАНОВИ"}</strong><span>{positionText.trim() || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div></div>
-      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>
+      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><div className="document-seal"><span className="document-seal-trident">ТРИЗУБ</span><strong>{institutionText.trim() || "НАЗВА УСТАНОВИ"}</strong><span>{positionText.trim() || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div></div>
+      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>}
     </div>
 
     {canEdit && <div className="panel" style={{ marginTop: 16 }}>
