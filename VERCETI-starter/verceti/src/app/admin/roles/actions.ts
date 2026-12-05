@@ -83,8 +83,6 @@ export async function unassignCustomRole(formData: FormData) {
 
 export async function setMainAdministrator(formData: FormData) {
   const { supabase } = await requireRoleManager();
-  const { data: role } = await supabase.rpc("current_verceti_role");
-  if (role !== "founder") redirect("/");
   const userId = String(formData.get("user_id") ?? "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(userId)) redirect("/admin/roles?error=validation");
   const { error } = await supabase.rpc("radagov_set_main_admin", { p_user_id: userId });
