@@ -63,9 +63,9 @@ export default async function SectionNavigation() {
           📋 Моя анкета
         </Link>
       )}
-      {user && !isStaff && canSeeMainMenu && (
+      {user && isRoleManager && (
         <Link className="btn secondary" href="/admin/roles">
-          ⚙️ Керування ролями
+          ⚙️ Керування ролями RADAGOV
         </Link>
       )}
       {isStaff && (
