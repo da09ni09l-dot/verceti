@@ -37,8 +37,22 @@ export async function middleware(request: NextRequest) {
     if (setting?.maintenance_enabled) {
       let canBypassMaintenance = false;
       if (user) {
-        const { data: role } = await supabase.rpc("current_verceti_role");
-        canBypassMaintenance = role === "founder" || role === "admin";
+        const pathname = request.nextUrl.pathname;
+        if (pathname === "/preview/documents") {
+          const { data: canViewDocuments } = await supabase.rpc("radagov_has_section_access", {
+            p_section_key: "documents",
+            p_required_level: "view",
+          });
+          canBypassMaintenance = canViewDocuments === true;
+        }
+        if (!canBypassMaintenance && pathname.startsWith("/admin/roles")) {
+          const { data: canManageRadagovRoles } = await supabase.rpc("radagov_can_manage_roles");
+          canBypassMaintenance = canManageRadagovRoles === true;
+        }
+        if (!canBypassMaintenance) {
+          const { data: role } = await supabase.rpc("current_verceti_role");
+          canBypassMaintenance = role === "founder" || role === "admin";
+        }
       }
       if (!canBypassMaintenance) {
         const maintenanceResponse = NextResponse.redirect(new URL("/maintenance", request.url));
