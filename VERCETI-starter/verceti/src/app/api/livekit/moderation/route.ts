@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
         p_section_key: "streams", p_required_level: "view"
       })
     ]);
-    const legacyModerator = !roleError && ["founder", "admin", "leader", "moderator"].includes(String(role ?? ""));
+    const legacyModerator = !roleError && ["founder", "leader", "moderator"].includes(String(role ?? ""));
     if (!legacyModerator && (customVoiceEditError || customVoiceEdit !== true) && (customStreamsEditError || customStreamsEdit !== true)) {
       return NextResponse.json({ error: "Недостатньо прав для модерації голосових кімнат." }, { status: 403 });
     }
