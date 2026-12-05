@@ -14,11 +14,15 @@ export default async function SectionNavigation() {
   let pendingApplications = 0;
   let isStaff = false;
   let canViewApplicationDatabase = false;
+  let isRoleManager = false;
 
   if (user) {
-    const { data: staffStatus } = await supabase.rpc(
-      "is_verceti_staff"
-    );
+    const [{ data: staffStatus }, { data: canManageRoles, error: roleManagerError }] = await Promise.all([
+      supabase.rpc("is_verceti_staff"),
+      supabase.rpc("radagov_can_manage_roles")
+    ]);
+    isRoleManager = !roleManagerError && canManageRoles === true;
+    if (isRoleManager) canSeeMainMenu = true;
 
     if (staffStatus === true) {
       canSeeMainMenu = true;
@@ -58,6 +62,11 @@ export default async function SectionNavigation() {
       ) : (
         <Link className="btn" href="/preview/forms">
           📋 Моя анкета
+        </Link>
+      )}
+      {user && isRoleManager && (
+        <Link className="btn secondary" href="/admin/roles">
+          ⚙️ Керування ролями RADAGOV
         </Link>
       )}
       {isStaff && (
