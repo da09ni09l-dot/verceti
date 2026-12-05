@@ -77,7 +77,7 @@ export default function MediaRoom() {
     ]);
 
     setCanManage(
-      ["founder", "admin", "leader", "moderator"].includes(data?.role ?? "") ||
+      ["founder", "leader", "moderator"].includes(data?.role ?? "") ||
       (!customManageError && customManage === true)
     );
   }
