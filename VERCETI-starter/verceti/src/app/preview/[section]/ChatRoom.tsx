@@ -117,7 +117,6 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
   const [newGroupIsPrivate, setNewGroupIsPrivate] = useState(false);
   const [newGroupMemberIds, setNewGroupMemberIds] = useState<string[]>([]);
   const [isFounderRole, setIsFounderRole] = useState(false);
-  const [isAdminRole, setIsAdminRole] = useState(false);
   const [groupMemberIds, setGroupMemberIds] = useState<string[]>([]);
   const [memberToAdd, setMemberToAdd] = useState("");
   const [editGroupName, setEditGroupName] = useState("");
@@ -252,7 +251,7 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
     setIsFounderRole(role === "founder");
     setIsAdminRole(role === "admin");
     setCanManageCustomGroups(canManageCustom);
-    setCanCreateGroups(["founder", "admin", "leader", "moderator"].includes(String(role ?? "")) || canManageCustom);
+    setCanCreateGroups(["founder", "leader", "moderator"].includes(String(role ?? "")) || canManageCustom);
   }, [supabase]);
 
   async function createGroup(event: React.FormEvent<HTMLFormElement>) {
@@ -320,7 +319,7 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
     isFounderRole
     || canManageCustomGroups
     || (canCreateGroups && selectedGroup.created_by === userId)
-    || (isAdminRole && !selectedGroup.is_private)
+
   );
 
   async function saveGroupDetails() {
