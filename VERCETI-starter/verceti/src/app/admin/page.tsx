@@ -231,6 +231,11 @@ export default async function AdminPage({
               {label}
             </Link>
           ))}
+          {!roleManagerError && roleManager === true && (
+            <Link href="/admin/roles" className="admin-tab">
+              Керування ролями та дозволами
+            </Link>
+          )}
         </nav>
 
         {activeTab === "overview" && (
