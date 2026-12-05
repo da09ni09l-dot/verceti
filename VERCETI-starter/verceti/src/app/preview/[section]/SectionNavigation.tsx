@@ -14,11 +14,18 @@ export default async function SectionNavigation() {
   let pendingApplications = 0;
   let isStaff = false;
   let canViewApplicationDatabase = false;
+  let isRoleManager = false;
+  let canViewDocuments = false;
 
   if (user) {
-    const { data: staffStatus } = await supabase.rpc(
-      "is_verceti_staff"
-    );
+    const [{ data: staffStatus }, { data: canManageRoles, error: roleManagerError }, { data: documentsAccess }] = await Promise.all([
+      supabase.rpc("is_verceti_staff"),
+      supabase.rpc("radagov_can_manage_roles"),
+      supabase.rpc("radagov_has_section_access", { p_section_key: "documents", p_required_level: "view" })
+    ]);
+    isRoleManager = !roleManagerError && canManageRoles === true;
+    canViewDocuments = documentsAccess === true;
+    if (isRoleManager) canSeeMainMenu = true;
 
     if (staffStatus === true) {
       canSeeMainMenu = true;
@@ -58,6 +65,16 @@ export default async function SectionNavigation() {
       ) : (
         <Link className="btn" href="/preview/forms">
           📋 Моя анкета
+        </Link>
+      )}
+      {user && canViewDocuments && (
+        <Link className="btn secondary" href="/preview/documents">
+          📄 Документообіг RADAGOV
+        </Link>
+      )}
+      {user && isRoleManager && (
+        <Link className="btn secondary" href="/admin/roles">
+          ⚙️ Керування ролями RADAGOV
         </Link>
       )}
       {isStaff && (
