@@ -34,7 +34,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   const roles = (Array.isArray(rawRoles) ? rawRoles : []) as Role[];
   const { data: rawMembers } = await supabase.rpc("radagov_list_role_members");
   const { data: rawAssignments } = await supabase.rpc("radagov_list_role_assignments");
-  const members = (Array.isArray(rawMembers) ? rawMembers : []) as { id: string; nickname: string; role: string; is_banned: boolean }[];
+  const members = (Array.isArray(rawMembers) ? rawMembers : []) as { id: string; nickname: string; is_banned: boolean }[];
   const assignments = (Array.isArray(rawAssignments) ? rawAssignments : []) as { user_id: string; role_id: string }[];
   const { data: adminSettings } = await supabase.from("radagov_role_admin_settings").select("main_admin_id").eq("id", true).maybeSingle();
   const memberNames = new Map((members ?? []).map((m) => [m.id, m.nickname]));
@@ -56,7 +56,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
       <form action={setMainAdministrator} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <select name="user_id" required defaultValue={adminSettings?.main_admin_id ?? ""} style={{ flex: "1 1 240px" }}>
           <option value="" disabled>Обери обліковий запис</option>
-          {members.filter((m) => m.role !== "founder" && !m.is_banned).map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}
+          {members.filter((m) => !m.is_banned).map((m) => <option key={m.id} value={m.id}>{m.nickname}</option>)}
         </select>
         <button className="btn" type="submit">Зберегти призначення</button>
       </form>
@@ -102,7 +102,7 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
     <section className="panel" style={{ marginTop: 24 }}>
       <h2>Призначення ролей учасникам</h2>
       <form action={assignCustomRole} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <select name="user_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Учасник</option>{members.map((m) => <option key={m.id} value={m.id}>{m.nickname} · {m.role}</option>)}</select>
+        <select name="user_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Учасник</option>{members.filter((m) => !m.is_banned).map((m) => <option key={m.id} value={m.id}>{m.nickname}</option>)}</select>
         <select name="role_id" required defaultValue="" style={{ flex: "1 1 220px" }}><option value="" disabled>Користувацька роль</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
         <button className="btn" type="submit">Призначити</button>
       </form>
