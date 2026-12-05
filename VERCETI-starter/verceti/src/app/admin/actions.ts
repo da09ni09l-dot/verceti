@@ -51,6 +51,28 @@ async function requireAdmin() {
   return { supabase, user };
 }
 
+async function requireSectionAccess(
+  section: string,
+  level: "view" | "edit" | "manage"
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) redirect("/login");
+
+  const { data: allowed, error } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: level }
+  );
+
+  if (error || allowed !== true) redirect("/");
+
+  return { supabase, user };
+}
+
 // Надсилання особистого сповіщення
 async function notifyMember(
   userId: string,
@@ -92,7 +114,10 @@ export async function createMember(formData: FormData) {
     redirect("/admin?tab=accounts&error=role");
   }
 
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireSectionAccess("accounts", "manage");
+  // Custom account managers may create standard member accounts only.
+  // System-role assignment remains restricted to the existing founder workflow.
+  if (role !== "junior") await requireAdmin();
   const admin = createAdminClient();
 
   const email = `${nickname.toLowerCase()}@login.verceti.invalid`;
