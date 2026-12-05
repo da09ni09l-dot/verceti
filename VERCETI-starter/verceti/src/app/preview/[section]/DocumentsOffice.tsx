@@ -193,12 +193,14 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
         <label>Назва</label><input value={title} onChange={(event) => setTitle(event.target.value)} />
         <label style={{ display: "block", marginTop: 10 }}>Текст</label><textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} style={{ width: "100%" }} />
         <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy} style={{ marginTop: 10 }}>Зберегти зміни</button>
-      </> : <div className="document-print-heading"><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div><div className="document-print-content">{selected.content}</div>}
+      </> : null}
+      <div className="document-print-heading"><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div>
+      <div className="document-print-content">{selected.content}</div>
       <div className="document-print-signatures">
         <strong>Підпис та внутрішня печатка</strong>
         {selectedSignatures.length === 0 ? <p className="muted">Документ ще не підписаний.</p> : <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
           {selectedSignatures.map((item) => <div key={item.signer_id} style={{ minWidth: 190 }}>
-            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <div className="document-seal"><span className="document-seal-trident">♆</span><strong>{item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"}</strong><span>{item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div>}
+            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <div className="document-seal"><span className="document-seal-trident">ТРИЗУБ</span><strong>{item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"}</strong><span>{item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div>}
             <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{new Date(item.signed_at).toLocaleString("uk-UA")}</div>
           </div>)}
         </div>}
