@@ -116,12 +116,12 @@ create policy "RADAGOV documents readable by owner or authorized roles" on publi
 drop policy if exists "RADAGOV users create own documents" on public.radagov_documents;
 create policy "RADAGOV users create own documents" on public.radagov_documents for insert to authenticated with check (
   created_by=(select auth.uid()) and status='draft'
-  and coalesce(public.radagov_has_section_access('documents','edit'),false)
+  and (public.current_verceti_role()='founder'::public.verceti_role or coalesce(public.radagov_has_section_access('documents','edit'),false))
 );
 drop policy if exists "RADAGOV owners edit own drafts" on public.radagov_documents;
 create policy "RADAGOV owners edit own drafts" on public.radagov_documents for update to authenticated using (
   created_by=(select auth.uid()) and status='draft'
-  and coalesce(public.radagov_has_section_access('documents','edit'),false)
+  and (public.current_verceti_role()='founder'::public.verceti_role or coalesce(public.radagov_has_section_access('documents','edit'),false))
 ) with check (created_by=(select auth.uid()) and status='draft');
 
 drop policy if exists "RADAGOV own signature profile" on public.radagov_document_signature_profiles;
@@ -144,7 +144,7 @@ as $$
 declare v_user uuid := auth.uid(); v_signature text; v_stamp text; v_id uuid;
 begin
   if v_user is null then raise exception 'not_authenticated'; end if;
-  if not coalesce(public.radagov_has_section_access('documents','edit'),false) then raise exception 'document_sign_forbidden'; end if;
+  if public.current_verceti_role() <> 'founder'::public.verceti_role and not coalesce(public.radagov_has_section_access('documents','edit'),false) then raise exception 'document_sign_forbidden'; end if;
   select signature_text,stamp_text into v_signature,v_stamp from public.radagov_document_signature_profiles where user_id=v_user;
   if v_signature is null then raise exception 'signature_profile_required'; end if;
   if not exists(select 1 from public.radagov_documents where id=p_document_id and status in ('draft','pending_approval') and (created_by=v_user or coalesce(public.radagov_has_section_access('documents','edit'),false))) then raise exception 'document_not_signable'; end if;
@@ -161,7 +161,7 @@ begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   update public.radagov_documents set status='pending_approval',submitted_at=now(),updated_at=now()
   where id=p_document_id and created_by=auth.uid() and status='draft'
-    and coalesce(public.radagov_has_section_access('documents','edit'),false)
+    and (public.current_verceti_role()='founder'::public.verceti_role or coalesce(public.radagov_has_section_access('documents','edit'),false))
     and exists(select 1 from public.radagov_document_signatures s where s.document_id=p_document_id and s.signer_id=auth.uid());
   if not found then raise exception 'document_submit_forbidden_or_signature_missing'; end if;
 end; $$;
