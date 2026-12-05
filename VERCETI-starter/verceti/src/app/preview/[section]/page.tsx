@@ -23,6 +23,7 @@ import WorkshopBooking from "./WorkshopBooking";
 import { createRewardPrize, deleteRewardPrize } from "./rewards-actions";
 import { requestPasswordChange, completeApprovedPasswordChange } from "./password-actions";
 import UserStyleSettings from "./UserStyleSettings";
+import DocumentsOffice from "./DocumentsOffice";
 
 const descriptions: Record<string, { title: string; text: string; items: string[] }> = {
   members: {
@@ -187,7 +188,12 @@ export default async function PreviewSection({
     await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
 
-  if (!hasCommunityAccess && !isStaff
+  const { data: canViewRadagovDocuments } = await supabase.rpc("radagov_has_section_access", { p_section_key: "documents", p_required_level: "view" });
+  const { data: canEditRadagovDocuments } = await supabase.rpc("radagov_has_section_access", { p_section_key: "documents", p_required_level: "edit" });
+  const { data: canManageRadagovDocuments } = await supabase.rpc("radagov_has_section_access", { p_section_key: "documents", p_required_level: "manage" });
+  if (section === "documents" && canViewRadagovDocuments !== true) redirect("/");
+
+  if (section !== "documents" && !hasCommunityAccess && !isStaff
     && !(section === "voice" && canManageVoiceRooms)
     && !(section === "news" && canManageNews)
     && !(section === "tests" && canManageTests)
@@ -846,7 +852,13 @@ export default async function PreviewSection({
 
         <div className="eyebrow">UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</div>
 
-        {section === "workshop" ? (
+        {section === "documents" ? (
+          <>
+            <h1>Документообіг RADAGOV</h1>
+            <p className="muted">Внутрішні рольові документи, підписи та погодження. Реквізити є елементами рольової гри, не державним посвідченням і не КЕП.</p>
+            <DocumentsOffice userId={user.id} canEdit={canEditRadagovDocuments === true} canReview={canManageRadagovDocuments === true} canDelete={canManageRadagovDocuments === true} />
+          </>
+        ) : section === "workshop" ? (
           <>
             <h1>Бронювання виробничого ресурсу</h1>
             <p className="muted">Обери вільний проміжок на 30 хвилин та познач продукцію.</p>
