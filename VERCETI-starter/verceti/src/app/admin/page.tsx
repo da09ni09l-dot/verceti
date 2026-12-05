@@ -417,6 +417,7 @@ export default async function AdminPage({
         <section className="panel admin-section" style={{ marginTop: 16 }}>
           <h2>Новини та оголошення</h2>
 
+        {canNewsManage && (
         <div className="panel" style={{ marginTop: 24 }}>
           <h2>Створити новину</h2>
 
@@ -517,6 +518,8 @@ export default async function AdminPage({
           </form>
         </div>
 
+        )}
+
         {/* Список новин */}
 
         <div style={{ marginTop: 32 }}>
@@ -586,7 +589,8 @@ export default async function AdminPage({
                     Створено: {formatDate(news.created_at)}
                   </p>
 
-                  <form action={toggleNewsPin} style={{ marginTop: 12 }}>
+                  {canNewsEdit && (
+                    <form action={toggleNewsPin} style={{ marginTop: 12 }}>
                     <input
                       type="hidden"
                       name="news_id"
@@ -602,8 +606,10 @@ export default async function AdminPage({
                         : "Закріпити на головній"}
                     </button>
                   </form>
+                  )}
 
-                  <form action={deleteNews} style={{ marginTop: 8 }}>
+                  {canNewsManage && (
+                    <form action={deleteNews} style={{ marginTop: 8 }}>
                     <input
                       type="hidden"
                       name="news_id"
@@ -621,6 +627,7 @@ export default async function AdminPage({
                       Видалити новину
                     </button>
                   </form>
+                  )}
                 </div>
               ))}
             </div>
