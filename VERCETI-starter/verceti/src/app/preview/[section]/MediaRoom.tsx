@@ -69,14 +69,16 @@ export default function MediaRoom() {
 
     if (!user) return;
 
-    const { data } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
+    const [{ data }, { data: customManage, error: customManageError }] = await Promise.all([
+      supabase.from("profiles").select("role").eq("id", user.id).single(),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "media", p_required_level: "manage"
+      })
+    ]);
 
     setCanManage(
-      ["admin", "leader", "moderator"].includes(data?.role ?? "")
+      ["founder", "leader", "moderator"].includes(data?.role ?? "") ||
+      (!customManageError && customManage === true)
     );
   }
 

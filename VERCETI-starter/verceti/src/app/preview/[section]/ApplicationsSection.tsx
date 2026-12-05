@@ -48,17 +48,29 @@ export default async function ApplicationsSection({
     return <p>Увійди до порталу, щоб переглянути заяви на доступ.</p>;
   }
 
-  const { data: staffResult } = await supabase.rpc("is_verceti_staff");
-  const isStaff = staffResult === true;
-
-  const { data: currentRole } = await supabase.rpc(
-    "current_verceti_role"
-  );
+  const [
+    { data: staffResult },
+    { data: currentRole },
+    { data: formsEdit },
+    { data: formsManage },
+  ] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "edit",
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "manage",
+    }),
+  ]);
 
   const isFounder = currentRole === "founder";
   const isAdmin = isFounder;
   const isLeader = currentRole === "leader";
-  const canViewDatabase = isFounder || isLeader;
+  const canManageForm = isFounder || formsManage === true;
+  const canAssignSystemRole = isFounder || isLeader;
+  const isStaff = staffResult === true || formsEdit === true;
+  const canViewDatabase = isFounder || isLeader || formsManage === true;
   const effectivePendingOnly = showPendingOnly || (isStaff && !canViewDatabase);
 
   if (showDatabaseOnly && !canViewDatabase) {
@@ -233,7 +245,7 @@ export default async function ApplicationsSection({
         </div>
       )}
 
-      {isFounder && !effectivePendingOnly && !showDatabaseOnly && (
+      {canManageForm && !effectivePendingOnly && !showDatabaseOnly && (
         <div className="panel" style={{ marginTop: 24 }}>
           <h2>Конструктор анкети</h2>
 
@@ -602,7 +614,7 @@ export default async function ApplicationsSection({
                     </div>
                   ))}
 
-                  {isFounder && (
+                  {canManageForm && (
                     <details style={{ marginTop: 18 }}>
                       <summary style={{ cursor: "pointer" }}>
                         Редагувати відповіді
@@ -668,11 +680,15 @@ export default async function ApplicationsSection({
                         <label>Роль після схвалення</label>
                         <select name="assigned_role" defaultValue="">
                           <option value="">Не змінювати роль</option>
-                          <option value="junior">Молодший учасник</option>
-                          <option value="local">Учасник</option>
-                          <option value="senior">Старший учасник</option>
-                          <option value="moderator">Модератор</option>
-                          {isFounder && <option value="leader">Лідер</option>}
+                          {canAssignSystemRole && (
+                            <>
+                              <option value="junior">Молодший учасник</option>
+                              <option value="local">Учасник</option>
+                              <option value="senior">Старший учасник</option>
+                              <option value="moderator">Модератор</option>
+                              {isFounder && <option value="leader">Лідер</option>}
+                            </>
+                          )}
                         </select>
 
                         <button className="btn" type="submit">

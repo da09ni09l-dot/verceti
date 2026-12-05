@@ -14,12 +14,18 @@ const allowedRoles = [
   "leader",
 ] as const;
 
-async function requireNewsManager() {
+async function requireNewsManager(requiredLevel: "edit" | "manage" = "manage") {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
-  const { data: role, error } = await supabase.rpc("current_verceti_role");
-  if (error || !["founder", "leader", "moderator"].includes(String(role))) redirect("/");
+  const [{ data: role, error }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "news", p_required_level: requiredLevel
+    })
+  ]);
+  const legacyManager = !error && ["founder", "leader", "moderator"].includes(String(role));
+  if (!legacyManager && (customManageError || customManage !== true)) redirect("/");
   return { supabase, user };
 }
 
@@ -41,6 +47,28 @@ async function requireAdmin() {
   if (roleError || currentRole !== "founder") {
     redirect("/");
   }
+
+  return { supabase, user };
+}
+
+async function requireSectionAccess(
+  section: string,
+  level: "view" | "edit" | "manage"
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) redirect("/login");
+
+  const { data: allowed, error } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: level }
+  );
+
+  if (error || allowed !== true) redirect("/");
 
   return { supabase, user };
 }
@@ -69,6 +97,18 @@ async function notifyMember(
   }
 }
 
+async function isProtectedMainAdmin(memberId: string) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("radagov_role_admin_settings")
+    .select("main_admin_id")
+    .eq("id", true)
+    .maybeSingle();
+
+  // Fail closed if the protection record cannot be checked.
+  return !!error || data?.main_admin_id === memberId;
+}
+
 export async function createMember(formData: FormData) {
   const nickname = String(formData.get("nickname") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -86,7 +126,10 @@ export async function createMember(formData: FormData) {
     redirect("/admin?tab=accounts&error=role");
   }
 
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireSectionAccess("accounts", "manage");
+  // Custom account managers may create standard member accounts only.
+  // System-role assignment remains restricted to the existing founder workflow.
+  if (role !== "junior") await requireAdmin();
   const admin = createAdminClient();
 
   const email = `${nickname.toLowerCase()}@login.verceti.invalid`;
@@ -141,12 +184,13 @@ export async function resetMemberPassword(formData: FormData) {
   const password = String(formData.get("new_password") ?? "");
   if (!memberId || !/^[0-9a-f-]{36}$/i.test(memberId)) redirect("/admin?tab=members&error=member");
   if (password.length < 8 || password.length > 128) redirect("/admin?tab=members&error=password");
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "edit");
   if (memberId === user.id) redirect("/admin?tab=members&error=self_password");
   const admin = createAdminClient();
   const { data: member, error: memberError } = await admin.from("profiles").select("id, role").eq("id", memberId).single();
   if (memberError || !member) redirect("/admin?tab=members&error=member");
   if (["founder", "admin"].includes(String(member.role))) redirect("/admin?tab=members&error=protected");
+  if (await isProtectedMainAdmin(memberId)) redirect("/admin?tab=members&error=protected");
   const { error } = await admin.auth.admin.updateUserById(memberId, { password });
   if (error) {
     console.error("Reset member password error:", error.message);
@@ -163,7 +207,7 @@ export async function banMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=self_ban");
@@ -182,7 +226,7 @@ export async function banMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
@@ -242,7 +286,7 @@ export async function unbanMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=protected");
@@ -261,7 +305,7 @@ export async function unbanMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
@@ -306,7 +350,7 @@ export async function deleteMember(formData: FormData) {
     redirect("/admin?tab=members&error=confirmation");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=self_delete");
@@ -325,7 +369,7 @@ export async function deleteMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
@@ -565,7 +609,7 @@ export async function toggleNewsPin(formData: FormData) {
     redirect(returnToPreview ? "/preview/news?status=invalid" : "/admin?tab=news&error=news");
   }
 
-  const { supabase } = await requireNewsManager();
+  const { supabase } = await requireNewsManager("edit");
 
   const { data: news, error: findError } = await supabase
     .from("news")

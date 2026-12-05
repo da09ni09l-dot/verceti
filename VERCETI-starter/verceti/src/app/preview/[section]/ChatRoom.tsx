@@ -117,12 +117,12 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
   const [newGroupIsPrivate, setNewGroupIsPrivate] = useState(false);
   const [newGroupMemberIds, setNewGroupMemberIds] = useState<string[]>([]);
   const [isFounderRole, setIsFounderRole] = useState(false);
-  const [isAdminRole, setIsAdminRole] = useState(false);
   const [groupMemberIds, setGroupMemberIds] = useState<string[]>([]);
   const [memberToAdd, setMemberToAdd] = useState("");
   const [editGroupName, setEditGroupName] = useState("");
   const [editGroupDescription, setEditGroupDescription] = useState("");
   const [canCreateGroups, setCanCreateGroups] = useState(false);
+  const [canManageCustomGroups, setCanManageCustomGroups] = useState(false);
   const [creatingGroup, setCreatingGroup] = useState(false);
 
   const [content, setContent] = useState("");
@@ -239,14 +239,18 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
   }, [supabase, resolveMediaContent, selectedGroupId]);
 
   const loadGroups = useCallback(async () => {
-    const [{ data }, { data: role }] = await Promise.all([
+    const [{ data }, { data: role }, { data: customManage, error: customManageError }] = await Promise.all([
       supabase.from("chat_groups").select("id,name,description,created_by,is_private").order("created_at", { ascending: true }),
-      supabase.rpc("current_verceti_role")
+      supabase.rpc("current_verceti_role"),
+      supabase.rpc("radagov_has_section_access", {
+        p_section_key: "chat", p_required_level: "manage"
+      })
     ]);
+    const canManageCustom = !customManageError && customManage === true;
     setGroups((data ?? []) as ChatGroup[]);
     setIsFounderRole(role === "founder");
-    setIsAdminRole(role === "admin");
-    setCanCreateGroups(["founder", "admin", "leader", "moderator"].includes(String(role ?? "")));
+    setCanManageCustomGroups(canManageCustom);
+    setCanCreateGroups(["founder", "leader", "moderator"].includes(String(role ?? "")) || canManageCustom);
   }, [supabase]);
 
   async function createGroup(event: React.FormEvent<HTMLFormElement>) {
@@ -312,8 +316,9 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) ?? null;
   const canManageSelectedGroup = !!selectedGroup && (
     isFounderRole
+    || canManageCustomGroups
     || (canCreateGroups && selectedGroup.created_by === userId)
-    || (isAdminRole && !selectedGroup.is_private)
+
   );
 
   async function saveGroupDetails() {

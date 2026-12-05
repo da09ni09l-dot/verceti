@@ -24,8 +24,15 @@ async function getUserAndClient() {
 
 async function checkStaff() {
   const { supabase, user } = await getUserAndClient();
-  const { data, error } = await supabase.rpc("is_verceti_staff");
-  if (error || data !== true) redirect(`${formsPath}?status=forbidden`);
+  const [{ data, error }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "edit"
+    })
+  ]);
+  if ((error || data !== true) && (customManageError || customManage !== true)) {
+    redirect(`${formsPath}?status=forbidden`);
+  }
   return { supabase, user };
 }
 
@@ -33,6 +40,20 @@ async function checkFounder() {
   const { supabase, user } = await getUserAndClient();
   const { data, error } = await supabase.rpc("current_verceti_role");
   if (error || data !== "founder") redirect(`${formsPath}?status=forbidden`);
+  return { supabase, user };
+}
+
+async function checkFormsManager() {
+  const { supabase, user } = await getUserAndClient();
+  const [{ data: role, error: roleError }, { data: canManage, error: permissionError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "forms", p_required_level: "manage",
+    }),
+  ]);
+  if (roleError || permissionError || (role !== "founder" && canManage !== true)) {
+    redirect(`${formsPath}?status=forbidden`);
+  }
   return { supabase, user };
 }
 
@@ -69,7 +90,7 @@ export async function createApplicationQuestion(formData: FormData) {
     redirect(`${formsPath}?status=question-options`);
   }
 
-  const { supabase, user } = await checkFounder();
+  const { supabase, user } = await checkFormsManager();
 
   const { error } = await supabase
     .from("application_questions")
@@ -124,7 +145,7 @@ export async function updateApplicationQuestion(formData: FormData) {
     redirect(`${formsPath}?status=question-options`);
   }
 
-  const { supabase } = await checkFounder();
+  const { supabase } = await checkFormsManager();
 
   const { error } = await supabase
     .from("application_questions")
@@ -156,7 +177,7 @@ export async function deleteApplicationQuestion(formData: FormData) {
     redirect(`${formsPath}?status=question-invalid`);
   }
 
-  const { supabase } = await checkFounder();
+  const { supabase } = await checkFormsManager();
 
   const { error } = await supabase
     .from("application_questions")
@@ -309,7 +330,7 @@ export async function editApplicationAnswers(formData: FormData) {
     redirect(`${formsPath}?status=application-invalid`);
   }
 
-  const { supabase } = await checkFounder();
+  const { supabase } = await checkFormsManager();
 
   const { error } = await supabase.rpc("staff_update_application", {
     p_application_id: id,

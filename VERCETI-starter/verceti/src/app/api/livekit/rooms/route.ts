@@ -28,6 +28,21 @@ async function isCommunityMember(supabase: Awaited<ReturnType<typeof createClien
   return !error && data === true;
 }
 
+async function hasVoiceSectionAccess(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  level: "view" | "edit" | "manage"
+) {
+  const results = await Promise.all([
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "voice", p_required_level: level,
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "streams", p_required_level: level,
+    }),
+  ]);
+  return results.some(({ data, error }) => !error && data === true);
+}
+
 // Отримати список кімнат
 export async function GET() {
   try {
@@ -45,7 +60,7 @@ export async function GET() {
       );
     }
 
-    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase))) {
+    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase)) && !(await hasVoiceSectionAccess(supabase, "view"))) {
       return NextResponse.json(
         { error: "Голосові кімнати доступні після схвалення анкети." },
         { status: 403 }
@@ -76,7 +91,9 @@ export async function GET() {
     }
 
     const { data: viewerRole } = await supabase.rpc("current_verceti_role");
-    const viewerIsStaff = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
+    const viewerIsStaff = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+    const viewerCanEdit = await hasVoiceSectionAccess(supabase, "edit");
+    const viewerCanManage = await hasVoiceSectionAccess(supabase, "manage");
     const roomsWithCounts = await Promise.all(
       (rooms || []).map(async (room) => {
         let participantCount = 0;
@@ -109,14 +126,14 @@ export async function GET() {
         return {
           ...room,
           participant_count: participantCount,
-          can_manage: viewerRole === "founder" || (viewerIsStaff && room.created_by === user.id) || (viewerRole === "admin" && room.is_hidden === false),
-          can_manage_visibility: viewerRole === "founder" || (viewerIsStaff && room.created_by === user.id),
+          can_manage: viewerRole === "founder" || viewerCanEdit || (viewerIsStaff && room.created_by === user.id),
+          can_manage_visibility: viewerRole === "founder" || viewerCanManage || (viewerIsStaff && room.created_by === user.id),
         };
       })
     );
 
     let members: { id: string; nickname: string; role: string }[] = [];
-    if (await checkStaff(supabase)) {
+    if (await checkStaff(supabase) || viewerCanManage) {
       const { data: memberRows, error: membersError } = await supabase
         .from("profiles")
         .select("id, nickname, role")
@@ -165,7 +182,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase))) {
+    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase)) && !(await hasVoiceSectionAccess(supabase, "manage"))) {
       return NextResponse.json(
         { error: "Немає доступу до спільноти." },
         { status: 403 }
@@ -173,8 +190,9 @@ export async function POST(request: NextRequest) {
     }
 
     const staff = await checkStaff(supabase);
+    const customManager = await hasVoiceSectionAccess(supabase, "manage");
 
-    if (!staff) {
+    if (!staff && !customManager) {
       return NextResponse.json(
         { error: "Створювати голосові кімнати може тільки керівництво." },
         { status: 403 }
@@ -253,12 +271,15 @@ export async function PATCH(request: NextRequest) {
     const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Потрібно увійти в акаунт." }, { status: 401 });
-    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase))) {
+    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase)) && !(await hasVoiceSectionAccess(supabase, "edit"))) {
       return NextResponse.json({ error: "Керувати голосовими кімнатами може тільки керівництво." }, { status: 403 });
     }
 
     const body = await request.json();
     if (body.action === "update-details") {
+      if (!(await checkStaff(supabase)) && !(await hasVoiceSectionAccess(supabase, "edit"))) {
+        return NextResponse.json({ error: "Недостатньо прав для редагування голосових кімнат." }, { status: 403 });
+      }
       const id = Number(body.id);
       const name = typeof body.name === "string" ? body.name.trim() : "";
       const maxParticipants = body.maxParticipants;
@@ -291,7 +312,8 @@ export async function PATCH(request: NextRequest) {
       }
       const { data: actorRole, error: actorRoleError } = await supabase.rpc("current_verceti_role");
       const actorIsStaff = await checkStaff(supabase);
-      if (actorRoleError || (actorRole !== "founder" && !(actorIsStaff && targetRoom.created_by === user.id))) {
+      const customManager = await hasVoiceSectionAccess(supabase, "manage");
+      if (actorRoleError || (actorRole !== "founder" && !customManager && !(actorIsStaff && targetRoom.created_by === user.id))) {
         return NextResponse.json({ error: "Керувати видимістю цієї кімнати може лише її автор або Засновник." }, { status: 403 });
       }
 
@@ -331,6 +353,18 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (body.action === "move-member") {
+      // Moving another member or changing their hidden-room assignment is a
+      // privileged moderation action. Community membership alone is not enough.
+      const canManageRooms =
+        (await checkStaff(supabase)) ||
+        (await hasVoiceSectionAccess(supabase, "manage"));
+      if (!canManageRooms) {
+        return NextResponse.json(
+          { error: "Недостатньо прав для переміщення учасників між голосовими кімнатами." },
+          { status: 403 }
+        );
+      }
+
       const userId = typeof body.userId === "string" ? body.userId : "";
       const destinationRoomId = Number(body.destinationRoomId);
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId) ||
@@ -424,7 +458,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase))) {
+    if (!(await isCommunityMember(supabase)) && !(await checkStaff(supabase)) && !(await hasVoiceSectionAccess(supabase, "manage"))) {
       return NextResponse.json(
         { error: "Немає доступу до спільноти." },
         { status: 403 }
@@ -432,8 +466,9 @@ export async function DELETE(request: NextRequest) {
     }
 
     const staff = await checkStaff(supabase);
+    const customManager = await hasVoiceSectionAccess(supabase, "manage");
 
-    if (!staff) {
+    if (!staff && !customManager) {
       return NextResponse.json(
         { error: "Видаляти голосові кімнати може тільки керівництво." },
         { status: 403 }

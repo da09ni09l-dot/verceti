@@ -6,8 +6,14 @@ async function requireRewardsManager() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role, error } = await supabase.rpc("current_verceti_role");
-  if (error || !["founder", "leader", "moderator"].includes(String(role ?? ""))) redirect("/preview/rewards?status=forbidden");
+  const [{ data: role, error }, { data: customManage, error: customManageError }] = await Promise.all([
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "rewards", p_required_level: "manage"
+    })
+  ]);
+  const legacyManager = !error && ["founder", "leader", "moderator"].includes(String(role ?? ""));
+  if (!legacyManager && (customManageError || customManage !== true)) redirect("/preview/rewards?status=forbidden");
   return { supabase, user, role };
 }
 export async function createRewardPrize(formData: FormData) {

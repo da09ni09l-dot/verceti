@@ -177,17 +177,43 @@ export default async function PreviewSection({
 
   const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
-  const isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
-  const canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageTests = !staffError && staffStatus === true && ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageChat = ["founder", "admin", "leader", "moderator"].includes(String(viewerRole ?? ""));
-  const canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
+  let canManageRules = isFounder;
+  let canEditRules = isFounder;
+  let canEditNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let isStaff = !staffError && staffStatus === true && viewerRole !== "leader";
+  let canManageNews = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageTests = !staffError && staffStatus === true && ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageChat = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
+  let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
   const { data: membershipStatus, error: membershipError } =
     await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
+  const { data: customSectionView, error: customSectionViewError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "view" }
+  );
+  const hasCustomSectionView = !customSectionViewError && customSectionView === true;
+  const { data: customSectionManage, error: customSectionManageError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "manage" }
+  );
+  const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
+  const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
+    "radagov_has_section_access",
+    { p_section_key: section, p_required_level: "edit" }
+  );
+  const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
+  canEditNews = canEditNews || (section === "news" && hasCustomSectionEdit);
+  canEditRules = canEditRules || (section === "rules" && hasCustomSectionEdit);
+  canManageNews = canManageNews || (section === "news" && hasCustomSectionManage);
+  canManageTests = canManageTests || (section === "tests" && hasCustomSectionManage);
+  canManageChat = canManageChat || (section === "chat" && hasCustomSectionManage);
+  canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
+  canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
+  isStaff = isStaff || (section === "stats" && hasCustomSectionManage);
 
-  if (!hasCommunityAccess && !isStaff
+  if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
     && !(section === "news" && canManageNews)
     && !(section === "tests" && canManageTests)
@@ -672,7 +698,7 @@ export default async function PreviewSection({
   if (section === "rewards") {
     const { data: role } = await supabase.rpc("current_verceti_role");
     rewardsRole = typeof role === "string" ? role : null;
-    canManageRewards = ["founder", "leader", "moderator"].includes(String(rewardsRole ?? ""));
+    canManageRewards = ["founder", "leader", "moderator"].includes(String(rewardsRole ?? "")) || hasCustomSectionManage;
 
     const now = new Date();
     const kyivParts = new Intl.DateTimeFormat("en-CA", {
@@ -856,7 +882,7 @@ export default async function PreviewSection({
           <>
             <h1>Облік продукції</h1>
             <p className="muted">Спільний реєстр продукції користувачів. Додавайте зображення та кількість — записи оновлюються в системі.</p>
-            <ProductsBoard userId={user.id} />
+            <ProductsBoard userId={user.id} canEdit={hasCustomSectionEdit} canManage={hasCustomSectionManage} />
           </>
         ) : section === "chat" ? (
           <>
@@ -891,7 +917,7 @@ export default async function PreviewSection({
             <MediaRoom />
           </>
         ) : section === "forms" ? (
-          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader")} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader")} />
+          <ApplicationsSection status={status} showPendingOnly={view === "pending" && (isStaff || viewerRole === "leader" || hasCustomSectionEdit || hasCustomSectionManage)} showDatabaseOnly={view === "database" && (isStaff || viewerRole === "leader" || hasCustomSectionManage)} />
         ) : section === "members" ? (
           <>
             <h1>Кадровий склад</h1>
@@ -1232,14 +1258,14 @@ export default async function PreviewSection({
                       Дата: {new Date(item.event_date ?? item.created_at).toLocaleDateString("uk-UA")}
                     </div>
 
-                    {canManageNews && (
+                    {canEditNews && (
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
                       <form action={toggleNewsPin}>
                         <input type="hidden" name="news_id" value={item.id} />
                         <input type="hidden" name="return_to" value="/preview/news" />
                         <button className="btn secondary" type="submit">{item.is_pinned ? "Відкріпити" : "Закріпити"}</button>
                       </form>
-                      <form
+                      {canManageNews && <form
                         action={deleteNews}
                         style={{ marginTop: 14 }}
                       >
@@ -1259,7 +1285,7 @@ export default async function PreviewSection({
                         >
                           Видалити новину
                         </button>
-                      </form>
+                      </form>}
                       </div>
                     )}
                   </div>
@@ -1406,7 +1432,7 @@ export default async function PreviewSection({
                             flexWrap: "wrap"
                           }}
                         >
-                          {!isFounder ? (
+                          {!canEditRules ? (
                             <>
                               <span style={{ color: "#bb8aff" }}>✦</span>
                               <span style={{ fontSize: 13, flex: 1 }}>
@@ -1459,7 +1485,7 @@ export default async function PreviewSection({
                             </form>
                           )}
 
-                          {isFounder && (
+                          {canManageRules && (
                             <form action={deleteRule}>
                               <input
                                 type="hidden"
@@ -1485,7 +1511,7 @@ export default async function PreviewSection({
               ))
             )}
 
-            {isFounder && (
+            {canManageRules && (
               <div className="panel" style={{ marginTop: 24 }}>
                 <h2>Додати нове правило</h2>
 

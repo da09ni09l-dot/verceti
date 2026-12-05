@@ -45,40 +45,85 @@ export default async function AdminPage({
   }
 
   const { data: role } = await supabase.rpc("current_verceti_role");
+  const isFounder = role === "founder";
 
-  if (role !== "founder") {
+  const [
+    { data: accountsManage },
+    { data: newsView },
+    { data: newsEdit },
+    { data: newsManage },
+    { data: membersView },
+    { data: membersEdit },
+    { data: membersManage },
+    { data: roleManager, error: roleManagerError },
+  ] = await Promise.all([
+    supabase.rpc("radagov_has_section_access", { p_section_key: "accounts", p_required_level: "manage" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "view" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "edit" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "news", p_required_level: "manage" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "view" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "edit" }),
+    supabase.rpc("radagov_has_section_access", { p_section_key: "members", p_required_level: "manage" }),
+    supabase.rpc("radagov_can_manage_roles"),
+  ]);
+
+  const canAccountsManage = isFounder || accountsManage === true;
+  const canNewsView = isFounder || newsView === true;
+  const canNewsEdit = isFounder || newsEdit === true;
+  const canNewsManage = isFounder || newsManage === true;
+  const canMembersView = isFounder || membersView === true;
+  const canMembersEdit = isFounder || membersEdit === true;
+  const canMembersManage = isFounder || membersManage === true;
+
+  if (!isFounder && !canAccountsManage && !canNewsView && !canMembersView) {
+    if (!roleManagerError && roleManager) redirect("/admin/roles");
     redirect("/");
   }
 
-  const { data: maintenanceSettings } = await supabase
-    .from("site_settings")
-    .select("maintenance_enabled, maintenance_message")
-    .eq("id", true)
-    .maybeSingle();
+  const { data: maintenanceSettings } = isFounder
+    ? await supabase
+        .from("site_settings")
+        .select("maintenance_enabled, maintenance_message")
+        .eq("id", true)
+        .maybeSingle()
+    : { data: null };
 
   const params = await searchParams;
-  const allowedTabs = ["overview", "accounts", "news", "members"] as const;
-  const activeTab = allowedTabs.includes(params.tab as (typeof allowedTabs)[number])
-    ? (params.tab as (typeof allowedTabs)[number])
-    : "overview";
+  const allowedTabs: string[] = [];
+  if (isFounder) allowedTabs.push("overview");
+  if (canAccountsManage) allowedTabs.push("accounts");
+  if (canNewsView) allowedTabs.push("news");
+  if (canMembersView) allowedTabs.push("members");
+  const activeTab = params.tab && allowedTabs.includes(params.tab)
+    ? params.tab
+    : (allowedTabs[0] ?? "overview");
 
-  const { data: members, error: membersError } = await supabase
-    .from("profiles")
-    .select("id, nickname, role, is_banned, created_at")
-    .order("created_at", { ascending: false });
+  const { data: rawMembers, error: membersError } = canMembersView
+    ? await supabase.rpc("radagov_list_section_members")
+    : { data: null, error: null };
+  const members = (Array.isArray(rawMembers) ? rawMembers : []) as {
+    id: string;
+    nickname: string;
+    role: string;
+    is_banned: boolean;
+    created_at: string;
+    is_main_admin: boolean;
+  }[];
 
-  const { data: newsList, error: newsError } = await supabase
-    .from("news")
-    .select(
-      "id, title, content, category, is_pinned, show_from, show_until, created_at"
-    )
-    .order("created_at", { ascending: false });
+  const { data: newsList, error: newsError } = canNewsView
+    ? await supabase
+        .from("news")
+        .select("id, title, content, category, is_pinned, show_from, show_until, created_at")
+        .order("created_at", { ascending: false })
+    : { data: null, error: null };
 
-  const { data: passwordRequests } = await supabase
-    .from("password_change_requests")
-    .select("id,user_id,requested_at")
-    .eq("status", "pending")
-    .order("requested_at", { ascending: true });
+  const { data: passwordRequests } = isFounder
+    ? await supabase
+        .from("password_change_requests")
+        .select("id,user_id,requested_at")
+        .eq("status", "pending")
+        .order("requested_at", { ascending: true })
+    : { data: [] };
   const passwordUserIds = Array.from(new Set((passwordRequests ?? []).map((request) => request.user_id)));
   const { data: passwordProfiles } = passwordUserIds.length
     ? await supabase.from("profiles").select("id,nickname").in("id", passwordUserIds)
@@ -148,7 +193,7 @@ export default async function AdminPage({
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div className="brand" style={{ padding: 0 }}>
-            VERCETI
+            RADAGOV
             <small>АДМІНІСТРУВАННЯ</small>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -175,7 +220,7 @@ export default async function AdminPage({
             ["accounts", "Акаунти", UserPlus],
             ["members", "Учасники", Users],
             ["news", "Новини", Newspaper],
-          ] as const).map(([tab, label, Icon]) => (
+          ] as const).filter(([tab]) => allowedTabs.includes(tab)).map(([tab, label, Icon]) => (
             <Link
               key={tab}
               href={`/admin?tab=${tab}`}
@@ -186,6 +231,11 @@ export default async function AdminPage({
               {label}
             </Link>
           ))}
+          {!roleManagerError && roleManager === true && (
+            <Link href="/admin/roles" className="admin-tab">
+              Керування ролями та дозволами
+            </Link>
+          )}
         </nav>
 
         {activeTab === "overview" && (
@@ -218,6 +268,7 @@ export default async function AdminPage({
           <p style={{ color: "#ff8f9f", fontSize: 13 }}>Не вдалося змінити режим обслуговування.</p>
         )}
 
+        {isFounder && (
         <section className="panel" style={{ marginTop: 20 }}>
           <h2>Технічне обслуговування</h2>
           <p className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>
@@ -246,6 +297,7 @@ export default async function AdminPage({
             </button>
           </form>
         </section>
+        )}
 
         {params.created === "1" && (
           <p style={{ color: "#8ee6a5", fontSize: 13 }}>
@@ -350,17 +402,21 @@ export default async function AdminPage({
               Роль учасника
             </label>
 
-            <select
-              name="role"
-              defaultValue="junior"
-              style={{ width: "100%", marginBottom: 20 }}
-            >
-              <option value="junior">Молодший учасник</option>
-              <option value="local">Учасник</option>
-              <option value="senior">Старший учасник</option>
-              <option value="moderator">Модератор</option>
-              <option value="leader">Лідер</option>
-            </select>
+            {isFounder ? (
+              <select
+                name="role"
+                defaultValue="junior"
+                style={{ width: "100%", marginBottom: 20 }}
+              >
+                <option value="junior">Молодший учасник</option>
+                <option value="local">Учасник</option>
+                <option value="senior">Старший учасник</option>
+                <option value="moderator">Модератор</option>
+                <option value="leader">Лідер</option>
+              </select>
+            ) : (
+              <input type="hidden" name="role" value="junior" />
+            )}
 
             <button
               type="submit"
@@ -380,6 +436,7 @@ export default async function AdminPage({
         <section className="panel admin-section" style={{ marginTop: 16 }}>
           <h2>Новини та оголошення</h2>
 
+        {canNewsManage && (
         <div className="panel" style={{ marginTop: 24 }}>
           <h2>Створити новину</h2>
 
@@ -480,6 +537,8 @@ export default async function AdminPage({
           </form>
         </div>
 
+        )}
+
         {/* Список новин */}
 
         <div style={{ marginTop: 32 }}>
@@ -549,7 +608,8 @@ export default async function AdminPage({
                     Створено: {formatDate(news.created_at)}
                   </p>
 
-                  <form action={toggleNewsPin} style={{ marginTop: 12 }}>
+                  {canNewsEdit && (
+                    <form action={toggleNewsPin} style={{ marginTop: 12 }}>
                     <input
                       type="hidden"
                       name="news_id"
@@ -565,8 +625,10 @@ export default async function AdminPage({
                         : "Закріпити на головній"}
                     </button>
                   </form>
+                  )}
 
-                  <form action={deleteNews} style={{ marginTop: 8 }}>
+                  {canNewsManage && (
+                    <form action={deleteNews} style={{ marginTop: 8 }}>
                     <input
                       type="hidden"
                       name="news_id"
@@ -584,6 +646,7 @@ export default async function AdminPage({
                       Видалити новину
                     </button>
                   </form>
+                  )}
                 </div>
               ))}
             </div>
@@ -652,12 +715,13 @@ export default async function AdminPage({
                     {new Date(member.created_at).toLocaleDateString("uk-UA")}
                   </p>
 
-                  {["founder", "admin"].includes(String(member.role)) ? (
+                  {["founder", "admin"].includes(String(member.role)) || member.is_main_admin ? (
                     <p className="muted" style={{ fontSize: 12 }}>
-                      Захищений акаунт засновника.
+                      Захищений системний або головний акаунт.
                     </p>
                   ) : (
                     <>
+                      {isFounder && (
                       <form action={changeMemberRole} style={{ marginTop: 12 }}>
                         <input type="hidden" name="member_id" value={member.id} />
                         <label htmlFor={`member-role-${member.id}`}>Змінити роль</label>
@@ -670,13 +734,19 @@ export default async function AdminPage({
                         </select>
                         <button className="btn secondary" type="submit" style={{ width: "100%", marginTop: 8 }}>Зберегти роль</button>
                       </form>
+                      )}
+
+                      {canMembersEdit && (
                       <form action={resetMemberPassword} style={{ marginTop: 14 }}>
                         <input type="hidden" name="member_id" value={member.id} />
                         <label htmlFor={`member-password-${member.id}`}>Встановити новий пароль</label>
                         <input id={`member-password-${member.id}`} name="new_password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder="Мінімум 8 символів" style={{ marginTop: 6 }} />
                         <button className="btn secondary" type="submit" style={{ width: "100%", marginTop: 8 }}>Оновити пароль</button>
                       </form>
-                      {member.is_banned ? (
+                      )}
+
+                      {canMembersManage && (
+                      member.is_banned ? (
                         <form action={unbanMember}>
                           <input
                             type="hidden"
@@ -710,8 +780,11 @@ export default async function AdminPage({
                             Заблокувати
                           </button>
                         </form>
-                      )}
+                      )
 
+
+                      )}
+                      {canMembersManage && (
                       <div
                         style={{
                           marginTop: 16,
@@ -782,6 +855,8 @@ export default async function AdminPage({
                           </button>
                         </form>
                       </div>
+
+                      )}
                     </>
                   )}
                 </div>
