@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-const sections = ["overview", "accounts", "members", "news", "support", "chat", "forms", "vacation", "events", "stats", "activity", "notifications", "settings"] as const;
+const sections = ["overview", "accounts", "members", "news", "support", "chat", "forms", "vacation", "events", "stats", "activity", "notifications", "settings", "documents"] as const;
 const levels = ["none", "view", "edit", "manage"] as const;
 
 async function requireRoleManager() {
