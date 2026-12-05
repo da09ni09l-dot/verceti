@@ -155,7 +155,7 @@ export default function MusicRoom() {
     };
   }, []);
 
-  const isManagement = ["founder", "admin", "leader", "moderator"].includes(role) || canManageCustomMusic;
+  const isManagement = ["founder", "leader", "moderator"].includes(role) || canManageCustomMusic;
 
   const loadAudius = useCallback(
     async (action: "trending" | "latest" | "search", query = "") => {
