@@ -97,6 +97,18 @@ async function notifyMember(
   }
 }
 
+async function isProtectedMainAdmin(memberId: string) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("radagov_role_admin_settings")
+    .select("main_admin_id")
+    .eq("id", true)
+    .maybeSingle();
+
+  // Fail closed if the protection record cannot be checked.
+  return !!error || data?.main_admin_id === memberId;
+}
+
 export async function createMember(formData: FormData) {
   const nickname = String(formData.get("nickname") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -172,12 +184,13 @@ export async function resetMemberPassword(formData: FormData) {
   const password = String(formData.get("new_password") ?? "");
   if (!memberId || !/^[0-9a-f-]{36}$/i.test(memberId)) redirect("/admin?tab=members&error=member");
   if (password.length < 8 || password.length > 128) redirect("/admin?tab=members&error=password");
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "edit");
   if (memberId === user.id) redirect("/admin?tab=members&error=self_password");
   const admin = createAdminClient();
   const { data: member, error: memberError } = await admin.from("profiles").select("id, role").eq("id", memberId).single();
   if (memberError || !member) redirect("/admin?tab=members&error=member");
   if (["founder", "admin"].includes(String(member.role))) redirect("/admin?tab=members&error=protected");
+  if (await isProtectedMainAdmin(memberId)) redirect("/admin?tab=members&error=protected");
   const { error } = await admin.auth.admin.updateUserById(memberId, { password });
   if (error) {
     console.error("Reset member password error:", error.message);
@@ -194,7 +207,7 @@ export async function banMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=self_ban");
@@ -213,7 +226,7 @@ export async function banMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
@@ -273,7 +286,7 @@ export async function unbanMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=protected");
@@ -292,7 +305,7 @@ export async function unbanMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
@@ -337,7 +350,7 @@ export async function deleteMember(formData: FormData) {
     redirect("/admin?tab=members&error=confirmation");
   }
 
-  const { user } = await requireAdmin();
+  const { user } = await requireSectionAccess("members", "manage");
 
   if (memberId === user.id) {
     redirect("/admin?tab=members&error=self_delete");
@@ -356,7 +369,7 @@ export async function deleteMember(formData: FormData) {
     redirect("/admin?tab=members&error=member");
   }
 
-  if (["founder", "admin"].includes(String(member.role))) {
+  if (["founder", "admin"].includes(String(member.role)) || await isProtectedMainAdmin(memberId)) {
     redirect("/admin?tab=members&error=protected");
   }
 
