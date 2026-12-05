@@ -201,7 +201,8 @@ export default async function PreviewSection({
   );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
   const { data: canReviewDocuments } = await supabase.rpc("radagov_can_review_documents");
-  const canEditDocuments = isFounder || hasCustomSectionEdit || hasCustomSectionManage;
+  const { data: canUseDocuments } = await supabase.rpc("radagov_can_use_documents");
+  const canEditDocuments = canUseDocuments === true;
   const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
     "radagov_has_section_access",
     { p_section_key: section, p_required_level: "edit" }
@@ -216,7 +217,7 @@ export default async function PreviewSection({
   canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
   isStaff = isStaff || (section === "stats" && hasCustomSectionManage);
 
-  if (section === "documents" && !hasCustomSectionView && !isFounder && !canReviewDocuments) redirect("/");
+  if (section === "documents" && !canUseDocuments) redirect("/");
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
