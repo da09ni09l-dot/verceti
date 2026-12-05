@@ -3922,3 +3922,29 @@ body:has(.ukraine-gta-shell) {
  .document-seal{color:#245c91!important;border-color:#245c91!important;background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .document-print-root .muted,.document-print-root .eyebrow{color:#444!important}
 }
+
+
+/* RADAGOV fictional Ukraine GTA letterhead and circular seal */
+.document-letterhead{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 22px;color:#245c91;text-align:center}
+.document-letterhead-title{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;letter-spacing:.035em}
+.document-letterhead-rule{display:flex;align-items:center;gap:12px;width:min(78%,420px);color:#245c91;font-size:13px}
+.document-letterhead-rule:before,.document-letterhead-rule:after{content:"";height:1px;flex:1;background:currentColor;opacity:.65}
+.document-letterhead-note{font-family:Arial,sans-serif;font-size:7px;font-weight:700;letter-spacing:.17em}
+.document-seal{position:relative;display:flex;width:154px;height:154px;flex:none;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;color:#245c91;background:transparent;box-shadow:none;font-family:Georgia,serif}
+.document-seal-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2}
+.document-seal-art .seal-ring-text{fill:currentColor;stroke:none;font-size:15px;font-weight:700;letter-spacing:2px}
+.document-seal-art .seal-ring-small{fill:currentColor;stroke:none;font-size:7.4px;font-weight:700;letter-spacing:.65px}
+.document-seal-art .seal-trident{fill:none;stroke:currentColor;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.document-seal-art .seal-center-label{fill:currentColor;stroke:none;font-family:Arial,sans-serif;font-size:8px;font-weight:700;text-anchor:middle;letter-spacing:.5px}
+.document-seal .seal-position{position:absolute;top:76%;max-width:68%;overflow:hidden;font-family:Arial,sans-serif;font-size:7px;font-weight:800;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.document-seal .seal-game-mark{position:absolute;bottom:7%;font-family:Arial,sans-serif;font-size:5.5px;font-weight:800;letter-spacing:.8px}
+.document-signature-preview .document-seal{width:154px;height:154px}
+@media print{
+ .document-letterhead{color:#245c91!important;margin-bottom:20px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .document-letterhead-title{font-size:14pt!important}
+ .document-letterhead-note{font-size:6.5pt!important}
+ .document-seal{color:#245c91!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .document-seal-art{stroke:#245c91!important}
+ .document-seal-art .seal-ring-text,.document-seal-art .seal-ring-small,.document-seal-art .seal-center-label{fill:#245c91!important}
+ .document-seal-art .seal-trident{stroke:#245c91!important}
+}
