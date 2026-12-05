@@ -4,11 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 import { saveCustomRole, deleteCustomRole, assignCustomRole, unassignCustomRole, setMainAdministrator } from "./actions";
 
 const sections = [
-  ["overview", "Огляд"], ["accounts", "Акаунти"], ["members", "Учасники"], ["news", "Новини"],
-  ["support", "Підтримка"], ["chat", "Чати"], ["voice", "Голосові кімнати"], ["streams", "Трансляції"],
-  ["music", "Музика"], ["media", "Фото та відео"], ["products", "Продукція"], ["workshop", "Бронювання цеху"],
-  ["forms", "Анкети"], ["activity", "Онлайн-активність"], ["events", "Події"], ["stats", "Статистика"], ["notifications", "Сповіщення"],
-  ["vacation", "Відпустки"], ["rules", "Правила"], ["tests", "Тести"], ["rewards", "Нагороди"],
+  ["overview", "Огляд"],
+  ["accounts", "Акаунти"],
+  ["members", "Учасники"],
+  ["news", "Новини"],
+  ["support", "Підтримка"],
+  ["chat", "Чати"],
+  ["forms", "Заяви на доступ"],
+  ["vacation", "Відпустки"],
+  ["events", "Календар"],
+  ["stats", "Статистика"],
+  ["activity", "Службова активність"],
+  ["notifications", "Сповіщення"],
   ["settings", "Налаштування"],
 ] as const;
 const levels = [["none", "Немає доступу"], ["view", "Перегляд"], ["edit", "Редагування"], ["manage", "Повне керування"]] as const;
