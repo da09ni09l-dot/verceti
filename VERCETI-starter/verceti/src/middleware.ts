@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
   const isPublicSupport = request.nextUrl.pathname === "/support" || request.nextUrl.pathname.startsWith("/support/chat");
   const isPublicPasswordRecovery = ["/forgot-password", "/reset-password", "/auth/callback"].includes(request.nextUrl.pathname);
 
-  if (!isMaintenancePage) {
+  if (!isMaintenancePage && !isLogin) {
     const { data: setting } = await supabase.from("site_settings").select("maintenance_enabled").eq("id", true).maybeSingle();
     if (setting?.maintenance_enabled) {
       let canBypassMaintenance = false;
