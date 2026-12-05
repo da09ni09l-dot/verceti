@@ -353,6 +353,18 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (body.action === "move-member") {
+      // Moving another member or changing their hidden-room assignment is a
+      // privileged moderation action. Community membership alone is not enough.
+      const canManageRooms =
+        (await checkStaff(supabase)) ||
+        (await hasVoiceSectionAccess(supabase, "manage"));
+      if (!canManageRooms) {
+        return NextResponse.json(
+          { error: "Недостатньо прав для переміщення учасників між голосовими кімнатами." },
+          { status: 403 }
+        );
+      }
+
       const userId = typeof body.userId === "string" ? body.userId : "";
       const destinationRoomId = Number(body.destinationRoomId);
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId) ||
