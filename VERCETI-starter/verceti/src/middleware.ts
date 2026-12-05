@@ -65,7 +65,16 @@ export async function middleware(request: NextRequest) {
   if (!user && !isLogin && !isMaintenancePage && !isPublicSupport && !isPublicPasswordRecovery && request.nextUrl.pathname !== "/setup") {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (user && isLogin) return NextResponse.redirect(new URL("/", request.url));
+  if (user && isLogin) {
+    const { data: canViewDocuments } = await supabase.rpc("radagov_has_section_access", {
+      p_section_key: "documents",
+      p_required_level: "view",
+    });
+    return NextResponse.redirect(new URL(
+      canViewDocuments === true ? "/preview/documents" : "/",
+      request.url
+    ));
+  }
   return response;
 }
 
