@@ -13,6 +13,7 @@ export default async function SectionNavigation() {
   let canSeeMainMenu = false;
   let pendingApplications = 0;
   let isStaff = false;
+  let isRoleManager = false;
   let canViewApplicationDatabase = false;
 
   if (user) {
@@ -20,7 +21,7 @@ export default async function SectionNavigation() {
       supabase.rpc("is_verceti_staff"),
       supabase.rpc("radagov_can_manage_roles")
     ]);
-    const isRoleManager = !roleManagerError && canManageRoles === true;
+    isRoleManager = !roleManagerError && canManageRoles === true;
 
     if (isRoleManager) canSeeMainMenu = true;
 
@@ -63,9 +64,9 @@ export default async function SectionNavigation() {
           📋 Моя анкета
         </Link>
       )}
-      {user && !isStaff && canSeeMainMenu && (
+      {user && isRoleManager && (
         <Link className="btn secondary" href="/admin/roles">
-          ⚙️ Керування ролями
+          ⚙️ Керування ролями RADAGOV
         </Link>
       )}
       {isStaff && (
