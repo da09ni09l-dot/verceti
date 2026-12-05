@@ -109,3 +109,16 @@ Do not promote this draft or apply its migration until:
 3. SQL migration is executed in a disposable/staging Supabase environment and tested with member, custom view/edit/manage, main-admin, founder, and banned-user identities.
 4. End-to-end tests prove that direct Server Action/RPC/API requests cannot exceed the assigned permission level.
 5. CI and preview deployment for the final head commit are green.
+
+
+## Production status correction — 2026-12-05
+
+The earlier statements in this document that the migration had not been applied are superseded. The initial custom-role migration was applied to the production Supabase project on 2026-12-04. A follow-up hardening migration, `20261205145537_radagov_role_audit_and_delete_guard`, was applied on 2026-12-05.
+
+The follow-up migration:
+- Changes the role-assignment foreign key to `ON DELETE RESTRICT`, so role deletion cannot cascade-delete assignments during a concurrent assignment race.
+- Records the complete before/after role name, description, and permission matrix in the role audit entry when a custom role is created or updated.
+
+Production verification confirmed the assignment foreign key now uses `ON DELETE RESTRICT`; there were zero role assignments when the constraint was changed. The migration registry records both migrations.
+
+The production frontend has **not** been deployed. The latest branch preview is separate from `radagov.vercel.app`. This pull request remains draft: route/action/RLS coverage for accounts, members, notifications, site settings, and other remaining entry points still needs an action-by-action audit, plus staging privilege tests. Do not treat the production database migration as evidence that the full feature is production-ready.
