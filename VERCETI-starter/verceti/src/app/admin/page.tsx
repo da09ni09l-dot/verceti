@@ -741,7 +741,7 @@ export default async function AdminPage({
                       )}
 
                       {canMembersManage && (
-                      {member.is_banned ? (
+                      member.is_banned ? (
                         <form action={unbanMember}>
                           <input
                             type="hidden"
@@ -775,7 +775,7 @@ export default async function AdminPage({
                             Заблокувати
                           </button>
                         </form>
-                      )}
+                      )
 
 
                       )}
