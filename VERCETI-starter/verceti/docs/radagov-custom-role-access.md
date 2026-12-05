@@ -130,3 +130,14 @@ The production frontend has **not** been deployed. The latest branch preview is 
 - `accounts.manage` permits creating standard member accounts. Custom account managers cannot assign system roles; elevated system-role assignment remains behind the protected founder path.
 - `news.view` exposes the news list, `news.edit` enables pin/unpin, and `news.manage` enables create/delete. The page visibility, Server Actions, and existing RLS checks use the corresponding levels.
 - The overview, member bans/deletions/password resets, password-change request queue, and maintenance controls remain founder-only pending their own complete authorization and data-access audit. A permission label alone does not enable these unfinished paths.
+
+
+## Scoped member administration — 2026-12-05
+
+- `members.view` uses the `radagov_list_section_members()` SECURITY DEFINER RPC. It returns only member ID, nickname, system role label, ban status, creation date, and whether the account is the designated main administrator. The underlying `profiles` RLS policy was not widened.
+- `members.edit` permits password reset through a server action that checks the section grant before using the service-role client.
+- `members.manage` permits ban/unban/delete through separately guarded server actions. Self-targeting, founder/admin accounts, and the designated main administrator are blocked.
+- System-role changes remain on the founder-only path. Custom section grants do not authorize system-role assignment.
+- Production migration `radagov_members_scoped_read` was applied on 2026-12-05; the RPC's execute privilege was verified as denied to `anon` and granted to `authenticated`.
+
+The current code commit passed the repository quality workflow. Preview build validation is still in progress for the newest branch head; this does not constitute production release or end-to-end security testing.
