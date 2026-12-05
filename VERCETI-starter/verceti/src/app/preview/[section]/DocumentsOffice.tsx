@@ -22,7 +22,8 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   const [documents, setDocuments] = useState<DocumentRow[]>([]);
   const [signatures, setSignatures] = useState<SignatureRow[]>([]);
   const [signatureText, setSignatureText] = useState("");
-  const [stampText, setStampText] = useState("");
+  const [positionText, setPositionText] = useState("");
+  const [institutionText, setInstitutionText] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Службові документи");
@@ -48,7 +49,9 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
     setDocuments((documentResult.data ?? []) as DocumentRow[]);
     setSignatures((signatureResult.data ?? []) as SignatureRow[]);
     setSignatureText(profileResult.data?.signature_text ?? "");
-    setStampText(profileResult.data?.stamp_text ?? "");
+    const stampParts = (profileResult.data?.stamp_text ?? "").split("\n");
+    setPositionText(stampParts[0] ?? "");
+    setInstitutionText(stampParts.slice(1).join("\n"));
   }, [supabase, userId]);
 
   useEffect(() => { void load(); }, [load]);
@@ -68,7 +71,7 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   async function saveSignature() {
     setBusy(true); setError(""); setMessage("");
     const { error: saveError } = await supabase.from("radagov_document_signature_profiles").upsert({
-      user_id: userId, signature_text: signatureText.trim(), stamp_text: stampText.trim(), updated_at: new Date().toISOString()
+      user_id: userId, signature_text: signatureText.trim(), stamp_text: [positionText.trim(), institutionText.trim()].filter(Boolean).join("\n"), updated_at: new Date().toISOString()
     });
     setBusy(false);
     if (saveError) setError(saveError.message);
@@ -136,11 +139,15 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
     <div className="panel">
       <h2 style={{ marginTop: 0 }}>Особистий електронний підпис і печатка</h2>
       <p className="muted">Ці реквізити зберігаються у твоєму обліковому записі. Під час підписання до документа додається незмінний знімок підпису та печатки.</p>
-      <label>Підпис (ПІБ або службове позначення)</label>
+      <label>ПІБ для підпису</label>
       <input value={signatureText} onChange={(event) => setSignatureText(event.target.value)} maxLength={100} placeholder="Наприклад: Іван Петренко" disabled={!canEdit} />
-      <label style={{ display: "block", marginTop: 12 }}>Текст печатки</label>
-      <input value={stampText} onChange={(event) => setStampText(event.target.value)} maxLength={120} placeholder="Наприклад: Міністерство внутрішніх справ · RADAGOV" disabled={!canEdit} />
-      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>}
+      <label style={{ display: "block", marginTop: 12 }}>Посада</label>
+      <input value={positionText} onChange={(event) => setPositionText(event.target.value)} maxLength={100} placeholder="Наприклад: Міністр" disabled={!canEdit} />
+      <label style={{ display: "block", marginTop: 12 }}>Установа / підрозділ</label>
+      <input value={institutionText} onChange={(event) => setInstitutionText(event.target.value)} maxLength={120} placeholder="Наприклад: Міністерство внутрішніх справ" disabled={!canEdit} />
+      <p className="muted" style={{ fontSize: 11 }}>Внутрішній реквізит порталу для рольової гри — не державна печатка та не КЕП.</p>
+      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><div className="document-seal"><span className="document-seal-trident">♆</span><strong>{institutionText.trim() || "НАЗВА УСТАНОВИ"}</strong><span>{positionText.trim() || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div></div>
+      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>
     </div>
 
     {canEdit && <div className="panel" style={{ marginTop: 16 }}>
@@ -176,23 +183,22 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
       </div>
     }
 
-    {selected && <section className="panel" style={{ marginTop: 18 }}>
+    {selected && <section className="panel document-print-root" style={{ marginTop: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div><div className="eyebrow">ОФІЦІЙНИЙ ДОКУМЕНТ № {selected.document_number}</div><h2 style={{ marginTop: 8 }}>{selected.title}</h2><p className="muted">{statusLabels[selected.status]}</p></div>
-        <button className="btn secondary" type="button" onClick={() => window.print()}>Друк / PDF</button>
+        <button className="btn secondary document-no-print" type="button" onClick={() => window.print()}>Зберегти як PDF (A4)</button>
         {canDelete && <button className="btn secondary" type="button" onClick={() => void deleteDocument()} disabled={busy} style={{ background: "#8f303f", borderColor: "#b94b5c" }}>Видалити документ</button>}
       </div>
       {canEdit && selected.created_by === userId && selected.status === "draft" ? <>
         <label>Назва</label><input value={title} onChange={(event) => setTitle(event.target.value)} />
         <label style={{ display: "block", marginTop: 10 }}>Текст</label><textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} style={{ width: "100%" }} />
         <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy} style={{ marginTop: 10 }}>Зберегти зміни</button>
-      </> : <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, padding: "18px 0" }}>{selected.content}</div>}
-      <div style={{ borderTop: "1px solid var(--border, rgba(255,255,255,.15))", marginTop: 18, paddingTop: 18 }}>
-        <strong>Підписи документа</strong>
+      </> : <div className="document-print-heading"><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div><div className="document-print-content">{selected.content}</div>}
+      <div className="document-print-signatures">
+        <strong>Підпис та внутрішня печатка</strong>
         {selectedSignatures.length === 0 ? <p className="muted">Документ ще не підписаний.</p> : <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
           {selectedSignatures.map((item) => <div key={item.signer_id} style={{ minWidth: 190 }}>
-            <div style={{ fontFamily: "cursive", fontSize: 22 }}>{item.signature_snapshot}</div>
-            {item.stamp_snapshot && <div style={{ border: "2px solid currentColor", borderRadius: "50%", width: 112, height: 112, display: "grid", placeItems: "center", textAlign: "center", padding: 8, fontSize: 10, marginTop: 8 }}>{item.stamp_snapshot}</div>}
+            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <div className="document-seal"><span className="document-seal-trident">♆</span><strong>{item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"}</strong><span>{item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}</span><small>ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</small></div>}
             <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{new Date(item.signed_at).toLocaleString("uk-UA")}</div>
           </div>)}
         </div>}
