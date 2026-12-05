@@ -27,11 +27,22 @@ async function getCurrentUser() {
   if (profileError || !profile || profile.is_banned) {
     throw new Error("Обліковий запис не має доступу до тестування.");
   }
-  const [{ data: member, error: memberError }, { data: staff, error: staffError }] = await Promise.all([
+  const [
+    { data: member, error: memberError },
+    { data: staff, error: staffError },
+    { data: customManager, error: customManagerError },
+  ] = await Promise.all([
     supabase.rpc("is_verceti_member"),
     supabase.rpc("is_verceti_staff"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: "tests", p_required_level: "manage",
+    }),
   ]);
-  if ((memberError || member !== true) && (staffError || staff !== true)) {
+  if (
+    (memberError || member !== true) &&
+    (staffError || staff !== true) &&
+    (customManagerError || customManager !== true)
+  ) {
     throw new Error("Тестування доступне лише після схвалення анкети.");
   }
   return { user, supabase };
