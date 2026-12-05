@@ -200,14 +200,14 @@ export default async function PreviewSection({
     { p_section_key: section, p_required_level: "manage" }
   );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
-  const canUseDocuments = section === "documents" && hasCustomSectionView;
-  const canEditDocuments = section === "documents" && hasCustomSectionEdit;
-  const canReviewDocuments = section === "documents" && hasCustomSectionManage;
   const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
     "radagov_has_section_access",
     { p_section_key: section, p_required_level: "edit" }
   );
   const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
+  const canUseDocuments = section === "documents" && hasCustomSectionView;
+  const canEditDocuments = section === "documents" && hasCustomSectionEdit;
+  const canReviewDocuments = section === "documents" && hasCustomSectionManage;
   canEditNews = canEditNews || (section === "news" && hasCustomSectionEdit);
   canEditRules = canEditRules || (section === "rules" && hasCustomSectionEdit);
   canManageNews = canManageNews || (section === "news" && hasCustomSectionManage);
