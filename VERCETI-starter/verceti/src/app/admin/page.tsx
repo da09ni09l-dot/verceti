@@ -712,7 +712,7 @@ export default async function AdminPage({
 
                   {["founder", "admin"].includes(String(member.role)) || member.is_main_admin ? (
                     <p className="muted" style={{ fontSize: 12 }}>
-                      Захищений акаунт засновника.
+                      Захищений системний або головний акаунт.
                     </p>
                   ) : (
                     <>
