@@ -127,7 +127,7 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   async function signDocument() {
     if (!selected) return;
     setBusy(true); setError(""); setMessage("");
-    const { data, error: signError } = await supabase.rpc("radagov_sign_document", { p_document_id: selected.id });
+    const { error: signError } = await supabase.rpc("radagov_sign_document", { p_document_id: selected.id });
     setBusy(false);
     if (signError) setError(signError.message);
     else { setMessage("Ваш підпис і печатку додано до документа."); await load(); }
