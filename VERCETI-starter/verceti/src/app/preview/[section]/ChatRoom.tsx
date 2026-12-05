@@ -249,7 +249,6 @@ export default function ChatRoom({ initialRecipientId = null }: { initialRecipie
     const canManageCustom = !customManageError && customManage === true;
     setGroups((data ?? []) as ChatGroup[]);
     setIsFounderRole(role === "founder");
-    setIsAdminRole(role === "admin");
     setCanManageCustomGroups(canManageCustom);
     setCanCreateGroups(["founder", "leader", "moderator"].includes(String(role ?? "")) || canManageCustom);
   }, [supabase]);
