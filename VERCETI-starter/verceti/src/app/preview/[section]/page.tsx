@@ -973,8 +973,13 @@ export default async function PreviewSection({
                       </div>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 5, maxWidth: 220 }}>
-                      <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "Застаріла роль", leader: "Президент", moderator: "Модератор", senior: "Старший учасник", local: "Учасник", junior: "Молодший учасник" } as Record<string, string>)[member.role] ?? member.role}</span>
-                      {member.customRoles.map((customRole) => <span className="role purple" key={customRole.id}>{customRole.name}</span>)}
+                      {member.customRoles.length > 0 ? (
+                        member.customRoles.map((assignedRole) => (
+                          <span className="role purple" key={assignedRole.id}>{assignedRole.name}</span>
+                        ))
+                      ) : (
+                        <span className="role muted">Роль не призначена</span>
+                      )}
                     </div>
                     <span aria-hidden="true" style={{ color: "#bb8aff", fontSize: 18 }}>↗</span>
                   </Link>
