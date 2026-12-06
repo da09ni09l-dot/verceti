@@ -81,6 +81,8 @@ export default async function MemberProfilePage({ params }: Props) {
     applicationQuestions = questionRows ?? [];
     applicationAnswers = approvedApplication?.answers && typeof approvedApplication.answers === "object" && !Array.isArray(approvedApplication.answers) ? approvedApplication.answers as Record<string, unknown> : {};
   }
+  const { data: customRolesData } = await supabase.rpc("radagov_list_public_user_roles", { p_user_id: member.id });
+  const customRoles = Array.isArray(customRolesData) ? customRolesData as { id: string; name: string }[] : [];
   const nickname = member.nickname || "Без нікнейму";
   const role = String(member.role);
   const roleLabel = roleLabels[role] ?? role.toUpperCase();
@@ -116,6 +118,9 @@ export default async function MemberProfilePage({ params }: Props) {
               <div>
                 <div className="member-name">{nickname}</div>
                 <div className="member-meta">{roleLabel}</div>
+                {customRoles.length > 0 && <div className="member-meta" style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {customRoles.map((customRole) => <span className="tag" key={customRole.id}>{customRole.name}</span>)}
+                </div>}
               </div>
             </div>
           </div>
