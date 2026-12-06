@@ -64,7 +64,7 @@ const descriptions: Record<string, { title: string; text: string; items: string[
   tests: {
     title: "Тестування",
     text: "Тести для подання заявки на підвищення ролі.",
-    items: ["Доступ до наступного тесту після дозволу Лідера або Модератора", "Історія результатів", "Ручне рішення щодо підвищення"]
+    items: ["Доступ до наступного тесту після дозволу Президента або Модератора", "Історія результатів", "Ручне рішення щодо підвищення"]
   },
   forms: {
     title: "Анкети",
@@ -963,7 +963,7 @@ export default async function PreviewSection({
                         {member.game_id ? `Ігровий ID: ${member.game_id} · ` : ""}У спільноті з {new Date(member.created_at).toLocaleDateString("uk-UA")}
                       </div>
                     </div>
-                    <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "ЗАСТАРІЛА РОЛЬ", leader: "Лідер", moderator: "МОДЕРАТОР", senior: "СТАРШИЙ", local: "УЧАСНИК", junior: "МОЛОДШИЙ" } as Record<string, string>)[member.role] ?? member.role}</span>
+                    <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "ЗАСТАРІЛА РОЛЬ", leader: "Президент", moderator: "МОДЕРАТОР", senior: "СТАРШИЙ", local: "УЧАСНИК", junior: "МОЛОДШИЙ" } as Record<string, string>)[member.role] ?? member.role}</span>
                     <span aria-hidden="true" style={{ color: "#bb8aff", fontSize: 18 }}>↗</span>
                   </Link>
                 ))}
@@ -1585,7 +1585,7 @@ export default async function PreviewSection({
             {status === "won" && <div className="panel" style={{ marginTop: 14 }}><strong>🎉 Твій результат</strong><p style={{ marginTop: 8 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.title ?? "Оберт успішно зафіксовано."}</p>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description && <p className="muted" style={{ marginTop: 6 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description}</p>}</div>}
             {status === "used" && <div className="panel" style={{ marginTop: 14 }}>Ти вже використав(ла) безкоштовний оберт сьогодні. Повертайся завтра!</div>}
             {status === "empty" && <div className="panel" style={{ marginTop: 14 }}>Активних призів поки немає.</div>}
-            {status === "forbidden" && <div className="panel" style={{ marginTop: 14 }}>Керувати призами можуть Засновник, Лідер і Модератор у межах своїх призів.</div>}
+            {status === "forbidden" && <div className="panel" style={{ marginTop: 14 }}>Керувати призами можуть Засновник, Президент і Модератор у межах своїх призів.</div>}
             {(status === "invalid" || status === "error" || status === "spin-error") && <div className="panel" style={{ marginTop: 14 }}>Не вдалося виконати дію. Перевір дані та налаштування бази.</div>}
             <div className="panel" style={{ marginTop: 20 }}>
               <RewardsWheel prizes={rewardPrizes} alreadySpun={dailySpinUsed || status === "used"} />
@@ -1684,7 +1684,7 @@ export default async function PreviewSection({
                         <span className="tag">{isStaff ? `#${index + 1}` : "ЧАС"}</span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <strong>{item.nickname}</strong>
-                          <p className="muted" style={{ fontSize: 11 }}>{item.role}</p>
+                          <p className="muted" style={{ fontSize: 11 }}>{({ founder: "Засновник", leader: "Президент", moderator: "Модератор", senior: "Старший учасник", local: "Учасник", junior: "Молодший учасник" } as Record<string, string>)[item.role] ?? item.role}</p>
                         </div>
                         <strong style={{ whiteSpace: "nowrap" }}>
                           {hours > 0 ? `${hours} год ` : ""}{minutes} хв {seconds} с
