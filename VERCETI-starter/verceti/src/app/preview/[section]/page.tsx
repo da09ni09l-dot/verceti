@@ -250,7 +250,7 @@ export default async function PreviewSection({
 
   let newsError = false;
 
-  let memberItems: { id: string; nickname: string; game_id: string | null; role: string; created_at: string; is_banned: boolean; avatar_url: string | null; nickname_color?: string | null; nickname_font?: string | null }[] = [];
+  let memberItems: { id: string; nickname: string; game_id: string | null; role: string; created_at: string; is_banned: boolean; avatar_url: string | null; nickname_color?: string | null; nickname_font?: string | null; customRoles: { id: string; name: string }[] }[] = [];
   let membersError = false;
   let activityItems: { user_id: string; nickname: string; role: string; total_seconds: number }[] = [];
   let activityError = false;
@@ -554,11 +554,20 @@ export default async function PreviewSection({
       console.error("VERCETI members loading error:", error.message);
       membersError = true;
     } else {
+      const rows = data ?? [];
+      const { data: rolesByUser } = rows.length
+        ? await supabase.rpc("radagov_list_public_user_roles_batch", { p_user_ids: rows.map((member) => member.id) })
+        : { data: {} };
+      const roleMap = rolesByUser && typeof rolesByUser === "object" ? rolesByUser as Record<string, { id: string; name: string }[]> : {};
       const normalizedQuery = q.trim().toLocaleLowerCase("uk-UA");
-      memberItems = (data ?? []).filter((member) =>
+      memberItems = rows.map((member) => ({
+        ...member,
+        customRoles: Array.isArray(roleMap[member.id]) ? roleMap[member.id] : []
+      })).filter((member) =>
         !normalizedQuery ||
         member.nickname.toLocaleLowerCase("uk-UA").includes(normalizedQuery) ||
         member.role.toLocaleLowerCase("uk-UA").includes(normalizedQuery) ||
+        member.customRoles.some((role) => role.name.toLocaleLowerCase("uk-UA").includes(normalizedQuery)) ||
         (member.game_id ?? "").toLocaleLowerCase("uk-UA").includes(normalizedQuery)
       );
     }
@@ -963,7 +972,10 @@ export default async function PreviewSection({
                         {member.game_id ? `Ігровий ID: ${member.game_id} · ` : ""}У спільноті з {new Date(member.created_at).toLocaleDateString("uk-UA")}
                       </div>
                     </div>
-                    <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "ЗАСТАРІЛА РОЛЬ", leader: "Президент", moderator: "МОДЕРАТОР", senior: "СТАРШИЙ", local: "УЧАСНИК", junior: "МОЛОДШИЙ" } as Record<string, string>)[member.role] ?? member.role}</span>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 5, maxWidth: 220 }}>
+                      <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "Застаріла роль", leader: "Президент", moderator: "Модератор", senior: "Старший учасник", local: "Учасник", junior: "Молодший учасник" } as Record<string, string>)[member.role] ?? member.role}</span>
+                      {member.customRoles.map((customRole) => <span className="role purple" key={customRole.id}>{customRole.name}</span>)}
+                    </div>
                     <span aria-hidden="true" style={{ color: "#bb8aff", fontSize: 18 }}>↗</span>
                   </Link>
                 ))}
