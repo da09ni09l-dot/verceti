@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Template = { id: string; title: string; category: string; description: string; body_template: string };
@@ -25,14 +25,17 @@ function TryzubMark({ size = 58 }: { size?: number }) {
 }
 
 function RadagovSeal({ institution, position }: { institution: string; position: string }) {
+  const sealId = useId().replace(/:/g, "");
+  const topPathId = `radagov-seal-top-${sealId}`;
+  const bottomPathId = `radagov-seal-bottom-${sealId}`;
   return <div className="document-seal" aria-label="Внутрішня печатка UKRAINE GTA">
     <svg viewBox="0 0 200 200" className="document-seal-art" role="img" aria-label="Кругла синя печатка з тризубом">
-      <defs><path id="radagov-seal-top" d="M 25,100 A 75,75 0 0,1 175,100"/><path id="radagov-seal-bottom" d="M 175,108 A 75,75 0 0,1 25,108"/></defs>
+      <defs><path id={topPathId} d="M 25,100 A 75,75 0 0,1 175,100"/><path id={bottomPathId} d="M 175,108 A 75,75 0 0,1 25,108"/></defs>
       <circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="59"/>
-      <text className="seal-ring-text"><textPath href="#radagov-seal-top" startOffset="50%" textAnchor="middle">UKRAINE GTA</textPath></text>
-      <text className="seal-ring-small"><textPath href="#radagov-seal-bottom" startOffset="50%" textAnchor="middle">ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</textPath></text>
+      <text className="seal-ring-text"><textPath href={`#${topPathId}`} startOffset="50%" textAnchor="middle">UKRAINE GTA</textPath></text>
+      <text className="seal-ring-small"><textPath href={`#${bottomPathId}`} startOffset="50%" textAnchor="middle">ВНУТРІШНЯ ПЕЧАТКА · RADAGOV</textPath></text>
       <g transform="translate(68 55) scale(.32)" className="seal-trident"><path d="M100 5 C82 42 88 70 92 95 L92 125 C64 97 35 67 20 36 C10 91 38 132 78 153 L78 258 L48 258 L48 285 L152 285 L152 258 L122 258 L122 153 C162 132 190 91 180 36 C165 67 136 97 108 125 L108 95 C112 70 118 42 100 5 Z"/><path d="M100 150 L100 258 M78 177 L45 151 M122 177 L155 151"/></g>
-      <text x="100" y="163" className="seal-center-label">{(institution || "RADAGOV").slice(0, 18)}</text>
+      <text x="100" y="163" className="seal-center-label">{(institution.trim() || "RADAGOV").slice(0, 18)}</text>
     </svg>
     <span className="seal-position">{position || "ПОСАДА"}</span>
     <span className="seal-game-mark">ІГРОВИЙ ДОКУМЕНТ</span>
@@ -216,30 +219,30 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
     }
 
     {selected && <section className="panel document-print-root" style={{ marginTop: 18 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div><div className="eyebrow">ОФІЦІЙНИЙ ДОКУМЕНТ № {selected.document_number}</div><h2 style={{ marginTop: 8 }}>{selected.title}</h2><p className="muted">{statusLabels[selected.status]}</p></div>
+      <div className="document-no-print" style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div><div className="eyebrow">ВНУТРІШНІЙ ДОКУМЕНТ № {selected.document_number}</div><h2 style={{ marginTop: 8 }}>{selected.title}</h2><p className="muted">{statusLabels[selected.status]}</p></div>
         <button className="btn secondary document-no-print" type="button" onClick={() => window.print()}>Зберегти як PDF (A4)</button>
         {canDelete && <button className="btn secondary" type="button" onClick={() => void deleteDocument()} disabled={busy} style={{ background: "#8f303f", borderColor: "#b94b5c" }}>Видалити документ</button>}
       </div>
-      {canEdit && selected.created_by === userId && selected.status === "draft" ? <>
+      {canEdit && selected.created_by === userId && selected.status === "draft" ? <div className="document-no-print">
         <label>Назва</label><input value={title} onChange={(event) => setTitle(event.target.value)} />
         <label style={{ display: "block", marginTop: 10 }}>Текст</label><textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} style={{ width: "100%" }} />
         <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy} style={{ marginTop: 10 }}>Зберегти зміни</button>
-      </> : null}
+      </div> : null}
       <div className="document-print-heading"><DocumentLetterhead/><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div>
       <div className="document-print-content">{selected.content}</div>
       <div className="document-print-signatures">
         <strong>Підпис та внутрішня печатка</strong>
         {selectedSignatures.length === 0 ? <p className="muted">Документ ще не підписаний.</p> : <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
           {selectedSignatures.map((item) => <div key={item.signer_id} style={{ minWidth: 190 }}>
-            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <RadagovSeal institution={item.stamp_snapshot.split("\n")[1] || "УСТАНОВА"} position={item.stamp_snapshot.split("\n")[0] || "ПОСАДА"}/>}
+            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <RadagovSeal institution={item.stamp_snapshot.split("\n").slice(1).join(" ").trim() || "RADAGOV"} position={item.stamp_snapshot.split("\n")[0]?.trim() || "ПОСАДА"}/>}
             <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{new Date(item.signed_at).toLocaleString("uk-UA")}</div>
           </div>)}
         </div>}
       </div>
       {canEdit && ["draft","pending_approval"].includes(selected.status) && !ownSignature && <button className="btn" type="button" onClick={() => void signDocument()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 16 }}>Підписати документ і поставити печатку</button>}
       {canEdit && selected.created_by === userId && selected.status === "draft" && ownSignature && <button className="btn" type="button" onClick={() => void submitDocument()} disabled={busy} style={{ marginTop: 16 }}>Надіслати на погодження</button>}
-      {canReview && selected.status === "pending_approval" && <div style={{ marginTop: 18, borderTop: "1px solid var(--border, rgba(255,255,255,.15))", paddingTop: 16 }}>
+      {canReview && selected.status === "pending_approval" && <div className="document-no-print" style={{ marginTop: 18, borderTop: "1px solid var(--border, rgba(255,255,255,.15))", paddingTop: 16 }}>
         <h3>Рішення розробника / президента</h3>
         <label>Коментар або причина відхилення</label>
         <textarea rows={3} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} style={{ width: "100%" }} />
