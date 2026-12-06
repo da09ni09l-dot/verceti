@@ -109,6 +109,12 @@ export default async function AdminPage({
     created_at: string;
     is_main_admin: boolean;
   }[];
+  const { data: memberRolesData } = members.length
+    ? await supabase.rpc("radagov_list_public_user_roles_batch", { p_user_ids: members.map((member) => member.id) })
+    : { data: {} };
+  const memberRoles = memberRolesData && typeof memberRolesData === "object"
+    ? memberRolesData as Record<string, { id: string; name: string }[]>
+    : {};
 
   const { data: newsList, error: newsError } = canNewsView
     ? await supabase
@@ -695,9 +701,12 @@ export default async function AdminPage({
                   >
                     <strong>{member.nickname}</strong>
 
-                    <span className="tag">
-                      {roleLabels[member.role] ?? member.role}
-                    </span>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 5 }}>
+                      <span className="tag">{roleLabels[member.role] ?? member.role}</span>
+                      {(Array.isArray(memberRoles[member.id]) ? memberRoles[member.id] : []).map((assignedRole) => (
+                        <span className="tag" key={assignedRole.id}>{assignedRole.name}</span>
+                      ))}
+                    </div>
                   </div>
 
                   <p
