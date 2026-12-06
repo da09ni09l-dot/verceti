@@ -6,7 +6,7 @@ import CallActions from "./CallActions";
 
 const roleLabels: Record<string, string> = {
   founder: "ЗАСНОВНИК",
-  leader: "ЛІДЕР",
+  leader: "ПРЕЗИДЕНТ",
   admin: "ЗАСТАРІЛА РОЛЬ",
   moderator: "МОДЕРАТОР",
   senior: "СТАРШИЙ УЧАСНИК",
