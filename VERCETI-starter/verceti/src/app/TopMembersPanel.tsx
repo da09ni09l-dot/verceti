@@ -25,7 +25,7 @@ const medals = ["🥇", "🥈", "🥉"];
 const roleLabels: Record<string, string> = {
   founder: "ЗАСНОВНИК",
   admin: "ЗАСТАРІЛА РОЛЬ",
-  leader: "ЛІДЕР",
+  leader: "ПРЕЗИДЕНТ",
   moderator: "МОДЕРАТОР",
   senior: "СТАРШИЙ УЧАСНИК",
   local: "УЧАСНИК",
