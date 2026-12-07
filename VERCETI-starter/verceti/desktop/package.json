@@ -1,0 +1,33 @@
+{
+  "name": "rada-gov-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RADA GOV desktop launcher for Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "gov.rada.desktop",
+    "productName": "RADA GOV",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "RADA-GOV-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RADA GOV"
+    }
+  }
+}
