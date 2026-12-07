@@ -4237,3 +4237,163 @@ body.ukraine-gta-shell {
   .radagov-office-topnav a{flex:0 0 auto;padding:8px 10px;font-size:11px;border:1px solid #365783;border-radius:8px;background:#102747}
   .radagov-office-topnav a.active{background:#0758bd;border-color:#75a9e8;color:#fff}
 }
+
+
+/* Main portal — match the RADAGOV document-office institutional interface */
+.app-shell.ukraine-gta-shell>.sidebar{
+  padding:22px 15px;gap:22px;border-right:1px solid #294b78;
+  background:linear-gradient(180deg,#081a35 0%,#07162d 100%);
+  box-shadow:8px 0 28px #0003;
+}
+.app-shell.ukraine-gta-shell .brand{
+  padding:10px 12px;color:#f0d99b;font:700 19px Georgia,serif;
+  letter-spacing:.035em;white-space:normal;text-shadow:0 1px 12px #d8b96e22;
+}
+.app-shell.ukraine-gta-shell .brand small{
+  color:#a9bfdc;font:600 9px Arial,sans-serif;letter-spacing:.12em;line-height:1.6;
+}
+.app-shell.ukraine-gta-shell .menu{gap:14px}
+.app-shell.ukraine-gta-shell .menu-group{gap:4px}
+.app-shell.ukraine-gta-shell .menu-group-title{
+  color:#d8b96e;font-size:9px;letter-spacing:.14em;padding:0 11px;
+}
+.app-shell.ukraine-gta-shell .menu a,
+.app-shell.ukraine-gta-shell .menu-link{
+  min-height:40px;padding:9px 11px;border:1px solid transparent;border-radius:8px;
+  color:#c4d3e8;font-size:12px;gap:10px;transition:background .18s,border-color .18s,color .18s;
+}
+.app-shell.ukraine-gta-shell .menu a:hover,
+.app-shell.ukraine-gta-shell .menu a.active,
+.app-shell.ukraine-gta-shell .menu-link:hover,
+.app-shell.ukraine-gta-shell .menu-link.active{
+  transform:none;color:#fff;background:linear-gradient(100deg,#12457f,#102b4d);
+  border-color:#456b9b;box-shadow:inset 3px 0 #d8b96e,0 4px 12px #0002;
+}
+.app-shell.ukraine-gta-shell .menu-icon{color:#e0c477;font-size:16px}
+.app-shell.ukraine-gta-shell .sidebar-foot{
+  padding:13px;border:1px solid #365783;border-radius:9px;
+  background:linear-gradient(145deg,#122d50,#0b1d37);
+  color:#b8cbe4;font-size:10px;line-height:1.7;box-shadow:none;
+}
+.app-shell.ukraine-gta-shell .sidebar-foot strong{color:#f0d99b!important}
+.app-shell.ukraine-gta-shell>.main{padding:22px clamp(14px,2vw,30px) 38px}
+.app-shell.ukraine-gta-shell .topbar{
+  min-height:68px;margin-bottom:20px;padding:0 0 14px;
+  border-bottom:1px solid #294b78;gap:14px;
+}
+.app-shell.ukraine-gta-shell .topbar .eyebrow{color:#d8b96e;font-size:9px;letter-spacing:.14em}
+.app-shell.ukraine-gta-shell .topbar h1{
+  margin-top:5px;color:#f3f6fc;font:700 clamp(23px,2.3vw,30px) Georgia,serif;
+  letter-spacing:0;
+}
+.app-shell.ukraine-gta-shell .topbar nav{gap:7px!important}
+.app-shell.ukraine-gta-shell .topbar nav .btn{
+  min-height:38px!important;padding:8px 12px;border-radius:8px;
+  font-size:11px;letter-spacing:.01em;box-shadow:none;
+}
+.app-shell.ukraine-gta-shell .topbar-user{gap:8px!important}
+.app-shell.ukraine-gta-shell .user-pill{
+  padding:6px 10px;border:1px solid #365783;border-radius:9px;
+  background:#102747;font-size:11px;
+}
+.app-shell.ukraine-gta-shell .avatar{
+  width:33px;height:33px;min-width:33px;border:1px solid #9cabc0;
+  background:linear-gradient(145deg,#d9c17e,#42658d);color:#102747;box-shadow:none;
+}
+.app-shell.ukraine-gta-shell .topbar-user .btn{min-height:36px;padding:8px 11px;font-size:10px}
+.app-shell.ukraine-gta-shell .welcome{
+  min-height:230px;margin-bottom:17px;padding:clamp(20px,3vw,32px);
+  border:1px solid #45658c;border-radius:10px;
+  background:linear-gradient(110deg,#102d51,#0b1d38 75%,#102849);
+  box-shadow:0 10px 30px #0003;
+}
+.app-shell.ukraine-gta-shell .welcome::before{
+  background:radial-gradient(circle at 86% 35%,#d8b96e18,transparent 36%),
+    linear-gradient(120deg,transparent 45%,#ffffff05);
+}
+.app-shell.ukraine-gta-shell .welcome::after{color:#d8b96e0b}
+.app-shell.ukraine-gta-shell .welcome .eyebrow{color:#e0c477}
+.app-shell.ukraine-gta-shell .welcome h1{
+  max-width:760px;color:#f4f6fb;font:700 clamp(25px,3.4vw,39px) Georgia,serif;
+  letter-spacing:0;line-height:1.18;
+}
+.app-shell.ukraine-gta-shell .welcome p{color:#c0cee1;font-size:12px;line-height:1.7}
+.app-shell.ukraine-gta-shell .welcome .btn{min-height:38px;padding:9px 13px;font-size:11px}
+.app-shell.ukraine-gta-shell .vercetti-stats{gap:12px;margin-bottom:18px}
+.app-shell.ukraine-gta-shell .vercetti-stat-card{
+  min-height:126px;padding:17px;border:1px solid #294b78;border-radius:10px;
+  background:linear-gradient(145deg,#102b4d,#091b34);
+  box-shadow:0 8px 24px #0003;
+}
+.app-shell.ukraine-gta-shell .stat-label{color:#b9cbe2;font-size:10px;letter-spacing:.07em}
+.app-shell.ukraine-gta-shell .stat-icon{
+  width:34px;height:34px;border:1px solid #8d7541;border-radius:8px;
+  color:#e5c879;background:#d8b96e12;font-size:16px;
+}
+.app-shell.ukraine-gta-shell .stat-value{margin-top:8px;color:#f4f6fb;font-size:26px}
+.app-shell.ukraine-gta-shell .stat-note{color:#aebfd5;font-size:10px}
+.app-shell.ukraine-gta-shell .stat-decoration{color:#d8b96e0c}
+.app-shell.ukraine-gta-shell .ukraine-gta-section-heading h2,
+.app-shell.ukraine-gta-shell .panel h2{font-family:Georgia,serif;letter-spacing:.01em}
+.app-shell.ukraine-gta-shell .ukraine-gta-service-card,
+.app-shell.ukraine-gta-shell .ukraine-gta-governance-card{
+  border-color:#294b78;border-radius:10px;
+  background:linear-gradient(145deg,#102b4d,#091b34);
+}
+.app-shell.ukraine-gta-shell .ukraine-gta-service-card:hover,
+.app-shell.ukraine-gta-shell .ukraine-gta-governance-card:hover{
+  border-color:#b89b5b;transform:translateY(-2px);
+}
+.app-shell.ukraine-gta-shell .ukraine-gta-service-icon{
+  width:35px;height:35px;border-color:#806d43;border-radius:8px;
+  color:#e5c879;background:#d8b96e12;
+}
+.app-shell.ukraine-gta-shell .ukraine-gta-service-title,
+.app-shell.ukraine-gta-shell .ukraine-gta-governance-card h3{color:#f0f4fb}
+.app-shell.ukraine-gta-shell .panel,
+.app-shell.ukraine-gta-shell .premium-notices-panel{
+  border:1px solid #294b78;border-radius:10px;
+  background:linear-gradient(145deg,#102747,#091b35);
+  box-shadow:0 8px 24px #0003;
+}
+.app-shell.ukraine-gta-shell .premium-notice{
+  border-color:#294b78;border-radius:8px;background:#0c213e;
+}
+.app-shell.ukraine-gta-shell .premium-notice:hover{border-color:#9b8450;background:#102b4d}
+.app-shell.ukraine-gta-shell .premium-notice-title{color:#edf3fc}
+.app-shell.ukraine-gta-shell .premium-notice-detail{color:#b3c4da}
+.app-shell.ukraine-gta-shell .premium-notice-time{color:#8fa8c8}
+.app-shell.ukraine-gta-shell .premium-notice-number{color:#d8b96e40}
+.app-shell.ukraine-gta-shell .premium-notices-footer{
+  border-top:1px solid #294b78;color:#9fb4d0;
+}
+.app-shell.ukraine-gta-shell .tag{
+  border-color:#526d91;border-radius:7px;background:#112d50;color:#e0c477;
+}
+.app-shell.ukraine-gta-shell .tag:hover{border-color:#d8b96e}
+@media(max-width:1100px){
+  .app-shell.ukraine-gta-shell .topbar{flex-wrap:wrap}
+  .app-shell.ukraine-gta-shell .topbar-heading{flex:1 1 160px}
+  .app-shell.ukraine-gta-shell .topbar nav{order:3;flex:1 1 100%;justify-content:flex-start!important}
+  .app-shell.ukraine-gta-shell .topbar-user{margin-left:auto}
+}
+@media(max-width:760px){
+  .app-shell.ukraine-gta-shell>.sidebar{padding:16px 13px}
+  .app-shell.ukraine-gta-shell>.main{padding:14px 12px 28px}
+  .app-shell.ukraine-gta-shell .topbar{align-items:flex-start;margin-bottom:14px;padding-bottom:11px}
+  .app-shell.ukraine-gta-shell .topbar nav{overflow-x:auto;flex-wrap:nowrap!important;padding:2px 0 6px}
+  .app-shell.ukraine-gta-shell .topbar nav .btn{flex:0 0 auto}
+  .app-shell.ukraine-gta-shell .topbar-user{max-width:100%}
+  .app-shell.ukraine-gta-shell .user-pill{min-width:0}
+  .app-shell.ukraine-gta-shell .welcome{min-height:190px;padding:19px;border-radius:9px}
+  .app-shell.ukraine-gta-shell .vercetti-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-shell.ukraine-gta-shell .ukraine-gta-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .app-shell.ukraine-gta-shell .topbar-user{display:none!important}
+  .app-shell.ukraine-gta-shell .topbar nav{gap:5px!important}
+  .app-shell.ukraine-gta-shell .topbar nav .btn{font-size:10px;padding:8px 9px}
+  .app-shell.ukraine-gta-shell .vercetti-stats{grid-template-columns:minmax(0,1fr)}
+  .app-shell.ukraine-gta-shell .ukraine-gta-service-grid{grid-template-columns:minmax(0,1fr)}
+  .app-shell.ukraine-gta-shell .ukraine-gta-section-heading{align-items:flex-start}
+}
