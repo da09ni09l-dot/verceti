@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import TestsSection from "./TestsSection";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../../logout/actions";
 import { createNews, deleteNews, toggleNewsPin } from "../../admin/actions";
@@ -148,6 +148,13 @@ export default async function PreviewSection({
 }) {
   const { section } = await params;
   const { status, q = "", recipient, view } = await searchParams;
+
+  const supportedSections = new Set([
+    "documents", "workshop", "products", "chat", "voice", "streams", "music", "media",
+    "forms", "members", "stats", "events", "notifications", "news", "settings",
+    "rules", "rewards", "tests", "activity"
+  ]);
+  if (!supportedSections.has(section)) notFound();
 
   const supabase = await createClient();
 
@@ -1122,7 +1129,7 @@ export default async function PreviewSection({
                       >
                         <input
                           type="hidden"
-                          name="news_id"
+                          name="id"
                           value={item.id}
                         />
                         <input type="hidden" name="return_to" value="/preview/news" />
