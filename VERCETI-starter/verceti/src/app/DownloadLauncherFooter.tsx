@@ -3,11 +3,16 @@ export default function DownloadLauncherFooter() {
     <footer className="verceti-download-footer">
       <div className="verceti-download-footer__copy">
         <strong>RADA GOV ДЛЯ WINDOWS</strong>
-        <span>Повноцінний настільний доступ до всіх розділів RADA GOV · Windows 10/11 · x64</span>
+        <span>Настільний застосунок для всіх розділів RADA GOV · Windows 10/11 · x64</span>
       </div>
-      <span className="verceti-download-footer__button" aria-live="polite">
-        Оновлення застосунку готується
-      </span>
+      <a
+        className="verceti-download-footer__button"
+        href="https://github.com/da09ni09l-dot/verceti/actions/runs/47829195845"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Завантажити застосунок для Windows
+      </a>
     </footer>
   );
 }
