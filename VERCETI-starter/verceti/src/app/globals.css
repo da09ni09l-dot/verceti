@@ -4397,3 +4397,62 @@ body.ukraine-gta-shell {
   .app-shell.ukraine-gta-shell .ukraine-gta-service-grid{grid-template-columns:minmax(0,1fr)}
   .app-shell.ukraine-gta-shell .ukraine-gta-section-heading{align-items:flex-start}
 }
+
+
+/* RADAGOV document office — remove duplicated masthead and tighten workspace */
+.radagov-office{margin:0 auto!important;max-width:1720px}
+.radagov-office-scene{grid-template-columns:196px minmax(0,1fr)!important;min-height:calc(100vh - 120px)!important}
+.radagov-office-sidebar{gap:3px!important;padding:18px 9px 12px!important}
+.radagov-office-sidebar>a{padding:10px 11px!important;font-size:12px!important;border-radius:8px!important}
+.radagov-office-sidebar-motto{font-size:19px!important}
+.radagov-office-building{height:92px!important;font-size:64px!important}
+.radagov-office-main{padding:10px 14px 24px!important}
+.radagov-office-header{margin-bottom:9px!important}
+.radagov-office-breadcrumb{font-size:11px!important;margin-bottom:6px!important}
+.radagov-office-heading{gap:11px!important}
+.radagov-office-heading-icon{width:44px!important;height:44px!important;border-radius:10px!important;font-size:27px!important}
+.radagov-office-heading h1{font-size:clamp(22px,2.2vw,29px)!important}
+.radagov-office-heading p{font-size:12px!important}
+.radagov-office-workspace{gap:11px!important}
+.radagov-office-editor,.radagov-office-preview-shell{padding:11px!important;border-radius:12px!important}
+.radagov-office-panel-title{font-size:14px!important;margin-bottom:9px!important}
+.radagov-office-fields{gap:6px!important}
+.radagov-office-fields>label{font-size:12px!important;gap:7px!important}
+.radagov-office-fields select,.radagov-office-fields input,.radagov-office-edit-area input,.radagov-office-edit-area textarea,.radagov-office-review textarea,.radagov-office-signature-grid input{padding:8px 10px!important;font-size:12px!important}
+.radagov-office-actions{gap:7px!important}
+.radagov-office-actions .btn,.radagov-office-preview-toolbar .btn{min-height:34px!important;padding:7px 10px!important;font-size:10px!important}
+.radagov-office-preview-toolbar{margin-bottom:8px!important}
+.radagov-office-registry,.radagov-office-signature-settings{margin-top:14px!important}
+.radagov-global-navigation{grid-template-columns:auto minmax(0,1fr) auto!important;gap:10px!important;min-height:64px!important;margin-bottom:12px!important;padding:7px 16px!important}
+.radagov-global-trident{width:38px!important;height:42px!important}
+.radagov-global-brand{gap:8px!important}
+.radagov-global-brand b{font-size:14px!important}
+.radagov-global-brand small,.radagov-global-account small{font-size:10px!important}
+.radagov-global-links{gap:2px!important}
+.radagov-global-links a{gap:5px!important;padding:7px 7px!important;font-size:11px!important}
+.radagov-global-links a span{width:21px!important;height:21px!important;flex-basis:21px!important;font-size:12px!important}
+.radagov-global-account{gap:7px!important;padding-left:9px!important;font-size:11px!important}
+.radagov-global-quick{gap:5px!important}
+.radagov-global-quick .btn{min-height:30px!important;padding:6px 8px!important;font-size:9px!important;border-radius:7px!important}
+@media(max-width:1050px){
+ .radagov-global-navigation{grid-template-columns:minmax(0,1fr) auto!important}
+ .radagov-global-links{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;padding-bottom:2px}
+ .radagov-global-quick{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap}
+ .radagov-office-scene{grid-template-columns:174px minmax(0,1fr)!important}
+ .radagov-office-workspace{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:700px){
+ .radagov-global-navigation{gap:7px!important;padding:8px 12px!important}
+ .radagov-global-brand b{font-size:12px!important}
+ .radagov-global-brand small{font-size:9px!important}
+ .radagov-global-account{display:none!important}
+ .radagov-global-links a{padding:6px!important;font-size:10px!important}
+ .radagov-office-scene{grid-template-columns:minmax(0,1fr)!important}
+ .radagov-office-sidebar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;padding:8px!important;border-right:0!important;border-bottom:1px solid #254a7b}
+ .radagov-office-sidebar>a{padding:8px!important;font-size:11px!important}
+ .radagov-office-sidebar-motto{display:none!important}
+ .radagov-office-main{padding:10px!important}
+ .radagov-office-fields>label{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+ .radagov-office-actions{flex-wrap:wrap}
+ .radagov-office-actions .btn{flex:1 1 auto}
+}
