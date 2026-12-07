@@ -183,11 +183,12 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
       return;
     }
 
-    const printWindow = window.open("", "_blank", "noopener,noreferrer");
+    const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setError("Браузер заблокував вікно PDF. Дозволь спливаючі вікна для цього сайту та повтори спробу.");
       return;
     }
+    printWindow.opener = null;
 
     const styles = Array.from(window.document.head.querySelectorAll('link[rel="stylesheet"], style'))
       .map((node) => node.outerHTML)
