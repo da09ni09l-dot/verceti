@@ -37,7 +37,7 @@ export default async function SectionNavigation({ section }: { section: string }
     <div className="radagov-global-navigation">
       <div className="radagov-global-brand"><svg className="radagov-global-trident" viewBox="0 0 100 112" aria-label="Тризуб"><path d="M50 5 C44 17 43 27 46 38 L46 48 C37 39 27 29 22 17 C19 39 27 54 42 62 L42 91 L32 91 L32 101 L68 101 L68 91 L58 91 L58 62 C73 54 81 39 78 17 C73 29 63 39 54 48 L54 38 C57 27 56 17 50 5 Z M50 53 L50 91 M42 70 L31 61 M58 70 L69 61" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg><span><b>ВЕРХОВНА РАДА УКРАЇНИ</b><small>Єдина державна система</small></span></div>
       <nav className="radagov-global-links" aria-label="Головна навігація">
-        {mainLinks.map(([href, icon, label]) => <Link key={href} className={(section === href || (href === "overview" && section === "overview")) ? "active" : undefined} href={href === "overview" ? "/" : `/preview/${href}`}><span>{icon}</span>{label}</Link>)}
+        {mainLinks.map(([href, icon, label]) => <Link key={href} className={(section === href || (href === "overview" && section === "overview")) ? "active" : undefined} href={href === "overview" ? "/" : `/preview/${href}`}><span aria-hidden="true">{icon}</span>{label}</Link>)}
       </nav>
       <div className="radagov-global-account">{user && <><span className="radagov-global-user-icon">●</span><span><b>{user.user_metadata?.nickname ?? user.email?.split("@")[0] ?? "Користувач"}</b><small>{activeRole === "leader" ? "Президент" : activeRole === "founder" ? "Адміністрація" : "Учасник порталу"}</small></span></>}</div>
       <div className="radagov-global-quick">
