@@ -1,6 +1,6 @@
 # RADA GOV for Windows
 
-The desktop app opens the live RADA GOV website at https://radagov.vercel.app. Authentication, permissions, and application data continue to use the existing RADA GOV backend.
+The Windows NSIS installer is a complete desktop application package: it includes the Electron runtime, application shell, uninstaller, Start Menu entry, and optional desktop shortcut. Downloading the installer from the public GitHub Release does not require signing in to GitHub. After installation, the app opens https://radagov.vercel.app; signing in to RADA GOV itself still uses the user's normal portal account. Authentication, permissions, and application data continue to use the existing RADA GOV backend.
 
 ## Automatic updates
 
@@ -17,6 +17,6 @@ npm run dist:win
 
 The Windows x64 NSIS installer and update metadata are written to `release/`.
 
-The first sign-in happens inside the desktop app. Browser cookies are not copied into Electron; users sign in once in the desktop app. Website and desktop sessions use the same RADA GOV account and backend.
+The first sign-in happens inside the desktop app using the user's RADA GOV account. No GitHub account is needed to download, install, update, or use the public installer. Website and desktop sessions use the same RADA GOV account and backend.
 
 The installer is currently unsigned. Windows SmartScreen may show a warning during installation.

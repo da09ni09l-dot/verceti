@@ -1,6 +1,6 @@
 {
   "name": "rada-gov-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "RADA GOV desktop launcher for Windows",
   "main": "main.cjs",
@@ -18,16 +18,30 @@
   "build": {
     "appId": "gov.rada.desktop",
     "productName": "RADA GOV",
-    "directories": { "output": "release" },
-    "files": ["main.cjs", "package.json"],
-    "publish": [{
-      "provider": "github",
-      "owner": "da09ni09l-dot",
-      "repo": "verceti",
-      "releaseType": "release"
-    }],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "da09ni09l-dot",
+        "repo": "verceti",
+        "releaseType": "release"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "RADA-GOV-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
