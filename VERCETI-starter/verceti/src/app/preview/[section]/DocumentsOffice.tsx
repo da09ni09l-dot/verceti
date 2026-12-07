@@ -170,88 +170,93 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
     else { setMessage(decision === "approved" ? "Документ погоджено." : "Документ відхилено."); setReviewNote(""); await load(); }
   }
 
-  return <div style={{ marginTop: 22 }}>
-    <div className="panel">
-      <h2 style={{ marginTop: 0 }}>Особистий електронний підпис і печатка</h2>
-      <p className="muted">Ці реквізити зберігаються у твоєму обліковому записі. Під час підписання до документа додається незмінний знімок підпису та печатки.</p>
-      <label>ПІБ для підпису</label>
-      <input value={signatureText} onChange={(event) => setSignatureText(event.target.value)} maxLength={100} placeholder="Наприклад: Іван Петренко" disabled={!canEdit} />
-      <label style={{ display: "block", marginTop: 12 }}>Посада</label>
-      <input value={positionText} onChange={(event) => setPositionText(event.target.value)} maxLength={100} placeholder="Наприклад: Міністр" disabled={!canEdit} />
-      <label style={{ display: "block", marginTop: 12 }}>Установа / підрозділ</label>
-      <input value={institutionText} onChange={(event) => setInstitutionText(event.target.value)} maxLength={120} placeholder="Наприклад: Міністерство внутрішніх справ" disabled={!canEdit} />
-      <p className="muted" style={{ fontSize: 11 }}>Внутрішній реквізит порталу для рольової гри — не державна печатка та не КЕП.</p>
-      <div className="document-signature-preview"><div className="document-preview-signature">{signatureText.trim() || "Ваш підпис"}</div><RadagovSeal institution={institutionText.trim()} position={positionText.trim()}/></div>
-      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 12 }}>Зберегти реквізити</button>}
+  const previewTitle = title.trim() || selected?.title || "Назва документа";
+  const previewContent = content || selected?.content || "Текст документа з’явиться тут після вибору шаблону.";
+  const previewNumber = selected?.document_number ? String(selected.document_number).padStart(3, "0") : "Автоматично";
+  const previewDate = selected?.created_at ? new Date(selected.created_at).toLocaleDateString("uk-UA") : new Date().toLocaleDateString("uk-UA");
+
+  return <div className="radagov-office">
+    <header className="radagov-office-header">
+      <div className="radagov-office-breadcrumb">⌂　/　Документообіг</div>
+      <div className="radagov-office-heading">
+        <div className="radagov-office-heading-icon">▤</div>
+        <div><h1>Створення документа</h1><p>Автоматичне заповнення документа. Тобі потрібно лише відредагувати текст.</p></div>
+      </div>
+    </header>
+
+    <div className="radagov-office-workspace">
+      {canEdit && <section className="radagov-office-editor">
+        <div className="radagov-office-panel-title"><span className="radagov-office-check">✓</span> Автоматичне заповнення</div>
+        <div className="radagov-office-fields">
+          <label>Тип документа<select value={templateId} onChange={(event) => chooseTemplate(event.target.value)}><option value="">Порожній документ</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+          <label>Номер документа<div className="radagov-office-readonly">{previewNumber}　🔒</div></label>
+          <label>Дата створення<div className="radagov-office-readonly">{previewDate}　🔒</div></label>
+          <label>Організація<div className="radagov-office-readonly">Верховна Рада України　🔒</div></label>
+          <label>Автор документа<div className="radagov-office-readonly">{signatureText.trim() || "Поточний користувач"}　🔒</div></label>
+          <label>Підписант<div className="radagov-office-readonly">{signatureText.trim() || "Не налаштовано"}　🔒</div></label>
+          <label>Печатка<div className="radagov-office-stamp-slot"><RadagovSeal institution={institutionText.trim() || "Верховна Рада України"} position={positionText.trim() || "Посада"}/><span>Державна печатка<br/>(автоматично)</span></div></label>
+        </div>
+        {templateId && <p className="radagov-office-description">{templates.find((item) => item.id === templateId)?.description}</p>}
+        <div className="radagov-office-edit-area">
+          <div className="radagov-office-panel-title">✎　Ви можете редагувати текст:</div>
+          <label>Заголовок<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Назва документа"/></label>
+          <label>Основний текст<textarea value={content} onChange={(event) => setContent(event.target.value)} rows={8} maxLength={30000} placeholder="Введи текст документа..." /></label>
+        </div>
+        <div className="radagov-office-actions">
+          <button className="btn secondary" type="button" onClick={resetEditor}>←　Назад / Новий</button>
+          <button className="btn secondary" type="button" onClick={() => void saveDocument()} disabled={busy}>▣　Зберегти чернетку</button>
+          {selected && canEdit && selected.status === "draft" && <button className="btn" type="button" onClick={() => void signDocument()} disabled={busy || signatureText.trim().length < 2}>✓　Підписати</button>}
+          {selected && canEdit && selected.status === "draft" && ownSignature && <button className="btn" type="button" onClick={() => void submitDocument()} disabled={busy}>Підписати та зареєструвати</button>}
+        </div>
+      </section>}
+
+      <section className="radagov-office-preview-shell">
+        <div className="radagov-office-preview-toolbar"><strong>◉　Попередній перегляд</strong><div><button className="btn secondary" type="button" onClick={() => window.print()}>⇩　PDF</button><button className="btn secondary" type="button" onClick={() => window.print()}>▣　Друк</button></div></div>
+        <article className="radagov-office-paper document-print-root">
+          <div className="radagov-office-paper-emblem"><TryzubMark size={58}/></div>
+          <div className="radagov-office-paper-org">ВЕРХОВНА РАДА УКРАЇНИ</div>
+          <div className="radagov-office-paper-rule"/>
+          <h2>{previewTitle}</h2>
+          <div className="radagov-office-paper-number">№ {previewNumber}</div>
+          <div className="radagov-office-paper-subtitle">{previewTitle}</div>
+          <div className="radagov-office-paper-city">м. Київ</div>
+          <div className="radagov-office-paper-content">{previewContent}</div>
+          <div className="radagov-office-paper-signature"><strong>{positionText.trim() || "Уповноважена посадова особа"}</strong><strong>{signatureText.trim() || "Підписант"}</strong></div>
+          <div className="radagov-office-paper-seal"><RadagovSeal institution={institutionText.trim() || "Верховна Рада України"} position={positionText.trim() || "Посада"}/></div>
+          <div className="radagov-office-paper-watermark">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div>
+        </article>
+        {selected && <div className="radagov-office-review">
+          <div><strong>№ {selected.document_number} · {statusLabels[selected.status]}</strong><p className="muted">{selected.category} · {new Date(selected.created_at).toLocaleString("uk-UA")}</p></div>
+          {selectedSignatures.map((item) => <p key={item.signer_id} className="muted">Підпис: {item.signature_snapshot} · {new Date(item.signed_at).toLocaleString("uk-UA")}</p>)}
+          {canReview && selected.status === "pending_approval" && <><h3>Погодження документа</h3><textarea rows={3} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} placeholder="Коментар або причина відхилення"/><div className="radagov-office-actions"><button className="btn" type="button" onClick={() => void reviewDocument("approved")} disabled={busy}>Погодити</button><button className="btn secondary" type="button" onClick={() => void reviewDocument("rejected")} disabled={busy}>Відхилити</button></div></>}
+          {canDelete && <button className="btn secondary" type="button" onClick={() => void deleteDocument()} disabled={busy}>Видалити документ</button>}
+        </div>}
+      </section>
     </div>
 
-    {canEdit && <div className="panel" style={{ marginTop: 16 }}>
-      <h2 style={{ marginTop: 0 }}>Створити документ</h2>
-      <label>Шаблон документа</label>
-      <select value={templateId} onChange={(event) => chooseTemplate(event.target.value)}>
-        <option value="">Порожній документ</option>
-        {templates.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.category}</option>)}
-      </select>
-      {templateId && <p className="muted" style={{ fontSize: 12 }}>{templates.find((item) => item.id === templateId)?.description}</p>}
-      <label style={{ display: "block", marginTop: 12 }}>Назва документа</label>
-      <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Назва документа" />
-      <label style={{ display: "block", marginTop: 12 }}>Текст документа</label>
-      <textarea value={content} onChange={(event) => setContent(event.target.value)} rows={11} maxLength={30000} placeholder="Введи текст документа..." style={{ width: "100%", resize: "vertical" }} />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-        <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy}>Зберегти чернетку</button>
-        <button className="btn secondary" type="button" onClick={resetEditor}>Новий документ</button>
-      </div>
-    </div>}
+    {message && <p className="radagov-office-success">{message}</p>}
+    {error && <p className="radagov-office-error">{error}</p>}
 
-    {message && <p style={{ color: "#8ee6a5", marginTop: 14 }}>{message}</p>}
-    {error && <p style={{ color: "#ff8f9f", marginTop: 14 }}>{error}</p>}
-
-    <h2 style={{ marginTop: 26 }}>Реєстр документів</h2>
-    {canReview && <p className="muted">Документів очікують погодження: {pending.length}</p>}
-    {documents.length === 0 ? <div className="panel"><p className="muted">Документів поки немає. Створи перший документ із шаблону.</p></div> :
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12 }}>
-        {documents.map((item) => <button key={item.id} type="button" className="panel" onClick={() => { setSelectedId(item.id); setTitle(item.title); setContent(item.content); setTemplateId(item.template_id ?? ""); setCategory(item.category); }} style={{ textAlign: "left", color: "inherit", cursor: "pointer", border: selectedId === item.id ? "1px solid #b68cff" : undefined }}>
-          <strong>№ {item.document_number} · {item.title}</strong>
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{item.category} · {new Date(item.created_at).toLocaleDateString("uk-UA")}</div>
-          <div style={{ marginTop: 10 }}><span className="role">{statusLabels[item.status]}</span></div>
-        </button>)}
-      </div>
-    }
-
-    {selected && <section className="panel document-print-root" style={{ marginTop: 18 }}>
-      <div className="document-no-print" style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div><div className="eyebrow">ВНУТРІШНІЙ ДОКУМЕНТ № {selected.document_number}</div><h2 style={{ marginTop: 8 }}>{selected.title}</h2><p className="muted">{statusLabels[selected.status]}</p></div>
-        <button className="btn secondary document-no-print" type="button" onClick={() => window.print()}>Зберегти як PDF (A4)</button>
-        {canDelete && <button className="btn secondary" type="button" onClick={() => void deleteDocument()} disabled={busy} style={{ background: "#8f303f", borderColor: "#b94b5c" }}>Видалити документ</button>}
-      </div>
-      {canEdit && selected.created_by === userId && selected.status === "draft" ? <div className="document-no-print">
-        <label>Назва</label><input value={title} onChange={(event) => setTitle(event.target.value)} />
-        <label style={{ display: "block", marginTop: 10 }}>Текст</label><textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} style={{ width: "100%" }} />
-        <button className="btn" type="button" onClick={() => void saveDocument()} disabled={busy} style={{ marginTop: 10 }}>Зберегти зміни</button>
-      </div> : null}
-      <div className="document-print-heading"><DocumentLetterhead/><div className="document-print-kicker">RADAGOV · ВНУТРІШНІЙ ДОКУМЕНТ</div><h1>{selected.title}</h1><div className="document-print-meta">№ {selected.document_number} · {new Date(selected.created_at).toLocaleDateString("uk-UA")}</div></div>
-      <div className="document-print-content">{selected.content}</div>
-      <div className="document-print-signatures">
-        <strong>Підпис та внутрішня печатка</strong>
-        {selectedSignatures.length === 0 ? <p className="muted">Документ ще не підписаний.</p> : <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
-          {selectedSignatures.map((item) => <div key={item.signer_id} style={{ minWidth: 190 }}>
-            <div className="document-preview-signature">{item.signature_snapshot}</div>{item.stamp_snapshot && <RadagovSeal institution={item.stamp_snapshot.split("\n").slice(1).join(" ").trim() || "RADAGOV"} position={item.stamp_snapshot.split("\n")[0]?.trim() || "ПОСАДА"}/>}
-            <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{new Date(item.signed_at).toLocaleString("uk-UA")}</div>
-          </div>)}
+    <section className="radagov-office-registry">
+      <div><h2>Реєстр документів</h2><p className="muted">Мої документи, документи установи та документи на погодженні</p></div>
+      {canReview && <span className="radagov-office-counter">На погодженні: {pending.length}</span>}
+      {documents.length === 0 ? <div className="panel">Документів поки немає. Створи перший документ із переліку шаблонів.</div> :
+        <div className="radagov-office-document-list">
+          {documents.map((item) => <button key={item.id} type="button" className={`radagov-office-document-card ${selectedId === item.id ? "is-selected" : ""}`} onClick={() => { setSelectedId(item.id); setTitle(item.title); setContent(item.content); setTemplateId(item.template_id ?? ""); setCategory(item.category); }}>
+            <span className="radagov-office-document-icon">▤</span><span><strong>{item.title}</strong><small>№ {item.document_number} · {item.category} · {new Date(item.created_at).toLocaleDateString("uk-UA")}</small></span><span className="radagov-office-document-status">{statusLabels[item.status]}</span>
+          </button>)}
         </div>}
+    </section>
+    <section className="radagov-office-signature-settings panel">
+      <h2>Особистий електронний підпис і печатка</h2>
+      <p className="muted">Реквізити використовуються під час підписання внутрішніх рольових документів RADAGOV. Це не державна печатка та не КЕП.</p>
+      <div className="radagov-office-signature-grid">
+        <label>ПІБ для підпису<input value={signatureText} onChange={(event) => setSignatureText(event.target.value)} maxLength={100} placeholder="ПІБ" disabled={!canEdit}/></label>
+        <label>Посада<input value={positionText} onChange={(event) => setPositionText(event.target.value)} maxLength={100} placeholder="Посада" disabled={!canEdit}/></label>
+        <label>Установа / підрозділ<input value={institutionText} onChange={(event) => setInstitutionText(event.target.value)} maxLength={120} placeholder="Установа" disabled={!canEdit}/></label>
       </div>
-      {canEdit && ["draft","pending_approval"].includes(selected.status) && !ownSignature && <button className="btn" type="button" onClick={() => void signDocument()} disabled={busy || signatureText.trim().length < 2} style={{ marginTop: 16 }}>Підписати документ і поставити печатку</button>}
-      {canEdit && selected.created_by === userId && selected.status === "draft" && ownSignature && <button className="btn" type="button" onClick={() => void submitDocument()} disabled={busy} style={{ marginTop: 16 }}>Надіслати на погодження</button>}
-      {canReview && selected.status === "pending_approval" && <div className="document-no-print" style={{ marginTop: 18, borderTop: "1px solid var(--border, rgba(255,255,255,.15))", paddingTop: 16 }}>
-        <h3>Рішення розробника / президента</h3>
-        <label>Коментар або причина відхилення</label>
-        <textarea rows={3} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} style={{ width: "100%" }} />
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-          <button className="btn" type="button" onClick={() => void reviewDocument("approved")} disabled={busy}>Погодити</button>
-          <button className="btn secondary" type="button" onClick={() => void reviewDocument("rejected")} disabled={busy}>Відхилити</button>
-        </div>
-      </div>}
-      {selected.status === "rejected" && selected.rejection_reason && <p style={{ color: "#ffadad", marginTop: 14 }}>Причина відхилення: {selected.rejection_reason}</p>}
-    </section>}
+      {canEdit && <button className="btn" type="button" onClick={() => void saveSignature()} disabled={busy || signatureText.trim().length < 2}>Зберегти реквізити</button>}
+    </section>
   </div>;
+}
 }
