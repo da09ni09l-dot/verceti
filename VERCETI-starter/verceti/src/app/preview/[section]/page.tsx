@@ -1,6 +1,7 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 
-import TestsSection from "./TestsSection";
+const TestsSection = dynamic(() => import("./TestsSection"));
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../../logout/actions";
@@ -12,18 +13,18 @@ import {
 } from "./rule-actions";
 
 import SectionNavigation from "./SectionNavigation";
-import ChatRoom from "./ChatRoom";
-import AvatarUploader from "../../AvatarUploader";
-import RewardsWheel from "./RewardsWheel";
-import MediaRoom from "./MediaRoom";
-import ApplicationsSection from "./ApplicationsSection";
-import StatsSection from "./StatsSection";
-import ProductsBoard from "./ProductsBoard";
-import WorkshopBooking from "./WorkshopBooking";
+const ChatRoom = dynamic(() => import("./ChatRoom"));
+const AvatarUploader = dynamic(() => import("../../AvatarUploader"));
+const RewardsWheel = dynamic(() => import("./RewardsWheel"));
+const MediaRoom = dynamic(() => import("./MediaRoom"));
+const ApplicationsSection = dynamic(() => import("./ApplicationsSection"));
+const StatsSection = dynamic(() => import("./StatsSection"));
+const ProductsBoard = dynamic(() => import("./ProductsBoard"));
+const WorkshopBooking = dynamic(() => import("./WorkshopBooking"));
 import { createRewardPrize, deleteRewardPrize } from "./rewards-actions";
 import { requestPasswordChange, completeApprovedPasswordChange } from "./password-actions";
-import UserStyleSettings from "./UserStyleSettings";
-import DocumentsOffice from "./DocumentsOffice";
+const UserStyleSettings = dynamic(() => import("./UserStyleSettings"));
+const DocumentsOffice = dynamic(() => import("./DocumentsOffice"));
 
 const descriptions: Record<string, { title: string; text: string; items: string[] }> = {
   members: {
