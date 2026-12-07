@@ -35,6 +35,10 @@ export default async function RootLayout({
 
   return (
     <html lang="uk">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="ukraine-gta-shell">
         <OnlinePresenceProvider>
           <LiveDataRefresh />
