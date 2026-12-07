@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 import "@livekit/components-styles";
@@ -13,8 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import DownloadLauncherFooter from "./DownloadLauncherFooter";
 
 export const metadata: Metadata = {
-  title: "Верховна Рада України — UKRAINE GTA",
-  description: "Єдина система державного управління UKRAINE GTA: документообіг, комунікація, навчання та державні сервіси."
+  title: "RADA GOV",
+  description: "Єдина цифрова платформа RADA GOV: державні сервіси, документообіг, комунікація та кадрове управління."
 };
 
 export default async function RootLayout({
