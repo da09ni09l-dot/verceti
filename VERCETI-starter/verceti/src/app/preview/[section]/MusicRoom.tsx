@@ -264,6 +264,8 @@ export default function MusicRoom() {
   );
 
   useEffect(() => {
+    if (pathname !== "/preview/music") return;
+
     let cancelled = false;
 
     async function loadUser() {
@@ -301,11 +303,12 @@ export default function MusicRoom() {
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+  }, [supabase, pathname]);
 
   useEffect(() => {
+    if (pathname !== "/preview/music") return;
     loadAudius("trending");
-  }, [loadAudius]);
+  }, [loadAudius, pathname]);
 
   useEffect(() => {
     if (!userId) return;
