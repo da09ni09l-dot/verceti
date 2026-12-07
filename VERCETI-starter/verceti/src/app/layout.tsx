@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import "@livekit/components-styles";
 import OnlinePresenceProvider from "./OnlinePresenceProvider";
 import PinnedSiteActions from "./PinnedSiteActions";
 import LiveDataRefresh from "./LiveDataRefresh";
 import ActivityTracker from "./preview/[section]/ActivityTracker";
-import VoiceRoom from "./preview/[section]/VoiceRoom";
+import VoiceRoomLoader from "./preview/[section]/VoiceRoomLoader";
 import CallActions from "./preview/members/[id]/CallActions";
 import { createClient } from "@/lib/supabase/server";
 import DownloadLauncherFooter from "./DownloadLauncherFooter";
@@ -44,7 +43,7 @@ export default async function RootLayout({
           <LiveDataRefresh />
           <ActivityTracker />
           {children}
-          <VoiceRoom isStaff={isStaff} canModerateVoice={canModerateVoice} />
+          <VoiceRoomLoader isStaff={isStaff} canModerateVoice={canModerateVoice} />
           {user && <CallActions currentUserId={user.id} listenForCalls />}
           <PinnedSiteActions />
           <DownloadLauncherFooter />
