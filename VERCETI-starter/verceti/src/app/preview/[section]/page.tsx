@@ -1,6 +1,7 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 
-import TestsSection from "./TestsSection";
+const TestsSection = dynamic(() => import("./TestsSection"));
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../../logout/actions";
@@ -12,18 +13,18 @@ import {
 } from "./rule-actions";
 
 import SectionNavigation from "./SectionNavigation";
-import ChatRoom from "./ChatRoom";
-import AvatarUploader from "../../AvatarUploader";
-import RewardsWheel from "./RewardsWheel";
-import MediaRoom from "./MediaRoom";
-import ApplicationsSection from "./ApplicationsSection";
-import StatsSection from "./StatsSection";
-import ProductsBoard from "./ProductsBoard";
-import WorkshopBooking from "./WorkshopBooking";
+const ChatRoom = dynamic(() => import("./ChatRoom"));
+const AvatarUploader = dynamic(() => import("../../AvatarUploader"));
+const RewardsWheel = dynamic(() => import("./RewardsWheel"));
+const MediaRoom = dynamic(() => import("./MediaRoom"));
+const ApplicationsSection = dynamic(() => import("./ApplicationsSection"));
+const StatsSection = dynamic(() => import("./StatsSection"));
+const ProductsBoard = dynamic(() => import("./ProductsBoard"));
+const WorkshopBooking = dynamic(() => import("./WorkshopBooking"));
 import { createRewardPrize, deleteRewardPrize } from "./rewards-actions";
 import { requestPasswordChange, completeApprovedPasswordChange } from "./password-actions";
-import UserStyleSettings from "./UserStyleSettings";
-import DocumentsOffice from "./DocumentsOffice";
+const UserStyleSettings = dynamic(() => import("./UserStyleSettings"));
+const DocumentsOffice = dynamic(() => import("./DocumentsOffice"));
 
 const descriptions: Record<string, { title: string; text: string; items: string[] }> = {
   members: {
@@ -50,11 +51,6 @@ const descriptions: Record<string, { title: string; text: string; items: string[
     title: "Голосові кімнати",
     text: "Голосові канали та демонстрація екрана.",
     items: ["Кілька голосових каналів", "Голосове спілкування", "Демонстрація екрана"]
-  },
-  music: {
-    title: "Музика",
-    text: "Особисті та спільні плейлисти.",
-    items: ["Особисті добірки", "Спільна черга треків", "Синхронне прослуховування"]
   },
   media: {
     title: "Фото та відео",
@@ -150,7 +146,7 @@ export default async function PreviewSection({
   const { status, q = "", recipient, view } = await searchParams;
 
   const supportedSections = new Set([
-    "documents", "workshop", "products", "chat", "voice", "streams", "music", "media",
+    "documents", "workshop", "products", "chat", "voice", "streams", "media",
     "forms", "members", "stats", "events", "notifications", "news", "settings",
     "rules", "rewards", "tests", "activity"
   ]);
@@ -178,12 +174,31 @@ export default async function PreviewSection({
     redirect("/login");
   }
 
-  const {
-    data: staffStatus,
-    error: staffError
-  } = await supabase.rpc("is_verceti_staff");
+  const [
+    { data: staffStatus, error: staffError },
+    { data: viewerRole },
+    { data: membershipStatus, error: membershipError },
+    { data: customSectionView, error: customSectionViewError },
+    { data: customSectionManage, error: customSectionManageError },
+    { data: customSectionEdit, error: customSectionEditError }
+  ] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("is_verceti_member"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "view"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "manage"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "edit"
+    })
+  ]);
 
-  const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   let canManageRules = isFounder;
   let canEditRules = isFounder;
@@ -194,23 +209,9 @@ export default async function PreviewSection({
   let canManageChat = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
-  const { data: membershipStatus, error: membershipError } =
-    await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
-  const { data: customSectionView, error: customSectionViewError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "view" }
-  );
   const hasCustomSectionView = !customSectionViewError && customSectionView === true;
-  const { data: customSectionManage, error: customSectionManageError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "manage" }
-  );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
-  const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "edit" }
-  );
   const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
   const canUseDocuments = section === "documents" && hasCustomSectionView;
   const canEditDocuments = section === "documents" && hasCustomSectionEdit;
@@ -927,14 +928,6 @@ export default async function PreviewSection({
               Голосове спілкування та демонстрація екрана в одному місці.
             </p>
             <p className="page-note">Підключена голосова кімната залишатиметься активною, навіть коли ти переходиш до інших розділів сайту.</p>
-          </>
-        ) : section === "music" ? (
-          <>
-            <h1>Музика VERCETI</h1>
-            <p className="muted">
-              Музичний простір спільноти та список відтворення.
-            </p>
-            {/* MusicRoom is mounted globally in the root layout to preserve playback. */}
           </>
         ) : section === "media" ? (
           <>

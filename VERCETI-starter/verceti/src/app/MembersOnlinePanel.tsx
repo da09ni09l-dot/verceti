@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { useOnlinePresence } from "./OnlinePresenceProvider";
 
 type Member = {
@@ -32,11 +33,13 @@ export default function MembersOnlinePanel({
 }) {
   const { onlineIds } = useOnlinePresence();
 
-  const activeMembers = members
-    .filter((member) => !member.is_banned)
-    .sort((a, b) => {
-      const onlineA = onlineIds.includes(a.id) ? 0 : 1;
-      const onlineB = onlineIds.includes(b.id) ? 0 : 1;
+  const { activeMembers, onlineCount } = useMemo(() => {
+    const onlineSet = new Set(onlineIds);
+    const visibleMembers = members.filter((member) => !member.is_banned);
+
+    visibleMembers.sort((a, b) => {
+      const onlineA = onlineSet.has(a.id) ? 0 : 1;
+      const onlineB = onlineSet.has(b.id) ? 0 : 1;
 
       if (onlineA !== onlineB) return onlineA - onlineB;
 
@@ -45,15 +48,17 @@ export default function MembersOnlinePanel({
 
       if (orderA !== orderB) return orderA - orderB;
 
-      return (a.nickname ?? "").localeCompare(
-        b.nickname ?? "",
-        "uk"
-      );
+      return (a.nickname ?? "").localeCompare(b.nickname ?? "", "uk");
     });
 
-  const onlineCount = activeMembers.filter((member) =>
-    onlineIds.includes(member.id)
-  ).length;
+    return {
+      activeMembers: visibleMembers,
+      onlineCount: visibleMembers.reduce(
+        (count, member) => count + (onlineSet.has(member.id) ? 1 : 0),
+        0
+      )
+    };
+  }, [members, onlineIds]);
 
   return (
     <section className="panel online-members-panel">
@@ -92,8 +97,18 @@ export default function MembersOnlinePanel({
               key={member.id}
             >
               <div className="online-member-left">
-                <div className="online-member-avatar" style={member.avatar_url ? { backgroundImage: `url("${member.avatar_url}")`, backgroundSize: "cover", backgroundPosition: "center", color: "transparent" } : undefined}>
-                  {member.avatar_url ? "" : nickname.slice(0, 1).toUpperCase()}
+                <div className="online-member-avatar">
+                  {member.avatar_url ? (
+                    <img
+                      src={member.avatar_url}
+                      alt=""
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }}
+                    />
+                  ) : nickname.slice(0, 1).toUpperCase()}
 
                   <span
                     className={`online-avatar-status ${
