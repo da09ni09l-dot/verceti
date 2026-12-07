@@ -138,6 +138,7 @@ declare
   v_transfer public.radagov_ownership_transfers%rowtype;
   v_requester_role text;
   v_target_banned boolean;
+  v_target_old_role public.verceti_role;
   v_founder_count integer;
 begin
   if v_actor is null then
@@ -166,7 +167,7 @@ begin
     raise exception 'requester_no_longer_founder';
   end if;
 
-  select coalesce(is_banned, false) into v_target_banned
+  select coalesce(is_banned, false), role into v_target_banned, v_target_old_role
   from public.profiles where id = v_actor for update;
 
   if coalesce(v_target_banned, true) then
@@ -202,7 +203,7 @@ begin
       'founder'::public.verceti_role, 'leader'::public.verceti_role,
       'Передача статусу засновника RADA GOV'),
     (v_actor, v_transfer.requester_id,
-      (select p.role from public.profiles p where p.id = v_actor)::public.verceti_role,
+      v_target_old_role,
       'founder'::public.verceti_role,
       'Прийняття статусу засновника RADA GOV');
 
