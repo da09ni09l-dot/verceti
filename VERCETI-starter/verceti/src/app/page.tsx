@@ -56,37 +56,46 @@ export default async function Home() {
 
   const now = new Date().toISOString();
 
-  const { data: pinnedNews } = await supabase
-    .from("news")
-    .select("id, title, content, category, created_by")
-    .eq("is_pinned", true)
-    .or(`show_from.is.null,show_from.lte.${now}`)
-    .or(`show_until.is.null,show_until.gt.${now}`)
-    .order("created_at", { ascending: false });
-
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id, nickname, role, is_banned, avatar_url, nickname_color, nickname_font")
-    .order("created_at", { ascending: true });
+  const [
+    { data: pinnedNews },
+    { data: profiles },
+    { data: currentProfile },
+    { data: recentNotifications },
+    { count: pendingApplications }
+  ] = await Promise.all([
+    supabase
+      .from("news")
+      .select("id, title, content, category, created_by")
+      .eq("is_pinned", true)
+      .or(`show_from.is.null,show_from.lte.${now}`)
+      .or(`show_until.is.null,show_until.gt.${now}`)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("profiles")
+      .select("id, nickname, role, is_banned, avatar_url, nickname_color, nickname_font")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("profiles")
+      .select("nickname, role, avatar_url, nickname_color, nickname_font")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("notifications")
+      .select("id, title, message, type, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase
+      .from("applications")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "pending")
+  ]);
 
   const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
   const pinnedNewsWithAuthors = (pinnedNews ?? []).map((item) => ({
     ...item,
     authorProfile: item.created_by ? profileById.get(item.created_by) ?? null : null
   }));
-
-  const { data: currentProfile } = await supabase
-    .from("profiles")
-    .select("nickname, role, avatar_url, nickname_color, nickname_font")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const { data: recentNotifications } = await supabase
-    .from("notifications")
-    .select("id, title, message, type, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(3);
 
   const nickname =
     currentProfile?.nickname ||
@@ -103,11 +112,6 @@ export default async function Home() {
   const activeMembers = (profiles ?? []).filter(
     (member) => !member.is_banned
   );
-
-  const { count: pendingApplications } = await supabase
-    .from("applications")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "pending");
 
   return (
     <div className="app-shell ukraine-gta-shell">
