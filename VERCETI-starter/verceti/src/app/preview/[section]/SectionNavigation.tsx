@@ -14,13 +14,15 @@ const mainLinks = [
 export default async function SectionNavigation({ section }: { section: string }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  let canSeeMainMenu = false, pendingApplications = 0, isStaff = false, isRoleManager = false, canViewApplicationDatabase = false;
+  let canSeeMainMenu = false, pendingApplications = 0, isStaff = false, isRoleManager = false, canViewApplicationDatabase = false, canAccessOwnership = false;
   let activeRole = "";
   if (user) {
     const [{ data: staffStatus }, { data: canManageRoles, error: roleManagerError }, { data: role }] = await Promise.all([
       supabase.rpc("is_verceti_staff"), supabase.rpc("radagov_can_manage_roles"), supabase.rpc("current_verceti_role")
     ]);
     activeRole = String(role ?? "");
+    const { data: ownershipAccess } = await supabase.rpc("radagov_ownership_transfer_access");
+    canAccessOwnership = ownershipAccess === true;
     isRoleManager = !roleManagerError && canManageRoles === true;
     if (isRoleManager) canSeeMainMenu = true;
     if (staffStatus === true) {
@@ -43,6 +45,7 @@ export default async function SectionNavigation({ section }: { section: string }
       <div className="radagov-global-quick">
         {canSeeMainMenu ? <Link className="btn" href="/">⌂ Головне меню</Link> : <Link className="btn" href="/preview/forms">▤ Моя анкета</Link>}
         {user && isRoleManager && <Link className="btn secondary" href="/admin/roles">⚙ Керування ролями</Link>}
+        {user && canAccessOwnership && <Link className="btn secondary" href="/admin/ownership">♛ Передача власності</Link>}
         {isStaff && <Link className="btn" href="/preview/forms?view=pending">▤ Анкети на підтвердження{pendingApplications > 0 ? ` (${pendingApplications})` : ""}</Link>}
         {isStaff && canViewApplicationDatabase && <Link className="btn" href="/preview/forms?view=database">▧ База анкет</Link>}
         {user && <NewsBell userId={user.id} />}
