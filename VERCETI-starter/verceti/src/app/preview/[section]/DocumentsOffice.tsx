@@ -259,4 +259,3 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
     </section>
   </div>;
 }
-}
