@@ -4128,3 +4128,101 @@ body{background-image:radial-gradient(ellipse at 75% 0%,rgba(31,91,163,.28),tran
 .workspace-card td{border-color:#294b78;color:#dce8fa}
 @media(max-width:1150px){.radagov-global-navigation{grid-template-columns:1fr auto}.radagov-global-links{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;padding:3px 0 7px}.radagov-global-account{grid-column:2;grid-row:1}.radagov-global-quick{grid-row:3}}
 @media(max-width:680px){.workspace-card{padding:14px 12px 30px!important}.radagov-global-navigation{margin:-14px -12px 18px;padding:10px 12px;gap:8px}.radagov-global-brand b{font-size:12px}.radagov-global-brand small{font-size:10px}.radagov-global-trident{width:34px;height:42px;font-size:34px}.radagov-global-account{display:none}.radagov-global-links{gap:2px}.radagov-global-links a{padding:9px 8px;font-size:11px}.radagov-global-quick{gap:5px}.radagov-global-quick .btn{font-size:10px;padding:7px 9px}.workspace-card h1{font-size:25px}}
+
+
+/* RADAGOV site-wide institutional system: consistent state palette and accessible controls */
+body.ukraine-gta-shell {
+  --radagov-navy-950:#061329;
+  --radagov-navy-900:#081a35;
+  --radagov-navy-800:#0d2547;
+  --radagov-navy-700:#15365f;
+  --radagov-blue:#1764bd;
+  --radagov-gold:#d8b96e;
+  --radagov-gold-soft:#f0d99b;
+  --radagov-text:#eaf2ff;
+  --radagov-muted:#afc2df;
+  background-color:var(--radagov-navy-950)!important;
+  background-image:radial-gradient(ellipse at 78% 0%,rgba(31,83,145,.24),transparent 42%),linear-gradient(180deg,#081a35,#061329)!important;
+  color:var(--radagov-text);
+}
+.ukraine-gta-shell .app-shell{background:transparent}
+.ukraine-gta-shell .main{color:var(--radagov-text)}
+.ukraine-gta-shell .panel,
+.ukraine-gta-shell .stat-card,
+.ukraine-gta-shell .application-card,
+.ukraine-gta-shell .settings-card,
+.ukraine-gta-shell .chat-panel,
+.ukraine-gta-shell .notice,
+.ukraine-gta-shell .member-row{
+  border-color:rgba(115,155,205,.28);
+  background:linear-gradient(145deg,rgba(16,39,71,.97),rgba(7,24,47,.98));
+  color:var(--radagov-text);
+}
+.ukraine-gta-shell h1,.ukraine-gta-shell h2,.ukraine-gta-shell h3,
+.ukraine-gta-shell .panel h2{color:#f2f6ff}
+.ukraine-gta-shell p,.ukraine-gta-shell .muted,
+.ukraine-gta-shell .panel-sub,.ukraine-gta-shell .stat-note{color:var(--radagov-muted)}
+.ukraine-gta-shell .btn,
+.ukraine-gta-shell button.btn{
+  border:1px solid #3979bd;
+  border-radius:9px;
+  background:linear-gradient(100deg,#1456a3,#0b3b78);
+  color:#fff;
+}
+.ukraine-gta-shell .btn.secondary{
+  border-color:#3b587c;
+  background:linear-gradient(100deg,#152e50,#102440);
+  color:#e7f0ff;
+}
+.ukraine-gta-shell input:not([type=checkbox]):not([type=radio]),
+.ukraine-gta-shell textarea,.ukraine-gta-shell select{
+  border-color:#365783;
+  border-radius:8px;
+  background:#102747;
+  color:#eff5ff;
+}
+.ukraine-gta-shell input::placeholder,
+.ukraine-gta-shell textarea::placeholder{color:#8fa8c9}
+.ukraine-gta-shell a:focus-visible,
+.ukraine-gta-shell button:focus-visible,
+.ukraine-gta-shell input:focus-visible,
+.ukraine-gta-shell textarea:focus-visible,
+.ukraine-gta-shell select:focus-visible{
+  outline:2px solid var(--radagov-gold);
+  outline-offset:3px;
+}
+.ukraine-gta-shell .menu-icon,
+.ukraine-gta-shell .stat-icon,
+.ukraine-gta-shell .ukraine-gta-service-icon{
+  color:var(--radagov-gold-soft);
+}
+.ukraine-gta-shell .ukraine-gta-service-card,
+.ukraine-gta-shell .ukraine-gta-governance-card{
+  border-color:rgba(115,155,205,.3);
+  background:linear-gradient(145deg,#102b4d,#091b34);
+  color:var(--radagov-text);
+}
+.ukraine-gta-shell .ukraine-gta-service-card:hover,
+.ukraine-gta-shell .ukraine-gta-governance-card:hover{
+  border-color:rgba(216,185,110,.65);
+}
+.ukraine-gta-shell .radagov-global-navigation{color:var(--radagov-text)}
+.ukraine-gta-shell .radagov-global-links a,
+.ukraine-gta-shell .radagov-office-topnav a,
+.ukraine-gta-shell .radagov-office-sidebar>a{
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.ukraine-gta-shell .radagov-global-links a:focus-visible,
+.ukraine-gta-shell .radagov-office-topnav a:focus-visible,
+.ukraine-gta-shell .radagov-office-sidebar>a:focus-visible{
+  outline:2px solid var(--radagov-gold);outline-offset:2px;
+}
+.radagov-global-links a span{
+  font-family:Arial,sans-serif;font-weight:700;
+}
+.radagov-office-toolbar [aria-hidden=true]{pointer-events:none}
+.radagov-office-sidebar>a:hover{background:#12365f}
+@media(max-width:760px){
+  .ukraine-gta-shell .app-shell{grid-template-columns:minmax(0,1fr)}
+  .ukraine-gta-shell .main{padding-left:14px;padding-right:14px}
+}
