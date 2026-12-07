@@ -7,11 +7,11 @@ export default function DownloadLauncherFooter() {
       </div>
       <a
         className="verceti-download-footer__button"
-        href="https://github.com/da09ni09l-dot/verceti/actions/runs/47829195845"
+        href="https://github.com/da09ni09l-dot/verceti/releases/download/v1.0.2-radagov/RADA-GOV-Setup-1.0.2-x64.exe"
         target="_blank"
         rel="noreferrer"
       >
-        Завантажити застосунок для Windows
+        Завантажити повний інсталятор для Windows
       </a>
     </footer>
   );
