@@ -234,7 +234,26 @@ export async function submitApplication(formData: FormData) {
     }
   }
 
-  const answers: Record<string, string> = {};
+  const identityScreenshot = formData.get("identity_screenshot");
+  if (!(identityScreenshot instanceof File) || identityScreenshot.size === 0) {
+    redirect(`${formsPath}?status=identity-screenshot-required`);
+  }
+  const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedImageTypes.includes(identityScreenshot.type) || identityScreenshot.size > 5 * 1024 * 1024) {
+    redirect(`${formsPath}?status=identity-screenshot-invalid`);
+  }
+
+  const extension = identityScreenshot.type === "image/jpeg" ? "jpg" : identityScreenshot.type === "image/png" ? "png" : "webp";
+  const screenshotPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+  const { error: screenshotUploadError } = await supabase.storage
+    .from("application-id-cards")
+    .upload(screenshotPath, identityScreenshot, { contentType: identityScreenshot.type, upsert: false });
+  if (screenshotUploadError) {
+    console.error("Upload identity screenshot:", screenshotUploadError.message);
+    redirect(`${formsPath}?status=identity-screenshot-upload-error`);
+  }
+
+  const answers: Record<string, string> = { __identity_screenshot_path: screenshotPath };
 
   for (const question of questions) {
     const value = String(
