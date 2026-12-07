@@ -70,16 +70,22 @@ export default async function MemberProfilePage({ params }: Props) {
     notFound();
   }
 
-  // Keep onboarding answers visible to staff only; they may contain private information.
+  // Identity screenshots are private and are signed only for authorized staff.
   let applicationQuestions: { id: string; question: string; position: number }[] = [];
   let applicationAnswers: Record<string, unknown> = {};
+  let identityScreenshotUrl: string | null = null;
   if (isStaff) {
-    const [{ data: approvedApplication }, { data: questionRows }] = await Promise.all([
-      supabase.from("applications").select("answers").eq("user_id", member.id).eq("status", "approved").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    const [{ data: latestApplication }, { data: questionRows }] = await Promise.all([
+      supabase.from("applications").select("answers").eq("user_id", member.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("application_questions").select("id, question, position").order("position", { ascending: true }),
     ]);
     applicationQuestions = questionRows ?? [];
-    applicationAnswers = approvedApplication?.answers && typeof approvedApplication.answers === "object" && !Array.isArray(approvedApplication.answers) ? approvedApplication.answers as Record<string, unknown> : {};
+    applicationAnswers = latestApplication?.answers && typeof latestApplication.answers === "object" && !Array.isArray(latestApplication.answers) ? latestApplication.answers as Record<string, unknown> : {};
+    const screenshotPath = applicationAnswers.__identity_screenshot_path;
+    if (typeof screenshotPath === "string" && screenshotPath.startsWith(`${member.id}/`)) {
+      const { data } = await supabase.storage.from("application-id-cards").createSignedUrl(screenshotPath, 300);
+      identityScreenshotUrl = data?.signedUrl ?? null;
+    }
   }
   const { data: customRolesData } = await supabase.rpc("radagov_list_public_user_roles", { p_user_id: member.id });
   const customRoles = Array.isArray(customRolesData) ? customRolesData as { id: string; name: string }[] : [];
@@ -103,7 +109,7 @@ export default async function MemberProfilePage({ params }: Props) {
           <div>
             <h1>ПРОФІЛЬ УЧАСНИКА</h1>
             <div className="panel-sub">
-              Інформація про учасника VERCETI
+              Інформація про учасника RADA GOV
             </div>
           </div>
 
@@ -111,8 +117,8 @@ export default async function MemberProfilePage({ params }: Props) {
         </div>
 
         <div className="member-list">
-          <div className="member-row">
-            <div className="member-left">
+          <div className="member-row" style={{ alignItems: "flex-start", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
+            <div className="member-left" style={{ flex: "1 1 220px" }}>
               {member.avatar_url ? <img src={member.avatar_url} alt={`Аватарка ${nickname}`} className="member-avatar" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover" }} /> : <div className="member-avatar">👤</div>}
 
               <div>
@@ -123,6 +129,18 @@ export default async function MemberProfilePage({ params }: Props) {
                 </div>}
               </div>
             </div>
+            {isStaff && (
+              <aside style={{ flex: "0 1 300px", width: "100%", maxWidth: 300, marginLeft: "auto" }}>
+                <strong style={{ display: "block", marginBottom: 8 }}>Посвідчення учасника</strong>
+                {identityScreenshotUrl ? (
+                  <a href={identityScreenshotUrl} target="_blank" rel="noreferrer" aria-label="Відкрити скриншот посвідчення у повному розмірі">
+                    <img src={identityScreenshotUrl} alt={`Скриншот посвідчення ${nickname}`} style={{ display: "block", width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12, border: "1px solid rgba(83,153,255,.4)", background: "#08172d" }} />
+                  </a>
+                ) : (
+                  <p className="muted">Скриншот посвідчення в анкеті відсутній.</p>
+                )}
+              </aside>
+            )}
           </div>
 
           <div className="member-row">
