@@ -4105,7 +4105,7 @@ body{background-image:radial-gradient(ellipse at 75% 0%,rgba(31,91,163,.28),tran
 .radagov-global-links{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
 .radagov-global-links a{display:flex;align-items:center;gap:7px;padding:12px 10px;border-radius:9px;color:#dce8fb;font-size:13px;white-space:nowrap;transition:background .18s,border-color .18s}
 .radagov-global-links a:hover,.radagov-global-links a:focus-visible{background:#123c78;outline:none}
-.radagov-global-links a[href="/preview/documents"]{background:#064bbd;box-shadow:0 5px 20px #0068ff30}
+.radagov-global-links a.active{background:#064bbd;box-shadow:0 5px 20px #0068ff30;color:#fff}.radagov-global-links a.active span{color:#fff}
 .radagov-global-links a span{font-size:17px;color:#c9dcf7}
 .radagov-global-account{display:flex;align-items:center;gap:10px;padding-left:15px;border-left:1px solid #29456c;white-space:nowrap}
 .radagov-global-account b{font-size:12px}
