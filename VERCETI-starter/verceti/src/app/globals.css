@@ -3948,3 +3948,67 @@ body:has(.ukraine-gta-shell) {
  .document-seal-art .seal-ring-text,.document-seal-art .seal-ring-small,.document-seal-art .seal-center-label{fill:#245c91!important}
  .document-seal-art .seal-trident{stroke:#245c91!important}
 }
+
+
+/* =========================================================
+   RADAGOV DOCUMENT OFFICE — BLUE GOVERNMENT WORKSPACE
+========================================================= */
+.radagov-office{margin:0 auto;max-width:1720px;color:#edf4ff}
+.radagov-office-header{margin:0 0 18px;padding:0 4px}
+.radagov-office-breadcrumb{color:#a9c5ee;font-size:13px;margin:0 0 12px}
+.radagov-office-heading{display:flex;align-items:center;gap:16px}
+.radagov-office-heading-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:14px;color:#d9eaff;font-size:36px;background:linear-gradient(145deg,#1684ff,#0648b9);box-shadow:0 8px 28px #006eff45}
+.radagov-office-heading h1{margin:0;color:#f4f7ff;font-family:Georgia,serif;font-size:clamp(25px,3vw,36px);letter-spacing:-.02em}
+.radagov-office-heading p{margin:5px 0 0;color:#b9cce9;font-size:13px}
+.radagov-office-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.radagov-office-editor,.radagov-office-preview-shell{min-width:0;padding:15px;border:1px solid #31598c;border-radius:18px;background:linear-gradient(155deg,rgba(12,32,65,.97),rgba(7,19,42,.98));box-shadow:0 12px 36px #0005,inset 0 1px #ffffff0c}
+.radagov-office-panel-title{display:flex;align-items:center;gap:10px;margin:0 0 15px;color:#f2f6ff;font-weight:800;font-family:Georgia,serif;font-size:16px}
+.radagov-office-check{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#1cc5bb;color:#052d4d;font-size:20px}
+.radagov-office-fields{display:grid;gap:9px}
+.radagov-office-fields>label{display:grid;grid-template-columns:minmax(120px,34%) minmax(0,1fr);align-items:center;gap:10px;color:#dce9ff;font-size:13px}
+.radagov-office-fields select,.radagov-office-fields input,.radagov-office-edit-area input,.radagov-office-edit-area textarea,.radagov-office-review textarea,.radagov-office-signature-grid input{width:100%;min-width:0;border:1px solid #34547f;border-radius:9px;background:#12294c;color:#f1f6ff;padding:10px 12px;outline:none}
+.radagov-office-fields select:focus,.radagov-office-edit-area input:focus,.radagov-office-edit-area textarea:focus{border-color:#438cff;box-shadow:0 0 0 3px #247aff20}
+.radagov-office-readonly{padding:10px 12px;border:1px solid #34547f;border-radius:9px;background:linear-gradient(90deg,#172f55,#122747);color:#d5e3fa;min-height:39px}
+.radagov-office-stamp-slot{display:flex;align-items:center;gap:14px;min-height:78px;padding:6px 12px;border:1px dashed #5276a8;border-radius:10px;color:#d5e3fa}
+.radagov-office-stamp-slot .document-seal{transform:scale(.48);transform-origin:left center;width:74px;height:70px;margin-right:-25px}
+.radagov-office-description{margin:10px 0;color:#9fbbe1;font-size:12px}
+.radagov-office-edit-area{margin-top:16px;padding-top:14px;border-top:1px solid #29466f}
+.radagov-office-edit-area label,.radagov-office-signature-grid label{display:block;margin:10px 0;color:#dce9ff;font-size:13px}
+.radagov-office-edit-area textarea{min-height:180px;resize:vertical;line-height:1.55}
+.radagov-office-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.radagov-office-actions .btn,.radagov-office-preview-toolbar .btn{font-size:12px;padding:10px 13px}
+.radagov-office-preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;color:#f2f6ff;font-family:Georgia,serif}
+.radagov-office-preview-toolbar>div{display:flex;gap:7px}
+.radagov-office-paper{position:relative;min-height:690px;overflow:hidden;padding:24px clamp(20px,3vw,38px) 34px;background:#fff;color:#101d3e;border-radius:8px;box-shadow:0 7px 24px #0005;font-family:Georgia,"Times New Roman",serif}
+.radagov-office-paper-emblem{display:flex;justify-content:center;color:#0b2b69;margin:0 auto 4px}
+.radagov-office-paper-emblem svg{color:#0b2b69}
+.radagov-office-paper-org{text-align:center;font-weight:800;font-size:clamp(15px,1.4vw,21px);letter-spacing:.01em}
+.radagov-office-paper-rule{height:2px;background:#14284d;margin:9px 0 15px}
+.radagov-office-paper h2{text-align:center;text-transform:uppercase;font-size:25px;letter-spacing:.05em;margin:12px 0 4px;color:#10224a}
+.radagov-office-paper-number{text-align:center;font-size:16px;margin-bottom:13px}
+.radagov-office-paper-subtitle{text-align:center;font-weight:700;font-size:15px;margin:10px auto 22px;max-width:95%}
+.radagov-office-paper-city{font-weight:700;font-size:13px;margin-bottom:12px}
+.radagov-office-paper-content{position:relative;z-index:1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:14px;min-height:210px}
+.radagov-office-paper-signature{display:flex;justify-content:space-between;gap:16px;margin-top:26px;font-size:13px}
+.radagov-office-paper-seal{display:flex;justify-content:center;margin-top:4px;color:#1551ba}
+.radagov-office-paper-seal .document-seal{transform:scale(.78);transform-origin:top center;margin-bottom:-32px}
+.radagov-office-paper-watermark{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#d9e2f1;font:700 9px Manrope,sans-serif;letter-spacing:.2em}
+.radagov-office-review{margin-top:14px;padding:13px;border:1px solid #2d4e79;border-radius:12px;background:#0a1c38;color:#e8f1ff}
+.radagov-office-review textarea{width:100%;margin-top:8px}
+.radagov-office-success{color:#8ee6a5}.radagov-office-error{color:#ff9ba8}
+.radagov-office-registry{margin-top:26px}
+.radagov-office-registry>div:first-child{display:inline-block}
+.radagov-office-registry h2{margin:0;color:#f2f6ff}
+.radagov-office-counter{float:right;padding:7px 12px;border-radius:20px;background:#143c72;color:#d9eaff;font-size:12px}
+.radagov-office-document-list{display:grid;gap:8px;margin-top:14px}
+.radagov-office-document-card{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;border:1px solid #29466f;border-radius:12px;background:linear-gradient(100deg,#102849,#0b1c37);color:#eaf2ff;text-align:left}
+.radagov-office-document-card:hover,.radagov-office-document-card.is-selected{border-color:#398bff;background:linear-gradient(100deg,#123b70,#102849)}
+.radagov-office-document-icon{font-size:24px;color:#71aaff}
+.radagov-office-document-card>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.radagov-office-document-card small{color:#a9bfdf;font-size:11px}
+.radagov-office-document-status{padding:5px 9px;border-radius:20px;background:#183e69;color:#d8e9ff;font-size:11px;white-space:nowrap}
+.radagov-office-signature-settings{margin-top:22px;background:linear-gradient(145deg,#10294b,#0a1b34);border:1px solid #294d7c}
+.radagov-office-signature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1050px){.radagov-office-workspace{grid-template-columns:1fr}.radagov-office-paper{min-height:620px}}
+@media(max-width:620px){.radagov-office-fields>label{grid-template-columns:1fr;gap:5px}.radagov-office-heading{align-items:flex-start}.radagov-office-heading-icon{width:46px;height:46px;font-size:28px}.radagov-office-paper{padding:18px 15px;min-height:560px}.radagov-office-paper-content{font-size:12px}.radagov-office-signature-grid{grid-template-columns:1fr}.radagov-office-preview-toolbar{align-items:flex-start;flex-direction:column}.radagov-office-document-card{align-items:flex-start}.radagov-office-document-status{font-size:10px}}
+@media print{body{background:#fff!important;color:#000!important}.radagov-office-header,.radagov-office-editor,.radagov-office-registry,.radagov-office-signature-settings,.radagov-office-preview-toolbar,.radagov-office-review,.radagov-office-success,.radagov-office-error{display:none!important}.radagov-office-workspace{display:block!important}.radagov-office-preview-shell{padding:0!important;border:0!important;background:#fff!important;box-shadow:none!important}.radagov-office-paper{min-height:0!important;border-radius:0!important;box-shadow:none!important;width:100%!important;padding:18mm 17mm!important}.radagov-office-paper-watermark{color:#e5eaf2!important}}
