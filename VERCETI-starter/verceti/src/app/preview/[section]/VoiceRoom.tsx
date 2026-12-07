@@ -1,5 +1,7 @@
 "use client";
 
+import "@livekit/components-styles";
+
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

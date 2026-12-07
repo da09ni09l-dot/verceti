@@ -109,6 +109,12 @@ export default async function AdminPage({
     created_at: string;
     is_main_admin: boolean;
   }[];
+  const { data: memberRolesData } = members.length
+    ? await supabase.rpc("radagov_list_public_user_roles_batch", { p_user_ids: members.map((member) => member.id) })
+    : { data: {} };
+  const memberRoles = memberRolesData && typeof memberRolesData === "object"
+    ? memberRolesData as Record<string, { id: string; name: string }[]>
+    : {};
 
   const { data: newsList, error: newsError } = canNewsView
     ? await supabase
@@ -143,7 +149,7 @@ export default async function AdminPage({
     self_ban: "Не можна заблокувати власний акаунт.",
     self_delete: "Не можна видалити власний акаунт.",
     confirmation: "Для підтвердження видалення введи DELETE.",
-    protected: "Засновника та Лідера не можна заблокувати або видалити.",
+    protected: "Засновника та Президента не можна заблокувати або видалити.",
     ban: "Не вдалося заблокувати учасника.",
     unban: "Не вдалося розблокувати учасника.",
     delete_cleanup: "Не вдалося підготувати дані до видалення. Акаунт не видалено.",
@@ -161,7 +167,7 @@ export default async function AdminPage({
 
   const roleLabels: Record<string, string> = {
     founder: "Засновник",
-    leader: "Лідер",
+    leader: "Президент",
     admin: "Застаріла роль",
     junior: "Молодший учасник",
     local: "Учасник",
@@ -412,7 +418,7 @@ export default async function AdminPage({
                 <option value="local">Учасник</option>
                 <option value="senior">Старший учасник</option>
                 <option value="moderator">Модератор</option>
-                <option value="leader">Лідер</option>
+                <option value="leader">Президент</option>
               </select>
             ) : (
               <input type="hidden" name="role" value="junior" />
@@ -695,9 +701,12 @@ export default async function AdminPage({
                   >
                     <strong>{member.nickname}</strong>
 
-                    <span className="tag">
-                      {roleLabels[member.role] ?? member.role}
-                    </span>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 5 }}>
+                      <span className="tag">{roleLabels[member.role] ?? member.role}</span>
+                      {(Array.isArray(memberRoles[member.id]) ? memberRoles[member.id] : []).map((assignedRole) => (
+                        <span className="tag" key={assignedRole.id}>{assignedRole.name}</span>
+                      ))}
+                    </div>
                   </div>
 
                   <p
@@ -730,7 +739,7 @@ export default async function AdminPage({
                           <option value="local">Учасник</option>
                           <option value="senior">Старший учасник</option>
                           <option value="moderator">Модератор</option>
-                          <option value="leader">Лідер</option>
+                          <option value="leader">Президент</option>
                         </select>
                         <button className="btn secondary" type="submit" style={{ width: "100%", marginTop: 8 }}>Зберегти роль</button>
                       </form>

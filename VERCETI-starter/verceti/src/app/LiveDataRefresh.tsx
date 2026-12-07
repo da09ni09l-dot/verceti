@@ -11,11 +11,11 @@ export default function LiveDataRefresh() {
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
       const now = Date.now();
-      if (now - lastRefresh < 5000) return;
+      if (now - lastRefresh < 10000) return;
       lastRefresh = now;
       router.refresh();
     };
-    const timer = window.setInterval(refresh, 15000);
+    const timer = window.setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
     return () => {

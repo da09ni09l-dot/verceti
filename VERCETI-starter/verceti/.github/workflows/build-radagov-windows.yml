@@ -1,0 +1,54 @@
+name: Build and publish RADA GOV for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/radagov-state-document-office
+    paths:
+      - "VERCETI-starter/verceti/desktop/**"
+      - "VERCETI-starter/verceti/.github/workflows/build-radagov-windows.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: VERCETI-starter/verceti/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows x64 installer and update metadata
+        run: npm run dist:win
+      - name: Publish GitHub Release for automatic updates
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.2-radagov
+          name: RADA GOV для Windows v1.0.2
+          target_commitish: ${{ github.sha }}
+          files: |
+            VERCETI-starter/verceti/desktop/release/RADA-GOV-Setup-1.0.2-x64.exe
+            VERCETI-starter/verceti/desktop/release/latest.yml
+            VERCETI-starter/verceti/desktop/release/*.blockmap
+          fail_on_unmatched_files: true
+          make_latest: true
+          body: |
+            Оновлення RADA GOV для Windows 10/11 (x64).
+
+            Цей реліз підтримує автоматичне завантаження та встановлення оновлень лаунчера.
+            Після завантаження оновлення встановлюється під час наступного закриття програми.
+            Статус цифрового підпису: unsigned. Windows може показати попередження SmartScreen.
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RADA-GOV-Windows-x64-v1.0.2
+          path: VERCETI-starter/verceti/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 30

@@ -25,7 +25,7 @@ const medals = ["🥇", "🥈", "🥉"];
 const roleLabels: Record<string, string> = {
   founder: "ЗАСНОВНИК",
   admin: "ЗАСТАРІЛА РОЛЬ",
-  leader: "ЛІДЕР",
+  leader: "ПРЕЗИДЕНТ",
   moderator: "МОДЕРАТОР",
   senior: "СТАРШИЙ УЧАСНИК",
   local: "УЧАСНИК",
@@ -44,6 +44,12 @@ export default async function TopMembersPanel() {
   }
 
   const members = (data ?? []) as TopMember[];
+  const { data: rolesByUser } = members.length
+    ? await supabase.rpc("radagov_list_public_user_roles_batch", { p_user_ids: members.map((member) => member.user_id) })
+    : { data: {} };
+  const roleMap = rolesByUser && typeof rolesByUser === "object"
+    ? rolesByUser as Record<string, { id: string; name: string }[]>
+    : {};
 
   return (
     <section className="panel top-ranking-panel">
@@ -88,6 +94,9 @@ export default async function TopMembersPanel() {
 
                 <div className="ranking-member-role">
                   {roleLabels[member.role] ?? "УЧАСНИК"}
+                  {(Array.isArray(roleMap[member.user_id]) ? roleMap[member.user_id] : []).map((assignedRole) => (
+                    <span key={assignedRole.id} style={{ display: "block" }}>{assignedRole.name}</span>
+                  ))}
                 </div>
               </div>
 

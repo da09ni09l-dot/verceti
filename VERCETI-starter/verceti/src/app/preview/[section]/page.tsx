@@ -1,7 +1,8 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 
-import TestsSection from "./TestsSection";
-import { redirect } from "next/navigation";
+const TestsSection = dynamic(() => import("./TestsSection"));
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../../logout/actions";
 import { createNews, deleteNews, toggleNewsPin } from "../../admin/actions";
@@ -12,17 +13,18 @@ import {
 } from "./rule-actions";
 
 import SectionNavigation from "./SectionNavigation";
-import ChatRoom from "./ChatRoom";
-import AvatarUploader from "../../AvatarUploader";
-import RewardsWheel from "./RewardsWheel";
-import MediaRoom from "./MediaRoom";
-import ApplicationsSection from "./ApplicationsSection";
-import StatsSection from "./StatsSection";
-import ProductsBoard from "./ProductsBoard";
-import WorkshopBooking from "./WorkshopBooking";
+const ChatRoom = dynamic(() => import("./ChatRoom"));
+const AvatarUploader = dynamic(() => import("../../AvatarUploader"));
+const RewardsWheel = dynamic(() => import("./RewardsWheel"));
+const MediaRoom = dynamic(() => import("./MediaRoom"));
+const ApplicationsSection = dynamic(() => import("./ApplicationsSection"));
+const StatsSection = dynamic(() => import("./StatsSection"));
+const ProductsBoard = dynamic(() => import("./ProductsBoard"));
+const WorkshopBooking = dynamic(() => import("./WorkshopBooking"));
 import { createRewardPrize, deleteRewardPrize } from "./rewards-actions";
 import { requestPasswordChange, completeApprovedPasswordChange } from "./password-actions";
-import UserStyleSettings from "./UserStyleSettings";
+const UserStyleSettings = dynamic(() => import("./UserStyleSettings"));
+const DocumentsOffice = dynamic(() => import("./DocumentsOffice"));
 
 const descriptions: Record<string, { title: string; text: string; items: string[] }> = {
   members: {
@@ -50,11 +52,6 @@ const descriptions: Record<string, { title: string; text: string; items: string[
     text: "Голосові канали та демонстрація екрана.",
     items: ["Кілька голосових каналів", "Голосове спілкування", "Демонстрація екрана"]
   },
-  music: {
-    title: "Музика",
-    text: "Особисті та спільні плейлисти.",
-    items: ["Особисті добірки", "Спільна черга треків", "Синхронне прослуховування"]
-  },
   media: {
     title: "Фото та відео",
     text: "Чотири альбоми спільноти.",
@@ -63,7 +60,7 @@ const descriptions: Record<string, { title: string; text: string; items: string[
   tests: {
     title: "Тестування",
     text: "Тести для подання заявки на підвищення ролі.",
-    items: ["Доступ до наступного тесту після дозволу Лідера або Модератора", "Історія результатів", "Ручне рішення щодо підвищення"]
+    items: ["Доступ до наступного тесту після дозволу Президента або Модератора", "Історія результатів", "Ручне рішення щодо підвищення"]
   },
   forms: {
     title: "Анкети",
@@ -148,6 +145,13 @@ export default async function PreviewSection({
   const { section } = await params;
   const { status, q = "", recipient, view } = await searchParams;
 
+  const supportedSections = new Set([
+    "documents", "workshop", "products", "chat", "voice", "streams", "media",
+    "forms", "members", "stats", "events", "notifications", "news", "settings",
+    "rules", "rewards", "tests", "activity"
+  ]);
+  if (!supportedSections.has(section)) notFound();
+
   const supabase = await createClient();
 
   const {
@@ -170,12 +174,31 @@ export default async function PreviewSection({
     redirect("/login");
   }
 
-  const {
-    data: staffStatus,
-    error: staffError
-  } = await supabase.rpc("is_verceti_staff");
+  const [
+    { data: staffStatus, error: staffError },
+    { data: viewerRole },
+    { data: membershipStatus, error: membershipError },
+    { data: customSectionView, error: customSectionViewError },
+    { data: customSectionManage, error: customSectionManageError },
+    { data: customSectionEdit, error: customSectionEditError }
+  ] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("is_verceti_member"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "view"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "manage"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "edit"
+    })
+  ]);
 
-  const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   let canManageRules = isFounder;
   let canEditRules = isFounder;
@@ -186,24 +209,13 @@ export default async function PreviewSection({
   let canManageChat = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
-  const { data: membershipStatus, error: membershipError } =
-    await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
-  const { data: customSectionView, error: customSectionViewError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "view" }
-  );
   const hasCustomSectionView = !customSectionViewError && customSectionView === true;
-  const { data: customSectionManage, error: customSectionManageError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "manage" }
-  );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
-  const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "edit" }
-  );
   const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
+  const canUseDocuments = section === "documents" && hasCustomSectionView;
+  const canEditDocuments = section === "documents" && hasCustomSectionEdit;
+  const canReviewDocuments = section === "documents" && hasCustomSectionManage;
   canEditNews = canEditNews || (section === "news" && hasCustomSectionEdit);
   canEditRules = canEditRules || (section === "rules" && hasCustomSectionEdit);
   canManageNews = canManageNews || (section === "news" && hasCustomSectionManage);
@@ -212,6 +224,8 @@ export default async function PreviewSection({
   canManageVoiceRooms = canManageVoiceRooms || ((section === "voice" || section === "streams") && hasCustomSectionManage);
   canManageRules = canManageRules || (section === "rules" && hasCustomSectionManage);
   isStaff = isStaff || (section === "stats" && hasCustomSectionManage);
+
+  if (section === "documents" && !canUseDocuments) redirect("/");
 
   if (!hasCommunityAccess && !isStaff && !hasCustomSectionView
     && !(section === "voice" && canManageVoiceRooms)
@@ -244,7 +258,7 @@ export default async function PreviewSection({
 
   let newsError = false;
 
-  let memberItems: { id: string; nickname: string; game_id: string | null; role: string; created_at: string; is_banned: boolean; avatar_url: string | null; nickname_color?: string | null; nickname_font?: string | null }[] = [];
+  let memberItems: { id: string; nickname: string; game_id: string | null; role: string; created_at: string; is_banned: boolean; avatar_url: string | null; nickname_color?: string | null; nickname_font?: string | null; customRoles: { id: string; name: string }[] }[] = [];
   let membersError = false;
   let activityItems: { user_id: string; nickname: string; role: string; total_seconds: number }[] = [];
   let activityError = false;
@@ -548,11 +562,20 @@ export default async function PreviewSection({
       console.error("VERCETI members loading error:", error.message);
       membersError = true;
     } else {
+      const rows = data ?? [];
+      const { data: rolesByUser } = rows.length
+        ? await supabase.rpc("radagov_list_public_user_roles_batch", { p_user_ids: rows.map((member) => member.id) })
+        : { data: {} };
+      const roleMap = rolesByUser && typeof rolesByUser === "object" ? rolesByUser as Record<string, { id: string; name: string }[]> : {};
       const normalizedQuery = q.trim().toLocaleLowerCase("uk-UA");
-      memberItems = (data ?? []).filter((member) =>
+      memberItems = rows.map((member) => ({
+        ...member,
+        customRoles: Array.isArray(roleMap[member.id]) ? roleMap[member.id] : []
+      })).filter((member) =>
         !normalizedQuery ||
         member.nickname.toLocaleLowerCase("uk-UA").includes(normalizedQuery) ||
         member.role.toLocaleLowerCase("uk-UA").includes(normalizedQuery) ||
+        member.customRoles.some((role) => role.name.toLocaleLowerCase("uk-UA").includes(normalizedQuery)) ||
         (member.game_id ?? "").toLocaleLowerCase("uk-UA").includes(normalizedQuery)
       );
     }
@@ -853,7 +876,7 @@ export default async function PreviewSection({
   return (
     <main className={`login-wrap workspace-wrap ${section === "tests" ? "tests-page-wrap" : ""}`}>
       <section className={`login-card workspace-card ${section === "chat" ? "chat-page-card" : ""} ${section === "tests" ? "tests-page-card" : ""}`}>
-        <SectionNavigation />
+        <SectionNavigation section={section} />
 
         {section === "forms" && (
           <form
@@ -872,7 +895,13 @@ export default async function PreviewSection({
 
         <div className="eyebrow">UKRAINE GTA · ДЕРЖАВНИЙ ПОРТАЛ</div>
 
-        {section === "workshop" ? (
+        {section === "documents" ? (
+          <>
+            <h1>Державний документообіг</h1>
+            <p className="muted">Офіційні документи, рішення та архів установи. Створюй документи з шаблонів, підписуй їх і передавай на погодження.</p>
+            <DocumentsOffice userId={user.id} canEdit={canEditDocuments} canReview={canReviewDocuments} canDelete={canReviewDocuments} />
+          </>
+        ) : section === "workshop" ? (
           <>
             <h1>Бронювання виробничого ресурсу</h1>
             <p className="muted">Обери вільний проміжок на 30 хвилин та познач продукцію.</p>
@@ -899,14 +928,6 @@ export default async function PreviewSection({
               Голосове спілкування та демонстрація екрана в одному місці.
             </p>
             <p className="page-note">Підключена голосова кімната залишатиметься активною, навіть коли ти переходиш до інших розділів сайту.</p>
-          </>
-        ) : section === "music" ? (
-          <>
-            <h1>Музика VERCETI</h1>
-            <p className="muted">
-              Музичний простір спільноти та список відтворення.
-            </p>
-            {/* MusicRoom is mounted globally in the root layout to preserve playback. */}
           </>
         ) : section === "media" ? (
           <>
@@ -951,7 +972,15 @@ export default async function PreviewSection({
                         {member.game_id ? `Ігровий ID: ${member.game_id} · ` : ""}У спільноті з {new Date(member.created_at).toLocaleDateString("uk-UA")}
                       </div>
                     </div>
-                    <span className={`role ${member.role === "founder" || member.role === "admin" || member.role === "leader" ? "orange" : member.role === "moderator" ? "purple" : member.role === "senior" ? "blue" : member.role === "local" ? "green" : "muted"}`}>{({ founder: "Засновник", admin: "ЗАСТАРІЛА РОЛЬ", leader: "Лідер", moderator: "МОДЕРАТОР", senior: "СТАРШИЙ", local: "УЧАСНИК", junior: "МОЛОДШИЙ" } as Record<string, string>)[member.role] ?? member.role}</span>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 5, maxWidth: 220 }}>
+                      {member.customRoles.length > 0 ? (
+                        member.customRoles.map((assignedRole) => (
+                          <span className="role purple" key={assignedRole.id}>{assignedRole.name}</span>
+                        ))
+                      ) : (
+                        <span className="role muted">Роль не призначена</span>
+                      )}
+                    </div>
                     <span aria-hidden="true" style={{ color: "#bb8aff", fontSize: 18 }}>↗</span>
                   </Link>
                 ))}
@@ -1093,7 +1122,7 @@ export default async function PreviewSection({
                       >
                         <input
                           type="hidden"
-                          name="news_id"
+                          name="id"
                           value={item.id}
                         />
                         <input type="hidden" name="return_to" value="/preview/news" />
@@ -1573,7 +1602,7 @@ export default async function PreviewSection({
             {status === "won" && <div className="panel" style={{ marginTop: 14 }}><strong>🎉 Твій результат</strong><p style={{ marginTop: 8 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.title ?? "Оберт успішно зафіксовано."}</p>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description && <p className="muted" style={{ marginTop: 6 }}>{(lastRewardSpin as { prize: { title: string; description: string } | null } | null)?.prize?.description}</p>}</div>}
             {status === "used" && <div className="panel" style={{ marginTop: 14 }}>Ти вже використав(ла) безкоштовний оберт сьогодні. Повертайся завтра!</div>}
             {status === "empty" && <div className="panel" style={{ marginTop: 14 }}>Активних призів поки немає.</div>}
-            {status === "forbidden" && <div className="panel" style={{ marginTop: 14 }}>Керувати призами можуть Засновник, Лідер і Модератор у межах своїх призів.</div>}
+            {status === "forbidden" && <div className="panel" style={{ marginTop: 14 }}>Керувати призами можуть Засновник, Президент і Модератор у межах своїх призів.</div>}
             {(status === "invalid" || status === "error" || status === "spin-error") && <div className="panel" style={{ marginTop: 14 }}>Не вдалося виконати дію. Перевір дані та налаштування бази.</div>}
             <div className="panel" style={{ marginTop: 20 }}>
               <RewardsWheel prizes={rewardPrizes} alreadySpun={dailySpinUsed || status === "used"} />
@@ -1672,7 +1701,7 @@ export default async function PreviewSection({
                         <span className="tag">{isStaff ? `#${index + 1}` : "ЧАС"}</span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <strong>{item.nickname}</strong>
-                          <p className="muted" style={{ fontSize: 11 }}>{item.role}</p>
+                          <p className="muted" style={{ fontSize: 11 }}>{({ founder: "Засновник", leader: "Президент", moderator: "Модератор", senior: "Старший учасник", local: "Учасник", junior: "Молодший учасник" } as Record<string, string>)[item.role] ?? item.role}</p>
                         </div>
                         <strong style={{ whiteSpace: "nowrap" }}>
                           {hours > 0 ? `${hours} год ` : ""}{minutes} хв {seconds} с

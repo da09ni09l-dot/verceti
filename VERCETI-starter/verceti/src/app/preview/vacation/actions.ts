@@ -95,14 +95,13 @@ export async function deleteVacationRequest(formData: FormData) {
     .from("vacation_requests")
     .delete()
     .eq("id", id)
-    .eq("status", "approved")
     .select("id")
     .maybeSingle();
   if (error) {
     console.error("VERCETI vacation deletion error:", error.message);
     redirect("/preview/vacation?status=error");
   }
-  if (!deleted) redirect("/preview/vacation?status=not-approved");
+  if (!deleted) redirect("/preview/vacation?status=not-found");
   revalidatePath("/preview/vacation");
   redirect("/preview/vacation?status=deleted");
 }

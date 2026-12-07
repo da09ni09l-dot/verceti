@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MenuBadges from "../../MenuBadges";
 import NewsBell from "../../NewsBell";
-import { createVacationRequest, reviewVacationRequest, deleteVacationRequest } from "./actions";
+import { createVacationRequest, reviewVacationRequest } from "./actions";
+import DeleteVacationButton from "./DeleteVacationButton";
 
 type VacationRequest = {
   id: string; user_id: string; start_date: string; end_date: string; reason: string;
@@ -67,7 +68,7 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
           {status === "invalid" && <p className="page-note">Перевір дати та причину. Дата завершення має бути не раніше дати початку.</p>}
           {status === "overlap" && <p className="page-note">У тебе вже є заявка, яка перетинається з цими датами та очікує розгляду або схвалена.</p>}
           {status === "error" && <p className="page-note">Не вдалося зберегти заявку. Спробуй ще раз трохи пізніше.</p>}
-          {status === "reviewed" && <p className="page-note">Рішення щодо заявки збережено.</p>}{status === "deleted" && <p className="page-note">Заявку видалено.</p>}{status === "not-approved" && <p className="page-note">Видалити можна лише вже схвалену відпустку.</p>}
+          {status === "reviewed" && <p className="page-note">Рішення щодо заявки збережено.</p>}{status === "deleted" && <p className="page-note">Заявку на відпустку видалено.</p>}{status === "not-found" && <p className="page-note">Заявку не знайдено або її вже видалено.</p>}
           {status === "forbidden" && <p className="page-note">Недостатньо прав для цієї дії.</p>}
           <form action={createVacationRequest} className="member-list" style={{ marginTop: 18, gap: 10, maxWidth: 620 }}>
             <label htmlFor="vacation-start">З якого числа</label><input id="vacation-start" name="start_date" type="date" required />
@@ -90,8 +91,7 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
             <div className="member-list" style={{ marginTop: 14 }}>
               {requests.map((request) => {
                 const showReview = canReview && request.status === "pending";
-                const canClearApproved = canDelete && request.status === "approved";
-                const showActions = showReview || canClearApproved;
+                const showActions = showReview || canDelete;
                 return (
                   <article className="member-row" key={request.id} style={{ alignItems: "flex-start", flexWrap: "wrap" }}>
                     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
@@ -118,12 +118,7 @@ export default async function VacationPage({ searchParams }: { searchParams: Pro
                             </form>
                           </>
                         )}
-                        {canClearApproved && (
-                          <form action={deleteVacationRequest}>
-                            <input type="hidden" name="id" value={request.id} />
-                            <button className="btn secondary" type="submit">Видалити відпустку</button>
-                          </form>
-                        )}
+                        {canDelete && <DeleteVacationButton id={request.id} />}
                       </div>
                     )}
                   </article>

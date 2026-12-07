@@ -1,20 +1,17 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
-import "@livekit/components-styles";
 import OnlinePresenceProvider from "./OnlinePresenceProvider";
-import MusicRoom from "./preview/[section]/MusicRoom";
 import PinnedSiteActions from "./PinnedSiteActions";
 import LiveDataRefresh from "./LiveDataRefresh";
 import ActivityTracker from "./preview/[section]/ActivityTracker";
-import VoiceRoom from "./preview/[section]/VoiceRoom";
+import VoiceRoomLoader from "./preview/[section]/VoiceRoomLoader";
 import CallActions from "./preview/members/[id]/CallActions";
 import { createClient } from "@/lib/supabase/server";
 import DownloadLauncherFooter from "./DownloadLauncherFooter";
 
 export const metadata: Metadata = {
-  title: "Верховна Рада України — UKRAINE GTA",
-  description: "Єдина система державного управління UKRAINE GTA: документообіг, комунікація, навчання та державні сервіси."
+  title: "RADA GOV",
+  description: "Єдина цифрова платформа RADA GOV: державні сервіси, документообіг, комунікація та кадрове управління."
 };
 
 export default async function RootLayout({
@@ -37,13 +34,16 @@ export default async function RootLayout({
 
   return (
     <html lang="uk">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="ukraine-gta-shell">
         <OnlinePresenceProvider>
           <LiveDataRefresh />
           <ActivityTracker />
           {children}
-          <MusicRoom />
-          <VoiceRoom isStaff={isStaff} canModerateVoice={canModerateVoice} />
+          <VoiceRoomLoader isStaff={isStaff} canModerateVoice={canModerateVoice} />
           {user && <CallActions currentUserId={user.id} listenForCalls />}
           <PinnedSiteActions />
           <DownloadLauncherFooter />
