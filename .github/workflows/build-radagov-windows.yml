@@ -7,6 +7,9 @@ on:
       - "VERCETI-starter/verceti/desktop/**"
       - ".github/workflows/build-radagov-windows.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -22,7 +25,21 @@ jobs:
         run: npm install
       - name: Build Windows x64 installer
         run: npm run dist:win
-      - name: Upload installer
+      - name: Publish permanent GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-radagov
+          name: RADA GOV для Windows v1.0.0
+          target_commitish: ${{ github.sha }}
+          files: VERCETI-starter/verceti/desktop/release/RADA-GOV-Setup-1.0.0-x64.exe
+          fail_on_unmatched_files: true
+          make_latest: true
+          body: |
+            Офіційний інсталятор RADA GOV для Windows 10/11 (x64).
+
+            Завантаження доступне як постійний asset GitHub Release.
+            Статус цифрового підпису: unsigned. Windows може показати попередження SmartScreen.
+      - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: RADA-GOV-Windows-x64
