@@ -52,11 +52,6 @@ const descriptions: Record<string, { title: string; text: string; items: string[
     text: "Голосові канали та демонстрація екрана.",
     items: ["Кілька голосових каналів", "Голосове спілкування", "Демонстрація екрана"]
   },
-  music: {
-    title: "Музика",
-    text: "Особисті та спільні плейлисти.",
-    items: ["Особисті добірки", "Спільна черга треків", "Синхронне прослуховування"]
-  },
   media: {
     title: "Фото та відео",
     text: "Чотири альбоми спільноти.",
@@ -151,7 +146,7 @@ export default async function PreviewSection({
   const { status, q = "", recipient, view } = await searchParams;
 
   const supportedSections = new Set([
-    "documents", "workshop", "products", "chat", "voice", "streams", "music", "media",
+    "documents", "workshop", "products", "chat", "voice", "streams", "media",
     "forms", "members", "stats", "events", "notifications", "news", "settings",
     "rules", "rewards", "tests", "activity"
   ]);
@@ -928,14 +923,6 @@ export default async function PreviewSection({
               Голосове спілкування та демонстрація екрана в одному місці.
             </p>
             <p className="page-note">Підключена голосова кімната залишатиметься активною, навіть коли ти переходиш до інших розділів сайту.</p>
-          </>
-        ) : section === "music" ? (
-          <>
-            <h1>Музика VERCETI</h1>
-            <p className="muted">
-              Музичний простір спільноти та список відтворення.
-            </p>
-            {/* MusicRoom is mounted globally in the root layout to preserve playback. */}
           </>
         ) : section === "media" ? (
           <>
