@@ -4226,3 +4226,14 @@ body.ukraine-gta-shell {
   .ukraine-gta-shell .app-shell{grid-template-columns:minmax(0,1fr)}
   .ukraine-gta-shell .main{padding-left:14px;padding-right:14px}
 }
+
+
+/* Mobile document-office navigation: keep destinations available without a sidebar */
+@media(max-width:700px){
+  .radagov-office-topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;height:auto;min-height:0}
+  .radagov-office-brand{order:1;flex:1 1 auto;min-width:0}
+  .radagov-office-user{display:none!important}
+  .radagov-office-topnav{display:flex!important;order:2;flex:1 0 100%;width:100%;max-width:100%;gap:5px;overflow-x:auto;overflow-y:hidden;padding:5px 0 7px;scrollbar-width:thin;white-space:nowrap}
+  .radagov-office-topnav a{flex:0 0 auto;padding:8px 10px;font-size:11px;border:1px solid #365783;border-radius:8px;background:#102747}
+  .radagov-office-topnav a.active{background:#0758bd;border-color:#75a9e8;color:#fff}
+}
