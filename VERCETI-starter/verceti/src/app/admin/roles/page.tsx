@@ -27,7 +27,10 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: canManage } = await supabase.rpc("radagov_can_manage_roles");
+  const [{ data: canManage }, { data: currentRole }] = await Promise.all([
+    supabase.rpc("radagov_can_manage_roles"),
+    supabase.rpc("current_verceti_role")
+  ]);
   if (!canManage) redirect("/");
   const params = await searchParams;
   const { data: rawRoles } = await supabase.rpc("radagov_list_custom_roles");
@@ -43,7 +46,10 @@ export default async function AdminRolesPage({ searchParams }: { searchParams: P
   return <main className="login-wrap workspace-wrap"><section className="login-card workspace-card" style={{ width: "100%", maxWidth: 1180 }}>
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div className="brand" style={{ padding: 0 }}>RADAGOV<small>РОЛІ ТА ДОЗВОЛИ</small></div>
-      <Link className="btn secondary" href="/">← На сайт</Link>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {currentRole === "founder" && <Link className="btn" href="/admin/ownership">♛ Передати власність</Link>}
+        <Link className="btn secondary" href="/">← На сайт</Link>
+      </div>
     </div>
     <h1 style={{ marginTop: 24 }}>Керування ролями</h1>
     <p className="muted">Налаштовуй матрицю доступу до розділів і призначай ролі. Підключення цієї матриці до всіх наявних сторінок і дій потребує окремого етапу перевірки доступу.</p>
