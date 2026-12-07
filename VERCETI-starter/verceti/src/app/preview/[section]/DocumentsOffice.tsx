@@ -176,6 +176,54 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   const previewNumber = selected?.document_number ? String(selected.document_number).padStart(3, "0") : "Автоматично";
   const previewDate = selected?.created_at ? new Date(selected.created_at).toLocaleDateString("uk-UA") : new Date().toLocaleDateString("uk-UA");
 
+  function printDocument() {
+    const paper = window.document.querySelector<HTMLElement>(".radagov-office-paper.document-print-root");
+    if (!paper) {
+      setError("Не вдалося підготувати документ до друку. Онови сторінку та спробуй ще раз.");
+      return;
+    }
+
+    const printWindow = window.open("", "_blank", "noopener,noreferrer");
+    if (!printWindow) {
+      setError("Браузер заблокував вікно PDF. Дозволь спливаючі вікна для цього сайту та повтори спробу.");
+      return;
+    }
+
+    const styles = Array.from(window.document.head.querySelectorAll('link[rel="stylesheet"], style'))
+      .map((node) => node.outerHTML)
+      .join("\\n");
+    const printablePaper = paper.cloneNode(true) as HTMLElement;
+    printablePaper.classList.add("document-print-root");
+
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${previewTitle.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char)}</title>
+<base href="${window.location.origin}/">
+${styles}
+<style>
+@page { size: A4 portrait; margin: 18mm 17mm; }
+html, body { margin: 0 !important; padding: 0 !important; width: auto !important; min-height: 0 !important; background: #fff !important; color: #101d3e !important; }
+body * { visibility: visible !important; }
+.document-print-root { display: block !important; position: static !important; inset: auto !important; width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; color: #101d3e !important; box-shadow: none !important; }
+.radagov-office-paper { overflow: visible !important; min-height: 0 !important; width: 100% !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+@media print { html, body { width: auto !important; min-height: 0 !important; overflow: visible !important; } }
+</style>
+</head>
+<body>${printablePaper.outerHTML}</body>
+</html>`);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      void printWindow.document.fonts?.ready.then(() => {
+        printWindow.focus();
+        printWindow.print();
+      });
+    };
+  }
+
   return <div className="radagov-office">
     <div className="radagov-office-scene">
       <aside className="radagov-office-sidebar">
@@ -217,7 +265,7 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
             </div>
           </section>}
           <section className="radagov-office-preview-shell">
-            <div className="radagov-office-preview-toolbar"><strong>◉　Попередній перегляд</strong><div><button className="btn secondary" type="button" onClick={() => window.print()}>⇩　PDF</button><button className="btn secondary" type="button" onClick={() => window.print()}>▣　Друк</button></div></div>
+            <div className="radagov-office-preview-toolbar"><strong>◉　Попередній перегляд</strong><div><button className="btn secondary" type="button" onClick={printDocument}>⇩　PDF</button><button className="btn secondary" type="button" onClick={printDocument}>▣　Друк</button></div></div>
             <article className="radagov-office-paper document-print-root">
               <div className="radagov-office-paper-emblem"><TryzubMark size={58}/></div>
               <div className="radagov-office-paper-org">ВЕРХОВНА РАДА УКРАЇНИ</div><div className="radagov-office-paper-rule"/>
