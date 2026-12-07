@@ -177,11 +177,6 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   const previewDate = selected?.created_at ? new Date(selected.created_at).toLocaleDateString("uk-UA") : new Date().toLocaleDateString("uk-UA");
 
   return <div className="radagov-office">
-    <div className="radagov-office-topbar">
-      <div className="radagov-office-brand"><TryzubMark size={54}/><span><b>ВЕРХОВНА РАДА УКРАЇНИ</b><small>Єдина державна система</small></span></div>
-      <nav className="radagov-office-topnav"><Link href="/">⌂　Головна</Link><Link className="active" href="/preview/documents">▣　Документообіг</Link><Link href="/preview/events">▦　Засідання</Link><Link href="/preview/members">♙　Структура</Link><Link href="/preview/news">▤　Портал ВРУ</Link><Link href="/preview/settings">♙　Кабінет</Link></nav>
-      <div className="radagov-office-user"><span className="radagov-office-bell">♧</span><span className="radagov-office-avatar">Я</span><span><b>{signatureText.trim() || "Користувач RADAGOV"}</b><small>{positionText.trim() || "Посадова особа"}</small></span></div>
-    </div>
     <div className="radagov-office-scene">
       <aside className="radagov-office-sidebar">
         <Link className="selected" href="/preview/documents">▣　Документообіг</Link>
