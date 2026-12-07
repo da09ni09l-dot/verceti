@@ -126,6 +126,20 @@ export default async function ApplicationsSection({
     profiles.map((profile) => [profile.id, profile])
   );
 
+  const identityScreenshotUrls = new Map<string, string>();
+  if (isStaff) {
+    for (const application of applications) {
+      const applicationAnswers = application.answers && typeof application.answers === "object" && !Array.isArray(application.answers)
+        ? application.answers as Record<string, unknown>
+        : {};
+      const screenshotPath = applicationAnswers.__identity_screenshot_path;
+      if (typeof screenshotPath === "string" && screenshotPath.startsWith(`${application.user_id}/`)) {
+        const { data } = await supabase.storage.from("application-id-cards").createSignedUrl(screenshotPath, 300);
+        if (data?.signedUrl) identityScreenshotUrls.set(application.id, data.signedUrl);
+      }
+    }
+  }
+
   return (
     <>
       <h1>{effectivePendingOnly ? "Заяви на підтвердження доступу" : showDatabaseOnly ? "Реєстр заяв на доступ" : "Заяви на доступ до порталу"}</h1>
@@ -193,6 +207,9 @@ export default async function ApplicationsSection({
       {status === "no-questions" && (
         <div className="panel">Реєстраційну форму ще не налаштовано.</div>
       )}
+      {status === "identity-screenshot-required" && <div className="panel">Додай обов’язковий скриншот посвідчення, щоб надіслати анкету.</div>}
+      {status === "identity-screenshot-invalid" && <div className="panel">Файл посвідчення має бути JPG, PNG або WEBP і не перевищувати 5 МБ.</div>}
+      {status === "identity-screenshot-upload-error" && <div className="panel">Не вдалося завантажити скриншот посвідчення. Спробуй ще раз.</div>}
 
       {status === "birthday-saved" && <div className="panel">Дату народження збережено. Змінити її може лише адміністратор.</div>}
       {status === "birthday-updated" && <div className="panel">Дату народження учасника виправлено.</div>}
@@ -445,6 +462,7 @@ export default async function ApplicationsSection({
                 ) : (
                   <form
                     action={submitApplication}
+                    encType="multipart/form-data"
                     className="member-list"
                     style={{ gap: 12, marginTop: 18 }}
                   >
@@ -465,6 +483,12 @@ export default async function ApplicationsSection({
                         </select>
                       </div>
                       <p className="muted">Рік народження не запитується. У день народження учасники отримають сповіщення.</p>
+                    </div>
+                    <div className="panel" style={{ border: "1px solid rgba(83,153,255,.45)", background: "rgba(18,55,105,.22)" }}>
+                      <label htmlFor="identity_screenshot">Скриншот посвідчення *</label>
+                      <p className="muted">Завантаж чіткий скриншот ігрового посвідчення, на якому видно дані власника. Файл доступний лише тобі та уповноваженому керівництву.</p>
+                      <input id="identity_screenshot" name="identity_screenshot" type="file" accept="image/jpeg,image/png,image/webp" required />
+                      <p className="muted" style={{ fontSize: 12 }}>Формати: JPG, PNG, WEBP. Максимальний розмір — 5 МБ.</p>
                     </div>
                     {questions.map((question) => {
                       const oldAnswer =
@@ -578,6 +602,16 @@ export default async function ApplicationsSection({
                     Надіслано:{" "}
                     {new Date(application.created_at).toLocaleString("uk-UA")}
                   </p>
+                  {identityScreenshotUrls.get(application.id) ? (
+                    <div style={{ marginTop: 14 }}>
+                      <strong>Скриншот посвідчення</strong>
+                      <a href={identityScreenshotUrls.get(application.id)} target="_blank" rel="noreferrer" style={{ display: "block", marginTop: 8, maxWidth: 420 }}>
+                        <img src={identityScreenshotUrls.get(application.id)} alt="Скриншот посвідчення заявника" style={{ display: "block", width: "100%", maxHeight: 320, objectFit: "contain", borderRadius: 12, border: "1px solid rgba(83,153,255,.4)", background: "#08172d" }} />
+                      </a>
+                    </div>
+                  ) : (
+                    <p className="muted">Скриншот посвідчення для цієї анкети відсутній.</p>
+                  )}
 
                   {isAdmin && (
                     <form
