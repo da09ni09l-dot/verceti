@@ -174,12 +174,31 @@ export default async function PreviewSection({
     redirect("/login");
   }
 
-  const {
-    data: staffStatus,
-    error: staffError
-  } = await supabase.rpc("is_verceti_staff");
+  const [
+    { data: staffStatus, error: staffError },
+    { data: viewerRole },
+    { data: membershipStatus, error: membershipError },
+    { data: customSectionView, error: customSectionViewError },
+    { data: customSectionManage, error: customSectionManageError },
+    { data: customSectionEdit, error: customSectionEditError }
+  ] = await Promise.all([
+    supabase.rpc("is_verceti_staff"),
+    supabase.rpc("current_verceti_role"),
+    supabase.rpc("is_verceti_member"),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "view"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "manage"
+    }),
+    supabase.rpc("radagov_has_section_access", {
+      p_section_key: section,
+      p_required_level: "edit"
+    })
+  ]);
 
-  const { data: viewerRole } = await supabase.rpc("current_verceti_role");
   const isFounder = viewerRole === "founder";
   let canManageRules = isFounder;
   let canEditRules = isFounder;
@@ -190,23 +209,9 @@ export default async function PreviewSection({
   let canManageChat = ["founder", "leader", "moderator"].includes(String(viewerRole ?? ""));
   let canManageVoiceRooms = viewerRole === "founder" || viewerRole === "leader" || viewerRole === "moderator";
 
-  const { data: membershipStatus, error: membershipError } =
-    await supabase.rpc("is_verceti_member");
   const hasCommunityAccess = !membershipError && membershipStatus === true;
-  const { data: customSectionView, error: customSectionViewError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "view" }
-  );
   const hasCustomSectionView = !customSectionViewError && customSectionView === true;
-  const { data: customSectionManage, error: customSectionManageError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "manage" }
-  );
   const hasCustomSectionManage = !customSectionManageError && customSectionManage === true;
-  const { data: customSectionEdit, error: customSectionEditError } = await supabase.rpc(
-    "radagov_has_section_access",
-    { p_section_key: section, p_required_level: "edit" }
-  );
   const hasCustomSectionEdit = !customSectionEditError && customSectionEdit === true;
   const canUseDocuments = section === "documents" && hasCustomSectionView;
   const canEditDocuments = section === "documents" && hasCustomSectionEdit;
