@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Template = { id: string; title: string; category: string; description: string; body_template: string };
@@ -178,17 +179,17 @@ export default function DocumentsOffice({ userId, canEdit, canReview, canDelete 
   return <div className="radagov-office">
     <div className="radagov-office-topbar">
       <div className="radagov-office-brand"><TryzubMark size={54}/><span><b>ВЕРХОВНА РАДА УКРАЇНИ</b><small>Єдина державна система</small></span></div>
-      <nav className="radagov-office-topnav"><a href="/preview/overview">⌂　Головна</a><a className="active" href="/preview/documents">▣　Документообіг</a><a href="/preview/events">▦　Засідання</a><a href="/preview/members">♙　Структура</a><a href="/preview/news">▤　Портал ВРУ</a><a href="/preview/profile">♙　Кабінет</a></nav>
+      <nav className="radagov-office-topnav"><Link href="/preview/overview">⌂　Головна</Link><Link className="active" href="/preview/documents">▣　Документообіг</Link><Link href="/preview/events">▦　Засідання</Link><Link href="/preview/members">♙　Структура</Link><Link href="/preview/news">▤　Портал ВРУ</Link><Link href="/preview/profile">♙　Кабінет</Link></nav>
       <div className="radagov-office-user"><span className="radagov-office-bell">♧</span><span className="radagov-office-avatar">Я</span><span><b>{signatureText.trim() || "Користувач RADAGOV"}</b><small>{positionText.trim() || "Посадова особа"}</small></span></div>
     </div>
     <div className="radagov-office-scene">
       <aside className="radagov-office-sidebar">
-        <a className="selected" href="/preview/documents">▣　Документообіг</a>
-        <a href="/preview/documents">▧　Мої документи</a>
-        <a href="/preview/documents">▤　Реєстр документів</a>
-        <a href="/preview/documents">✎　На підпис <i>{pending.length}</i></a>
-        <a href="/preview/documents">▣　Архів</a>
-        <a href="/preview/documents">⚙　Налаштування</a>
+        <Link className="selected" href="/preview/documents">▣　Документообіг</Link>
+        <Link href="/preview/documents">▧　Мої документи</Link>
+        <Link href="/preview/documents">▤　Реєстр документів</Link>
+        <Link href="/preview/documents">✎　На підпис <i>{pending.length}</i></Link>
+        <Link href="/preview/documents">▣　Архів</Link>
+        <Link href="/preview/documents">⚙　Налаштування</Link>
         <div className="radagov-office-sidebar-motto"><div className="radagov-office-building">🏛</div><strong>Слава Україні!</strong></div>
       </aside>
       <main className="radagov-office-main">
